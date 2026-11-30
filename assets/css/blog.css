@@ -1,6 +1,8 @@
 /* Estilos base del blog, artículos y política de datos. Fuente principal: este repositorio (antes: artefactos de claude.ai). */
 /* Blog Univia Tech · estilos compartidos por la portada del blog y los artículos.
    Colores y tipografía del Manual de Marca (Space Grotesk; Alabaster, Eerie Black, Yellow Lime en detalles). */
+/* Space Grotesk servida desde el sitio (ADR 0008): variable 300-700, subconjunto latino, licencia OFL en ../fuentes/OFL.txt */
+@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:300 700;font-display:swap;src:url("../fuentes/space-grotesk-latin.woff2") format("woff2")}
 :root{
   --ink:#262626; --bg:#e9e5dc; --surface:#ffffff; --line:#cfcbc2; --muted:#55544f;
   --accent:#f5ff86; --accent-text:#262626; --btn-bg:#262626; --btn-fg:#f5ff86;
