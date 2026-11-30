@@ -1,6 +1,8 @@
 /* Estilos de inicio, plataforma y planes. Fuente principal: este repositorio (antes: artefactos de claude.ai). */
 /* Layout: portada en dos columnas (mensaje + panel del ERP), luego bandas de contenido a ancho completo con contenedor central de 1120px.
    Colores y tipografía del Manual de Marca Univia Tech. El Yellow Lime solo en elementos pequeños (máx. 30 %). */
+/* Space Grotesk servida desde el sitio (ADR 0008): variable 300-700, subconjunto latino, licencia OFL en ../fuentes/OFL.txt */
+@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:300 700;font-display:swap;src:url("../fuentes/space-grotesk-latin.woff2") format("woff2")}
 :root{
   --ink:#262626;        /* Eerie Black */
   --bg:#e9e5dc;         /* Alabaster */
