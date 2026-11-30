@@ -3,24 +3,28 @@
    Fuente principal: este repositorio (reemplaza al seguimiento.js del sitio original, que nunca llegó).
 
    Cumple lo que dice la Política de protección de datos (sección "Cookies y medición"):
-   - Google Analytics, Google Tag Manager, Pixel de Meta y LinkedIn Insight Tag solo se cargan si la
+   - Google Analytics, Pixel de Meta y LinkedIn Insight Tag solo se cargan si la
      persona acepta en el aviso de cookies. Si rechaza, la web funciona igual.
    - Enlace "Cookies" al pie para cambiar la decisión.
 
    IDs: se llenan aquí. Mientras estén todos vacíos no se carga nada, no aparece el aviso ni el enlace.
+   Sin Google Tag Manager (ADR 0005): cada etiqueta se carga directo, para no duplicar eventos.
+   Conversiones (H-37): lead → generate_lead / Lead; cita reservada → schedule_demo / Schedule;
+   WhatsApp de contacto → whatsapp_click (página y campaña) / Contact. «Compartir por WhatsApp» no cuenta.
    ===================================================================== */
 var SEGUIMIENTO = {
   GA4: '',                  // [PENDIENTE] Google Analytics 4, ej. 'G-XXXXXXXXXX'
-  GTM: '',                  // [PENDIENTE] Google Tag Manager, ej. 'GTM-XXXXXXX'
   META_PIXEL: '',           // [PENDIENTE] Pixel de Meta, solo números
   LINKEDIN: '',             // [PENDIENTE] LinkedIn Insight Tag (Partner ID), solo números
-  LINKEDIN_CONVERSION: ''   // [PENDIENTE] id de conversión de LinkedIn para el formulario (opcional)
+  LINKEDIN_CONVERSION: '',  // [PENDIENTE] id de conversión de LinkedIn para el lead del formulario (opcional)
+  LINKEDIN_DEMO: '',        // [PENDIENTE] id de conversión de LinkedIn para la demo agendada (opcional)
+  LINKEDIN_WHATSAPP: ''     // [PENDIENTE] id de conversión de LinkedIn para el WhatsApp de contacto (opcional)
 };
 
 (function () {
   'use strict';
   var C = SEGUIMIENTO;
-  if (!C.GA4 && !C.GTM && !C.META_PIXEL && !C.LINKEDIN) return;
+  if (!C.GA4 && !C.META_PIXEL && !C.LINKEDIN) return;
 
   var CLAVE = 'univia-cookies', VERSION = 1;
   var yo = document.currentScript || document.querySelector('script[src$="seguimiento.js"]');
@@ -47,10 +51,6 @@ var SEGUIMIENTO = {
     if (cargadas) return;
     cargadas = true;
     gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
-    if (C.GTM) {
-      window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
-      script('https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(C.GTM));
-    }
     if (C.GA4) {
       script('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(C.GA4));
       gtag('js', new Date());
@@ -78,19 +78,33 @@ var SEGUIMIENTO = {
     if (nombre === 'univia_lead') {
       if (C.GA4) gtag('event', 'generate_lead', { method: datos.via, plan: datos.plan });
       if (window.fbq) window.fbq('track', 'Lead');
-      if (window.lintrk && C.LINKEDIN_CONVERSION) window.lintrk('track', { conversion_id: Number(C.LINKEDIN_CONVERSION) });
+      linkedin(C.LINKEDIN_CONVERSION);
+    } else if (nombre === 'univia_cita') {
+      if (C.GA4) gtag('event', 'schedule_demo', { plan: datos.plan, pagina: datos.pagina });
+      if (window.fbq) window.fbq('track', 'Schedule');
+      linkedin(C.LINKEDIN_DEMO);
     } else if (nombre === 'univia_whatsapp') {
-      if (C.GA4) gtag('event', 'contact', { method: 'whatsapp' });
+      if (C.GA4) gtag('event', 'whatsapp_click', { pagina: datos.pagina, campana: datos.campana });
       if (window.fbq) window.fbq('track', 'Contact');
+      linkedin(C.LINKEDIN_WHATSAPP);
     }
   }
+  function linkedin(id) { if (window.lintrk && id) window.lintrk('track', { conversion_id: Number(id) }); }
+  // Misma página y campaña que la etiqueta de origen de WhatsApp (origen.js, ADR 0004)
+  function pagina() { return location.pathname.replace(/index\.html$/, '').replace(/^\/+|\/+$/g, '') || 'inicio'; }
+  function campana() { try { return sessionStorage.getItem('univia-campana') || 'directo'; } catch (e) { return 'directo'; } }
+  document.addEventListener('univia:cita', function (e) {
+    var d = e.detail || {};
+    evento('univia_cita', { plan: d.plan || '', pagina: location.pathname });
+  });
   document.addEventListener('univia:lead', function (e) {
     var d = e.detail || {};
     evento('univia_lead', { via: d.via || '', plan: d.plan || '', pagina: location.pathname });
   });
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href*="wa.me/"], a.js-wa');
-    if (a) evento('univia_whatsapp', { pagina: location.pathname });
+    if (!a || !/wa\.me\/\d{8,15}/.test(a.href || '')) return; // solo contacto: «compartir» (wa.me/?text=) no cuenta
+    evento('univia_whatsapp', { pagina: pagina(), campana: campana() });
   });
 
   // Aviso de cookies
