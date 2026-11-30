@@ -31,5 +31,26 @@ class TestEtiquetaDeOrigen(PruebaWhatsApp):
 		)
 
 
+class TestEtiquetaEnInicioYPlanes(PruebaWhatsApp):
+	# RN-5 · ADR 0004 · H-36 criterio 2 · whatsapp.feature «sin campaña el origen es directo»
+	def test_inicio_sin_campana_boton_flotante(self):
+		self.abrir("/")
+		mensaje = self.mensaje_al_tocar(".wa-float")
+		self.assertTrue(mensaje.endswith("[ref: inicio · directo]"), f"Mensaje: {mensaje!r}")
+
+	# RN-5 · ADR 0004 · H-36 criterio 3 · whatsapp.feature «la campaña se conserva al navegar»
+	def test_campana_se_conserva_al_navegar(self):
+		self.abrir("/?utm_source=meta&utm_campaign=meta-dic")
+		self.abrir("/planes/")
+		mensaje = self.mensaje_al_tocar(".js-wa")
+		self.assertTrue(mensaje.endswith("[ref: planes · meta-dic]"), f"Mensaje: {mensaje!r}")
+
+	# ADR 0004 · H-36 (borde) · «compartir por WhatsApp» no lleva etiqueta
+	def test_compartir_articulo_sin_etiqueta(self):
+		self.abrir("/blog/que-es-el-ats/?utm_campaign=linkedin-ats")
+		mensaje = self.mensaje_al_tocar("#sh-wa")
+		self.assertNotIn("[ref:", mensaje)
+
+
 if __name__ == "__main__":
 	unittest.main()
