@@ -1,0 +1,35 @@
+# Publica la copia de prueba en GitHub Pages (https://landing.univiatech.com) sin las herramientas del repo (H-39).
+# Arma `_site/` con build_produccion.py --landing: mismo sitio que el repo (ERP de QA, noindex), sin CLAUDE.md,
+# .claude/, tests/, scripts/ ni README.md. Requiere GitHub Pages en «Source: GitHub Actions» (ADR 0002).
+name: Publicar copia de prueba
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Armar la copia de prueba sin herramientas
+        run: python3 scripts/build_produccion.py --landing --salida _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: despliegue
+        uses: actions/deploy-pages@v4

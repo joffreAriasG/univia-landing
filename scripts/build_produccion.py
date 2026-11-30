@@ -1,7 +1,8 @@
-"""Arma la versión de producción del sitio en `dist/` (WEB-01, Cloudflare Pages).
+"""Arma la versión publicable del sitio: producción en `dist/` (WEB-01, Cloudflare Pages) o la copia de prueba (H-39).
 
-El repositorio publica dos sitios desde el mismo `main`:
-- GitHub Pages sirve el repo tal cual en https://landing.univiatech.com: copia de prueba, leads a QA.
+El repositorio publica dos sitios desde el mismo `main`, siempre sin las herramientas del repo (`FUERA`):
+- GitHub Pages: el workflow `publicar-landing.yml` corre `--landing --salida _site` y publica esa carpeta en
+  https://landing.univiatech.com: copia de prueba tal cual, leads a QA, con noindex (ADR 0002, H-39).
 - Cloudflare Pages corre este script y sirve `dist/` en https://univiatech.com y www: leads a producción (erp).
   Mientras no se lance, Cloudflare Access lo protege y solo entran los correos autorizados.
 
@@ -14,8 +15,12 @@ Cambios respecto del repo:
 
 Cloudflare Pages: comando de build `python3 scripts/build_produccion.py`, carpeta de salida `dist`.
 En local: `python scripts/build_produccion.py` y luego `python -m http.server 8000 -d dist`.
+Opciones: `--salida <carpeta>` (por omisión `dist/`) y `--landing` (solo copia, sin cambiar ERP, dominio ni noindex).
 """
 
+from __future__ import annotations
+
+import argparse
 import os
 import shutil
 import sys
@@ -30,25 +35,40 @@ SITIO_PRUEBA = "https://landing.univiatech.com"
 SITIO = "https://univiatech.com"
 NOINDEX = '<meta name="robots" content="noindex,nofollow">'
 # Lo que no se publica: herramientas del repo y el dominio de GitHub Pages.
-FUERA = {".git", ".github", "scripts", "dist", "README.md", "CNAME", ".nojekyll", ".gitattributes", ".gitignore", ".claude", "CLAUDE.md", "tests", ".venv"}
+FUERA = {".git", ".github", "scripts", "dist", "_site", "README.md", "CNAME", ".nojekyll", ".gitattributes", ".gitignore",
+         ".claude", "CLAUDE.md", "tests", ".venv"}
 
 
-def main() -> int:
-	if DIST.exists():
-		shutil.rmtree(DIST)
-	DIST.mkdir()
+def copiar(salida: Path) -> None:
+	"""Copia el sitio sin las herramientas del repo (`FUERA`, ni la carpeta de salida)."""
+	if salida.exists():
+		shutil.rmtree(salida)
+	salida.mkdir(parents=True)
 	for item in RAIZ.iterdir():
-		if item.name in FUERA:
+		if item.name in FUERA or item.resolve() == salida.resolve() or "__pycache__" == item.name:
 			continue
-		destino = DIST / item.name
+		destino = salida / item.name
 		if item.is_dir():
-			shutil.copytree(item, destino)
+			shutil.copytree(item, destino, ignore=shutil.ignore_patterns("__pycache__"))
 		else:
 			shutil.copy2(item, destino)
 
+
+def main(argv: list[str] | None = None) -> int:
+	opciones = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+	opciones.add_argument("--salida", type=Path, default=RAIZ / "dist", help="carpeta de salida (por omisión dist/)")
+	opciones.add_argument("--landing", action="store_true", help="copia de prueba para GitHub Pages: sin cambios")
+	args = opciones.parse_args(argv)
+	salida = args.salida.resolve()
+	copiar(salida)
+	if args.landing:
+		paginas = len(list(salida.rglob("index.html")))
+		print(f"{salida.name}/: copia de prueba con {paginas} páginas, sin herramientas del repo")
+		return 0 if paginas else 1
+
 	lanzamiento = os.environ.get("LANZAMIENTO", "").strip().lower() in ("1", "si", "sí", "true")
 	cambiadas, restos, rutas = 0, [], []
-	for pagina in sorted(DIST.rglob("*.html")):
+	for pagina in sorted(salida.rglob("*.html")):
 		texto = pagina.read_text(encoding="utf-8")
 		nuevo = texto.replace(ERP_PRUEBA, ERP_PRODUCCION).replace(SITIO_PRUEBA, SITIO)
 		if lanzamiento:
@@ -58,28 +78,28 @@ def main() -> int:
 		if nuevo != texto:
 			pagina.write_text(nuevo, encoding="utf-8", newline="\n")
 		if pagina.name == "index.html":
-			ruta = pagina.parent.relative_to(DIST).as_posix()
+			ruta = pagina.parent.relative_to(salida).as_posix()
 			rutas.append("/" if ruta == "." else f"/{ruta}/")
-	for archivo in DIST.rglob("*"):
+	for archivo in salida.rglob("*"):
 		if archivo.is_file() and archivo.suffix in (".html", ".js", ".css", ".json", ".xml", ".txt"):
 			contenido = archivo.read_text(encoding="utf-8", errors="ignore")
 			if ERP_PRUEBA in contenido or SITIO_PRUEBA in contenido:
-				restos.append(str(archivo.relative_to(DIST)))
+				restos.append(str(archivo.relative_to(salida)))
 			if lanzamiento and NOINDEX in contenido:
-				restos.append(f"{archivo.relative_to(DIST)} (noindex)")
+				restos.append(f"{archivo.relative_to(salida)} (noindex)")
 
 	if lanzamiento:
-		(DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITIO}/sitemap.xml\n", encoding="utf-8")
+		(salida / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITIO}/sitemap.xml\n", encoding="utf-8")
 		hoy = date.today().isoformat()
 		urls = "".join(f"  <url><loc>{SITIO}{r}</loc><lastmod>{hoy}</lastmod></url>\n" for r in sorted(rutas))
-		(DIST / "sitemap.xml").write_text(
+		(salida / "sitemap.xml").write_text(
 			'<?xml version="1.0" encoding="UTF-8"?>\n'
 			'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n",
 			encoding="utf-8",
 		)
 
-	paginas = len(list(DIST.rglob("index.html")))
-	print(f"dist/: {paginas} páginas, {cambiadas} apuntan ahora a {ERP_PRODUCCION}; dominio {SITIO}")
+	paginas = len(list(salida.rglob("index.html")))
+	print(f"{salida.name}/: {paginas} páginas, {cambiadas} apuntan ahora a {ERP_PRODUCCION}; dominio {SITIO}")
 	print("LANZAMIENTO: sin noindex, con robots.txt y sitemap.xml" if lanzamiento else "Sin lanzar: noindex en todas")
 	if restos:
 		print(f"ERROR: quedan referencias de prueba: {', '.join(restos)}")
