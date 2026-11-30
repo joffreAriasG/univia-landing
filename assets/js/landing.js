@@ -16,7 +16,7 @@
       {id:'next', nombre:'Univia Next', para:'Empresas en expansión (retail, comercio electrónico) con operación más compleja.', mensual:274.99, impl:1500, dias:30, horas:32, dto:12,
        hereda:'Todo Univia Smart', modulos:['Punto de venta en línea y sin conexión','Tienda virtual','Integración con botón de pagos','Portal de clientes y proveedores','Manufactura y calidad del producto','Tickets de soporte','RR. HH.: reclutamiento, asistencia, turnos y evaluaciones','Nómina']},
       {id:'one', nombre:'Univia One', para:'Sectores con procesos específicos o normativa propia: salud, educación, agricultura y más.', mensual:499.99, impl:3000, dias:60, horas:32, dto:15,
-       hereda:'Todo Univia Next', modulos:['Módulos verticales por industria','Proyectos','Integraciones por API REST','Webhooks y datos en tiempo real']}
+       hereda:'Todo Univia Next', modulos:['Proyectos','Integraciones por API REST','Webhooks y datos en tiempo real']}
     ];
 
     /* ===== Bolsas de horas de soporte (precio por hora, sin IVA): fuente única con PLANES (ADR 0003) =====
@@ -42,7 +42,6 @@
       var wrap=document.getElementById('plans');if(!wrap)return;wrap.textContent='';
       PLANES.forEach(function(p){
         var c=el('article','plan'+(p.destacado?' featured':''));
-        if(p.destacado)c.appendChild(el('span','tag','Más elegido por pymes'));
         c.appendChild(el('h3',null,p.nombre));
         c.appendChild(el('p','for',p.para));
         var pr=el('div','price');

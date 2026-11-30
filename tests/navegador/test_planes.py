@@ -48,6 +48,17 @@ class TestTablaComparativa(PruebaEnNavegador):
 		sin_iva = [" | ".join(f.split()) for f in filas if "$" in f and "IVA" not in f]
 		self.assertEqual(sin_iva, [], "Filas de la tabla con precios sin «+ IVA»")
 
+	# RN-3 · H-38 criterio 4 · Smart destacado sin el sello «Más elegido…»
+	def test_smart_destacado_sin_sello(self):
+		self.abrir("/planes/")
+		self.pagina.wait_for_selector("#plans .plan")
+		destacadas = self.pagina.eval_on_selector_all(
+			"#plans .plan.featured",
+			"cs => cs.map(c => ({nombre: c.querySelector('h3').innerText, sello: c.querySelector('.tag')?.innerText || ''}))",
+		)
+		self.assertEqual([d["nombre"] for d in destacadas], ["Univia Smart"])
+		self.assertEqual(destacadas[0]["sello"], "", "Smart todavía lleva un sello")
+
 
 if __name__ == "__main__":
 	unittest.main()
