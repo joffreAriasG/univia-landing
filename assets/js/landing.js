@@ -19,13 +19,21 @@
        hereda:'Todo Univia Next', modulos:['Módulos verticales por industria','Proyectos','Integraciones por API REST','Webhooks y datos en tiempo real']}
     ];
 
+    /* ===== Bolsas de horas de soporte (precio por hora, sin IVA): fuente única con PLANES (ADR 0003) =====
+       Las tarjetas de planes/index.html y las preguntas frecuentes se prueban contra estos valores. */
+    var BOLSAS=[
+      {id:'individual', nombre:'Hora individual', horas:1, hora:40},
+      {id:'bolsa-50', nombre:'Bolsa de 50 horas', horas:50, hora:36},
+      {id:'bolsa-100', nombre:'Bolsa de 100 horas', horas:100, hora:34}
+    ];
+
     /* Formato de dinero de Ecuador: $1.619,89 */
     function usd(n){
       var s=(Math.round(n*100)/100).toFixed(2).split('.');
       return '$'+s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+s[1];
     }
     function anual(p){return Math.round(p.mensual*12*(100-p.dto))/100;}
-    window.__univia={usd:usd,anual:anual,PLANES:PLANES};
+    window.__univia={usd:usd,anual:anual,PLANES:PLANES,BOLSAS:BOLSAS};
 
     var anualOn=false;
     function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
