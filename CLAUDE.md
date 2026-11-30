@@ -16,7 +16,8 @@ Este archivo es un **mapa**: el detalle está en lo que enlaza; léelo antes de 
 | Build de producción (Cloudflare) | `scripts/build_produccion.py` → `dist/` |
 
 Lo que está en PRD §5 no se construye: avisa y pregunta. Si algo no está en el PRD, pregunta; no lo supongas.
-Antes de construir algo nuevo usa la skill `revisar-contra-prd`.
+Antes de construir algo nuevo usa la skill `revisar-contra-prd`. Para hacer un issue, una RN o un bug usa
+`prueba-roja-primero` (parada 1: historia; parada 2: prueba roja; después el cambio).
 
 ## Reglas duras
 - **Repo público:** nada de credenciales, lógica de negocio, datos de clientes, leads ni documentos internos.
