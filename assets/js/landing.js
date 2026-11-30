@@ -58,7 +58,7 @@
         p.modulos.forEach(function(m){ul.appendChild(el('li',null,m));});
         c.appendChild(ul);
         var b=el('a','btn '+(p.destacado?'btn-primary':'btn-ghost'),'Quiero '+p.nombre.replace('Univia ',''));
-        b.href='#contacto';
+        b.href='#agenda';
         b.addEventListener('click',function(){var s=document.getElementById('f-plan');s.value=p.nombre;});
         c.appendChild(b);
         wrap.appendChild(c);

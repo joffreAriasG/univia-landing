@@ -70,7 +70,8 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background
 .mobile-menu .btn{margin-top:18px;width:100%}
 @media (max-width:940px){.nav > ul{display:none}.burger{display:grid}}
 @media (min-width:941px){.mobile-menu{display:none}}
-@media (max-width:520px){.nav .logo .brand{height:44px}.nav-right .btn{display:none}}
+.nav-right .txt-corto{display:none}
+@media (max-width:520px){.nav .logo .brand{height:44px}.nav-right .btn{padding:.6em 1.1em;min-height:44px}.nav-right .txt-largo{display:none}.nav-right .txt-corto{display:inline}}
 
 /* Migas de pan */
 .crumbs{font-size:.85rem;color:var(--muted);padding-top:20px}

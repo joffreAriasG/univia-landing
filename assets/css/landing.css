@@ -36,7 +36,7 @@
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-main section{scroll-margin-top:84px}
+main section,#agenda{scroll-margin-top:84px}
 @media (min-width:1440px){body{font-size:18px}:root{--max:1240px}}
 @media (max-width:600px){body{font-size:16px}}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important}}
@@ -89,7 +89,8 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background
 .mobile-menu .btn{margin-top:18px;width:100%}
 @media (max-width:940px){.nav > ul{display:none}.burger{display:grid}}
 @media (min-width:941px){.mobile-menu{display:none}}
-@media (max-width:480px){.nav-right .btn{display:none}}
+.nav-right .txt-corto{display:none}
+@media (max-width:480px){.nav-right .btn{padding:.6em 1.1em;min-height:44px}.nav-right .txt-largo{display:none}.nav-right .txt-corto{display:inline}}
 
 /* Portada */
 .hero{padding-block:72px 64px}
@@ -366,7 +367,7 @@ form.lead{padding:28px;border:1px solid var(--line);border-radius:18px;backgroun
 .result.falla{border:1px solid #a1281f}
 #result-acciones{display:flex;flex-wrap:wrap;gap:8px}
 .result pre{margin:0;white-space:pre-wrap;font:400 .85rem var(--f-body);color:var(--muted);max-height:180px;overflow:auto}
-@media (max-width:900px){.contact{grid-template-columns:1fr}}
+@media (max-width:900px){.contact{grid-template-columns:1fr}.contact > div:first-child{display:contents}.contact .direct{order:2;margin-top:0}}
 @media (max-width:560px){form.lead{grid-template-columns:1fr;padding:20px}}
 
 /* Botón flotante de WhatsApp */
