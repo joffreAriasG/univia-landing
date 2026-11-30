@@ -9,7 +9,7 @@ from functools import cache
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
-EXCLUIDAS = {"dist", ".git", "tests", "node_modules"}
+EXCLUIDAS = {"dist", ".git", "tests", "node_modules", ".venv"}
 JSON_LD = re.compile(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
 
 

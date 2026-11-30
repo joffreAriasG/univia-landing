@@ -48,10 +48,10 @@
         var pr=el('div','price');
         if(anualOn){
           pr.appendChild(el('b',null,usd(anual(p))));
-          pr.appendChild(el('small',null,'al año, con '+p.dto+' % de descuento (equivale a '+usd(anual(p)/12)+' al mes)'));
+          pr.appendChild(el('small',null,'al año + IVA, con '+p.dto+' % de descuento (equivale a '+usd(anual(p)/12)+' al mes)'));
         }else{
           pr.appendChild(el('b',null,usd(p.mensual)));
-          pr.appendChild(el('small',null,p.impl?'al mes + '+usd(p.impl)+' de implementación (pago único)':'al mes · sin costo de implementación'));
+          pr.appendChild(el('small',null,p.impl?'al mes + IVA · implementación de '+usd(p.impl)+' + IVA (pago único)':'al mes + IVA · sin costo de implementación'));
         }
         c.appendChild(pr);
         var ul=el('ul');

@@ -14,7 +14,7 @@ permissions:
 jobs:
   verificar:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Revisar enlaces y archivos
@@ -23,3 +23,9 @@ jobs:
         run: python3 -m unittest discover -s tests -t . -v
       - name: Pruebas de los hooks de Claude Code
         run: python3 -m unittest discover -s .claude/hooks -p "test_*.py"
+      - name: Instalar Playwright (ADR 0007)
+        run: |
+          python3 -m pip install --quiet playwright
+          python3 -m playwright install --with-deps --only-shell chromium
+      - name: Pruebas en navegador
+        run: python3 -m unittest discover -s tests/navegador -t . -v
