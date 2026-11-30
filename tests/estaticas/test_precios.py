@@ -72,6 +72,38 @@ class TestPreciosConIva(unittest.TestCase):
 		self.assertEqual(faltan, [], f"{len(faltan)} precios sin «+ IVA»:\n" + "\n".join(faltan))
 
 
+def montos_permitidos() -> set[str]:
+	"""Todo monto que se puede escribir, derivado de PLANES y BOLSAS: con y sin centavos ($40 y $40,00)."""
+	valores = {0.0}
+	for p in sitio.planes().values():
+		anual = round(p["mensual"] * 12 * (100 - p["dto"])) / 100  # igual que anual() de landing.js
+		valores |= {p["mensual"], p["impl"], anual, anual / 12}
+	hora = sitio.bolsas()
+	valores |= set(hora.values())
+	if "individual" in hora:  # «ahorras $4 por hora» = hora individual − precio de la bolsa
+		valores |= {hora["individual"] - v for v in hora.values()}
+	formatos = set()
+	for v in valores:
+		formatos.add(sitio.usd(v))
+		if float(v).is_integer():
+			formatos.add(sitio.usd(v).removesuffix(",00"))
+	return formatos
+
+
+class TestPreciosDeLaFuenteUnica(unittest.TestCase):
+	# RN-1 · RN-10 · ADR 0003 · H-35 criterio 2 · precios.feature «los precios escritos coinciden con PLANES»
+	def test_cada_monto_escrito_sale_de_planes_o_bolsas(self):
+		permitidos = montos_permitidos()
+		ajenos = []
+		for pagina in sitio.paginas():
+			for donde, texto in textos(pagina).items():
+				for m in MONTO.finditer(texto):
+					if m.group() not in permitidos:
+						contexto = " ".join(texto[max(0, m.start() - 40) : m.end() + 20].split())
+						ajenos.append(f"{sitio.ruta(pagina)} ({donde}): {m.group()} en «{contexto}»")
+		self.assertEqual(ajenos, [], f"{len(ajenos)} montos que no salen de PLANES ni BOLSAS:\n" + "\n".join(ajenos))
+
+
 class TestReglaDeIva(unittest.TestCase):
 	"""La regla de la prueba, con ejemplos: si estas fallan, la prueba de arriba no es de fiar."""
 
