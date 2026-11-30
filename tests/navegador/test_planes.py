@@ -39,5 +39,15 @@ class TestTarjetasDePlanes(PruebaEnNavegador):
 				self.assertIn("+ IVA", t["precio"])
 
 
+class TestTablaComparativa(PruebaEnNavegador):
+	# RN-8 · H-35 (extensión del criterio 3, propuesta en la parada 2) · tabla «Compara los planes» de /planes/
+	def test_cada_fila_con_precios_dice_iva(self):
+		self.abrir("/planes/")
+		self.pagina.wait_for_selector("#plan-table tr")
+		filas = self.pagina.eval_on_selector_all("#plan-table tr", "trs => trs.map(tr => tr.innerText)")
+		sin_iva = [" | ".join(f.split()) for f in filas if "$" in f and "IVA" not in f]
+		self.assertEqual(sin_iva, [], "Filas de la tabla con precios sin «+ IVA»")
+
+
 if __name__ == "__main__":
 	unittest.main()
