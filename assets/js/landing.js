@@ -67,12 +67,12 @@
     }
     function renderTabla(){
       var rows=[
-        ['Mensualidad',function(p){return usd(p.mensual);}],
-        ['Implementación (pago único)',function(p){return p.impl?usd(p.impl):'Sin costo';}],
+        ['Mensualidad (+00a0IVA)',function(p){return usd(p.mensual);}],
+        ['Implementación (pago único, +00a0IVA)',function(p){return p.impl?usd(p.impl):'Sin costo';}],
         ['Tiempo de implementación',function(p){return p.dias?p.dias+' días laborables':'Inmediata';}],
         ['Soporte y capacitación incluidos',function(p){return p.horas+' horas';}],
         ['Descuento por pago anual',function(p){return p.dto+' %';}],
-        ['Total anual con descuento',function(p){return usd(anual(p));}]
+        ['Total anual con descuento (+00a0IVA)',function(p){return usd(anual(p));}]
       ];
       var tb=document.getElementById('plan-table');if(!tb)return;tb.textContent='';
       rows.forEach(function(r){
