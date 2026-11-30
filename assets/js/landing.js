@@ -223,6 +223,8 @@
         if(window.__agenda&&window.__agenda.recargar)window.__agenda.recargar();
         return;
       }
+      // H-37: la cita quedó reservada en el ERP → conversión «demo agendada» (seguimiento.js decide si puede medirla)
+      if(r.ok&&d&&d.cita){try{document.dispatchEvent(new CustomEvent('univia:cita',{detail:{plan:d.plan}}));}catch(x){}}
       if(espera){terminarFormulario(r);return;}
       if(d&&d.cita&&r.ok&&PRUEBA)txtRes().textContent+=' Horario reservado en el ERP.';
     });
