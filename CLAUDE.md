@@ -29,11 +29,25 @@ Antes de construir algo nuevo usa la skill `revisar-contra-prd`.
   Access.
 - Commits con el correo noreply de GitHub; archivos con LF (`core.autocrlf false`).
 
+## Equipo de agentes (`.claude/agents/`)
+| Agente | Hace | Escribe en | Modelo |
+|---|---|---|---|
+| `scrum-master` | historia de un issue, criterios trazados a escenarios | `../univia-landing-specs/specs/spec/historias/` | sonnet |
+| `disenador` | revisa páginas a tamaño real y propone cambios priorizados | `../univia-landing-specs/specs/diseno/` | opus |
+| `redactor` | textos, preguntas frecuentes, SEO y artículos del blog | `../univia-landing-specs/specs/textos/`, `blog/` | sonnet |
+| `dev` | primero la prueba roja; el cambio solo con la prueba aprobada | `tests/`, `assets/`, `scripts/`, `seguimiento.js`, `*.html` | sonnet |
+| `qa` | dictamina APROBADA o RECHAZADA con pruebas y navegador | nada | opus |
+| `revisor` | revisa el cambio contra RN, privacidad, rendimiento y repo público | nada | sonnet |
+
+El hook `.claude/hooks/carriles.py` hace cumplir la columna «Escribe en» y bloquea `.env*`; al `qa` y al `revisor`
+solo les deja Bash de lectura y pruebas. La sesión principal no tiene carril. Diseño y textos se **proponen** en el
+repo privado; el `dev` los aplica cuando Joffre los aprueba.
+
 ## Comandos (desde la raíz del repo)
 - Revisar el sitio: `python scripts/verificar_sitio.py` (en Windows con `py -3`)
 - Vista local: servidor estático en el puerto 8766 (`python -m http.server 8766`)
 - Build de producción: `python scripts/build_produccion.py`
-- Pruebas del hook: `python -m unittest discover -s .claude/hooks -p "test_*.py"`
+- Pruebas de los hooks: `python -m unittest discover -s .claude/hooks -p "test_*.py"`
 
 ## Convenciones
 - Textos, comentarios y commits en **español** (es-LATAM), tuteo.
