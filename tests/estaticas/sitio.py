@@ -1,0 +1,64 @@
+"""Ayudantes de las pruebas estáticas del sitio: leen las páginas y la fuente única sin navegador ni dependencias.
+
+Las pruebas estáticas corren con `python -m unittest discover -s tests -t .` desde la raíz del repo.
+"""
+
+import json
+import re
+from functools import cache
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[2]
+EXCLUIDAS = {"dist", ".git", "tests", "node_modules"}
+JSON_LD = re.compile(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
+
+
+@cache
+def paginas() -> tuple[Path, ...]:
+	"""Las páginas del sitio (cada `index.html`), sin `dist/` ni herramientas."""
+	return tuple(
+		p for p in sorted(RAIZ.rglob("index.html")) if not EXCLUIDAS.intersection(p.relative_to(RAIZ).parts)
+	)
+
+
+def ruta(pagina: Path) -> str:
+	"""Ruta pública de la página: `/`, `/planes/`, `/blog/que-es-el-ats/`."""
+	carpeta = pagina.parent.relative_to(RAIZ).as_posix()
+	return "/" if carpeta == "." else f"/{carpeta}/"
+
+
+@cache
+def leer(pagina: Path) -> str:
+	return pagina.read_text(encoding="utf-8")
+
+
+def json_ld(pagina: Path) -> list[dict]:
+	"""Los bloques JSON-LD de la página, ya interpretados (falla si alguno no es JSON válido)."""
+	return [json.loads(bloque) for bloque in JSON_LD.findall(leer(pagina))]
+
+
+@cache
+def landing_js() -> str:
+	return (RAIZ / "assets" / "js" / "landing.js").read_text(encoding="utf-8")
+
+
+@cache
+def planes() -> dict[str, dict[str, float]]:
+	"""`PLANES` de `landing.js` (fuente única, ADR 0003): {id: {mensual, impl, dto}}."""
+	bloque = re.search(r"var PLANES=\[(.*?)\n\s*\];", landing_js(), re.S)
+	if not bloque:
+		raise AssertionError("No se encontró `var PLANES=[...]` en assets/js/landing.js")
+	resultado = {}
+	for m in re.finditer(r"\{id:'(\w+)'(.*?)\n", bloque.group(1)):
+		campos = dict(re.findall(r"(mensual|impl|dto):([\d.]+)", m.group(2)))
+		resultado[m.group(1)] = {k: float(v) for k, v in campos.items()}
+	return resultado
+
+
+@cache
+def contacto() -> dict[str, str]:
+	"""`CONTACTO` de `landing.js`: whatsapp, whatsappVisible y correo."""
+	m = re.search(r"var CONTACTO=\{(.*?)\};", landing_js())
+	if not m:
+		raise AssertionError("No se encontró `var CONTACTO={...}` en assets/js/landing.js")
+	return dict(re.findall(r"(\w+):'([^']*)'", m.group(1)))
