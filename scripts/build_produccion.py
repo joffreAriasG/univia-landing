@@ -30,7 +30,7 @@ SITIO_PRUEBA = "https://landing.univiatech.com"
 SITIO = "https://univiatech.com"
 NOINDEX = '<meta name="robots" content="noindex,nofollow">'
 # Lo que no se publica: herramientas del repo y el dominio de GitHub Pages.
-FUERA = {".git", ".github", "scripts", "dist", "README.md", "CNAME", ".nojekyll", ".gitattributes", ".gitignore"}
+FUERA = {".git", ".github", "scripts", "dist", "README.md", "CNAME", ".nojekyll", ".gitattributes", ".gitignore", ".claude", "CLAUDE.md"}
 
 
 def main() -> int:
