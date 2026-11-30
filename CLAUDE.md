@@ -48,6 +48,7 @@ repo privado; el `dev` los aplica cuando Joffre los aprueba.
 - Revisar el sitio: `python scripts/verificar_sitio.py` (en Windows con `py -3`)
 - Vista local: servidor estático en el puerto 8766 (`python -m http.server 8766`)
 - Build de producción: `python scripts/build_produccion.py`
+- Pruebas estáticas del sitio: `python -m unittest discover -s tests -t .`
 - Pruebas de los hooks: `python -m unittest discover -s .claude/hooks -p "test_*.py"`
 
 ## Convenciones
