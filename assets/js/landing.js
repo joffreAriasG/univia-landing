@@ -19,13 +19,21 @@
        hereda:'Todo Univia Next', modulos:['Módulos verticales por industria','Proyectos','Integraciones por API REST','Webhooks y datos en tiempo real']}
     ];
 
+    /* ===== Bolsas de horas de soporte (precio por hora, sin IVA): fuente única con PLANES (ADR 0003) =====
+       Las tarjetas de planes/index.html y las preguntas frecuentes se prueban contra estos valores. */
+    var BOLSAS=[
+      {id:'individual', nombre:'Hora individual', horas:1, hora:40},
+      {id:'bolsa-50', nombre:'Bolsa de 50 horas', horas:50, hora:36},
+      {id:'bolsa-100', nombre:'Bolsa de 100 horas', horas:100, hora:34}
+    ];
+
     /* Formato de dinero de Ecuador: $1.619,89 */
     function usd(n){
       var s=(Math.round(n*100)/100).toFixed(2).split('.');
       return '$'+s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+s[1];
     }
     function anual(p){return Math.round(p.mensual*12*(100-p.dto))/100;}
-    window.__univia={usd:usd,anual:anual,PLANES:PLANES};
+    window.__univia={usd:usd,anual:anual,PLANES:PLANES,BOLSAS:BOLSAS};
 
     var anualOn=false;
     function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
@@ -40,10 +48,10 @@
         var pr=el('div','price');
         if(anualOn){
           pr.appendChild(el('b',null,usd(anual(p))));
-          pr.appendChild(el('small',null,'al año, con '+p.dto+' % de descuento (equivale a '+usd(anual(p)/12)+' al mes)'));
+          pr.appendChild(el('small',null,'al año + IVA, con '+p.dto+' % de descuento (equivale a '+usd(anual(p)/12)+' al mes)'));
         }else{
           pr.appendChild(el('b',null,usd(p.mensual)));
-          pr.appendChild(el('small',null,p.impl?'al mes + '+usd(p.impl)+' de implementación (pago único)':'al mes · sin costo de implementación'));
+          pr.appendChild(el('small',null,p.impl?'al mes + IVA · implementación de '+usd(p.impl)+' + IVA (pago único)':'al mes + IVA · sin costo de implementación'));
         }
         c.appendChild(pr);
         var ul=el('ul');
@@ -59,12 +67,12 @@
     }
     function renderTabla(){
       var rows=[
-        ['Mensualidad',function(p){return usd(p.mensual);}],
-        ['Implementación (pago único)',function(p){return p.impl?usd(p.impl):'Sin costo';}],
+        ['Mensualidad (+ IVA)',function(p){return usd(p.mensual);}],
+        ['Implementación (pago único, + IVA)',function(p){return p.impl?usd(p.impl):'Sin costo';}],
         ['Tiempo de implementación',function(p){return p.dias?p.dias+' días laborables':'Inmediata';}],
         ['Soporte y capacitación incluidos',function(p){return p.horas+' horas';}],
         ['Descuento por pago anual',function(p){return p.dto+' %';}],
-        ['Total anual con descuento',function(p){return usd(anual(p));}]
+        ['Total anual con descuento (+ IVA)',function(p){return usd(anual(p));}]
       ];
       var tb=document.getElementById('plan-table');if(!tb)return;tb.textContent='';
       rows.forEach(function(r){

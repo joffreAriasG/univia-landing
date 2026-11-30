@@ -9,7 +9,7 @@ from functools import cache
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
-EXCLUIDAS = {"dist", ".git", "tests", "node_modules"}
+EXCLUIDAS = {"dist", ".git", "tests", "node_modules", ".venv"}
 JSON_LD = re.compile(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
 
 
@@ -53,6 +53,21 @@ def planes() -> dict[str, dict[str, float]]:
 		campos = dict(re.findall(r"(mensual|impl|dto):([\d.]+)", m.group(2)))
 		resultado[m.group(1)] = {k: float(v) for k, v in campos.items()}
 	return resultado
+
+
+@cache
+def bolsas() -> dict[str, float]:
+	"""`BOLSAS` de `landing.js` (fuente única, ADR 0003): {id: precio por hora}."""
+	bloque = re.search(r"var BOLSAS=\[(.*?)\];", landing_js(), re.S)
+	if not bloque:
+		raise AssertionError("No se encontró `var BOLSAS=[...]` en assets/js/landing.js (fuente única de las bolsas de horas)")
+	return {i: float(p) for i, p in re.findall(r"\{id:'([\w-]+)'.*?hora:([\d.]+)", bloque.group(1), re.S)}
+
+
+def usd(n: float) -> str:
+	"""Mismo formato que `usd()` de landing.js: $1.619,89."""
+	entero, decimales = f"{round(n, 2):.2f}".split(".")
+	return "$" + f"{int(entero):,}".replace(",", ".") + "," + decimales
 
 
 @cache
