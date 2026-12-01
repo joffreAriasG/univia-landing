@@ -53,6 +53,34 @@ class TestInicioMovil(PruebaEnNavegador):
 			with self.subTest(usuarios=n):
 				self.assertIn(f"{n} usuarios", texto)
 
+	# Criterio 6 (rechazo 2 del qa) · ningún «+ IVA» de las tarjetas empieza renglón, con pago mensual ni anual
+	def test_iva_no_empieza_renglon_en_ningun_modo(self):
+		p = self.planes()
+		for modo in ("bill-m", "bill-y"):
+			with self.subTest(modo=modo):
+				p.click(f"#{modo}")
+				p.wait_for_timeout(100)
+				fallas = p.evaluate(
+					"""() => {
+						const fallas = [];
+						for (const c of document.querySelectorAll('#plans .plan')) {
+							const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); let n;
+							while ((n = w.nextNode())) {
+								const s = n.data.replace(/ /g, ' ');
+								let i = s.indexOf('+ IVA');
+								while (i >= 0) {
+									const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1);
+									const caja = n.parentElement.getBoundingClientRect(), x = r.getBoundingClientRect().left;
+									if (x - caja.left < 4) fallas.push(c.querySelector('h3').textContent + ': ' + n.parentElement.textContent);
+									i = s.indexOf('+ IVA', i + 1);
+								}
+							}
+						}
+						return fallas;
+					}"""
+				)
+				self.assertEqual(fallas, [], "«+ IVA» empieza renglón")
+
 	# Criterio 6 · «+ IVA» no empieza renglón en la línea de activación
 	def test_iva_no_empieza_renglon(self):
 		p = self.planes()

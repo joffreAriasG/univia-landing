@@ -71,10 +71,6 @@ class TestBlogSinNominaEnTodos(unittest.TestCase):
 				self.assertNotIn("Sector con normativa propia", texto)
 
 
-if __name__ == "__main__":
-	unittest.main()
-
-
 class TestTextosDelRedactor(unittest.TestCase):
 	"""Criterio 8 · textos de specs/textos/correcciones-top10-2026-12-01.md (filas 3b y 3f)."""
 
@@ -91,3 +87,7 @@ class TestTextosDelRedactor(unittest.TestCase):
 		for p in sitio.paginas():
 			with self.subTest(pagina=sitio.ruta(p)):
 				self.assertRegex(sitio.leer(p), r'<main[^>]*\btabindex="-1"', "main no puede recibir el foco al saltar")
+
+
+if __name__ == "__main__":
+	unittest.main()
