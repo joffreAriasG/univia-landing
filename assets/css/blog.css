@@ -120,3 +120,4 @@ footer .fcontact{display:grid;gap:4px;text-align:right;overflow-wrap:anywhere}
 .saltar{position:absolute;left:12px;top:-80px;z-index:100;background:#262626;color:#f5ff86;padding:.7em 1.1em;border-radius:999px;font-weight:600;text-decoration:none}
 .saltar:focus{top:12px;outline:3px solid #f5ff86;outline-offset:2px}
 .cta-band :focus-visible{outline-color:#f5ff86}
+main[id]{scroll-margin-top:84px}
