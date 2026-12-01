@@ -44,8 +44,8 @@ class TestTarjetas(PruebaEnNavegador):
 						texto = t["texto"]
 						lineas = texto.split("\n")
 						# H-78 c2 · el $0,00 lleva el «*» de la nota de variación (ajuste aprobado de planes-h78.md)
-						self.assertRegex(texto, r"(?i)costo de implementación\s*(?:\S{1,2}\s*)?\$0,00\*",
-							"Falta «Costo de implementación $0,00*» en la tarjeta")
+						self.assertRegex(texto, r"(?i)costo de implementación\s*(?:\S{1,2}\s*)?\$0,00(?!\*)",
+							"Falta «Costo de implementación $0,00» (sin asterisco) en la tarjeta")
 						# H-78 c3 · la activación sigue visible, aparte del $0: «Activación: $X + IVA*, pago único»
 						self.assertIn(f"Activación: {t['activacion']} + IVA*, pago único", lineas)
 						self.assertNotIn("+ activación", texto, "Queda el «+ activación» de antes: suma a un $0")
@@ -73,14 +73,15 @@ class TestTarjetas(PruebaEnNavegador):
 						self.assertIn("pago único", t["bloque"])
 						self.assertIsNone(SIN_PROMESAS.search(t["texto"]), "La tarjeta promete «sin costo» o «gratis»")
 
-	# H-78 criterio 3 · la nota de variación cubre el bloque: un «*» en el $0,00 y otro en la activación, ambos a la nota
-	def test_dos_asteriscos_a_la_nota(self):
+	# H-78 criterio 3 · el $0,00 no lleva «*»; solo la activación lleva el «*» a la nota de variación
+	def test_solo_la_activacion_lleva_asterisco_a_la_nota(self):
 		for camino in ("/", "/planes/"):
 			self.abrir(camino)
 			self.pagina.wait_for_selector("#plans .plan")
 			for t in self.pagina.evaluate(TARJETAS):
 				with self.subTest(pagina=camino, plan=t["id"]):
-					self.assertEqual(t["asteriscos"], ["#nota-activacion", "#nota-activacion"])
+					self.assertEqual(t["asteriscos"], ["#nota-activacion"])
+					self.assertNotRegex(t["texto"], r"\$0,00\s*\*")
 
 	# planes-h78.md §1 · lectura para lector de pantalla: el $0 no se oye sin la activación
 	def test_lectura_para_lector_de_pantalla(self):
