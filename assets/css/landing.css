@@ -200,14 +200,17 @@ section.block{padding-block:88px}
 @media (max-width:480px){.billing{display:flex;flex-direction:column;gap:4px;width:100%;border-radius:27px}.billing button{padding:.55em .6em;font-size:.85rem}}
 .billing button[aria-pressed="true"]{background:var(--btn-bg);color:var(--btn-fg)}
 .plans{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.plan{display:flex;flex-direction:column;gap:14px;padding:24px 20px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);min-width:0}
+.plan{display:flex;flex-direction:column;gap:14px;padding:24px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);min-width:0}
 .plan.featured{border:2px solid var(--ink)}
 .plan .tag{align-self:flex-start;font:600 .7rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;padding:.3em .7em;border-radius:999px;background:var(--accent);color:#262626}
 .plan h3{font-size:1.4rem;font-weight:700}
 .plan .for{color:var(--muted);font-size:.92rem;min-height:3.2em}
 .price b{display:block;font:700 2.1rem var(--f-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
-.price small{color:var(--muted);font-size:.85rem;display:block;margin-top:4px;min-height:2.6em}
-.plan .meta{margin:6px 0 0;font-size:.85rem;color:var(--muted)}
+.price small{color:var(--muted);font-size:.85rem;display:block;margin-top:4px}
+.plan .costo{margin:2px 0 0;font-size:.82rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.plan ul.datos{border-top:0;padding:6px 0 0;margin:0 0 16px;gap:2px;font-size:.82rem;color:var(--muted)}
+.plan ul.datos li{display:block}
+.plan ul.datos li::before{content:none}
 .price small.ahorro{color:var(--ink);font-weight:600;min-height:0}
 .price small.ahorro::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px var(--ink);margin-right:.5em}
 .plan ul{list-style:none;margin:0;padding:14px 0 0;border-top:1px solid var(--line);display:grid;gap:7px;font-size:.92rem}
@@ -220,11 +223,23 @@ section.block{padding-block:88px}
 .plan .btn{margin-top:auto;width:100%}
 @media (max-width:1000px){.plans{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.plans{grid-template-columns:1fr}.plan .for,.price small{min-height:0}}
-/* H-50: landing.js llena #plans después de pintar; se reserva su alto (un poco menos que el real, medido de 320 a 1920 px)
-   para que la tabla y la nota de pago no salten. Si cambian las tarjetas, ajustar con tests/navegador/test_planes_sin_saltos.py */
-#plans{min-height:987px}
-@media (max-width:1000px){#plans{min-height:1581px}}
-@media (max-width:560px){#plans{min-height:2750px}}
+/* H-50 · H-TAR: landing.js llena #plans después de pintar; se reserva su alto por tramos (el mínimo real de cada tramo,
+   medido cada 20 px de 320 a 1920) para que lo de abajo salte como mucho unos 35 px y nunca quede hueco.
+   Si cambian las tarjetas, volver a medir y ajustar con tests/navegador/test_planes_sin_saltos.py y test_planes_tarjeta_v4.py */
+#plans{min-height:881px}
+@media (max-width:1420px){#plans{min-height:926px}}
+@media (max-width:1000px){#plans{min-height:1487px}}
+@media (max-width:880px){#plans{min-height:1535px}}
+@media (max-width:700px){#plans{min-height:1582px}}
+@media (max-width:660px){#plans{min-height:1629px}}
+@media (max-width:620px){#plans{min-height:1676px}}
+@media (max-width:580px){#plans{min-height:1718px}}
+@media (max-width:560px){#plans{min-height:2602px}}
+@media (max-width:460px){#plans{min-height:2649px}}
+@media (max-width:440px){#plans{min-height:2696px}}
+@media (max-width:360px){#plans{min-height:2766px}}
+@media (max-width:340px){#plans{min-height:2814px}}
+@media (max-width:320px){#plans{min-height:2861px}}
 
 .table-wrap{margin-top:40px;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
 table{width:100%;border-collapse:collapse;min-width:720px;font-size:.94rem}

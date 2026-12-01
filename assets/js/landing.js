@@ -54,11 +54,12 @@
           pr.appendChild(el('b',null,usd(p.mensual)));
           pr.appendChild(el('small',null,'al mes + IVA'));
         }
+        pr.appendChild(el('p','costo','+ activación '+usd(p.activacion)+' + IVA, pago único'));
         c.appendChild(pr);
-        c.appendChild(el('p','meta',p.usuarios+' usuarios incluidos · 1 empresa (RUC)'));
-        c.appendChild(el('p','meta','Activación: '+usd(p.activacion)+' + IVA (pago único)'));
-        c.appendChild(el('p','meta','Activación en '+p.horasActivacion+' horas'));
-        c.appendChild(el('p','meta',p.capacitacion+' h de capacitación incluidas'));
+        var dl=el('ul','datos');
+        [p.usuarios+' usuarios · 1 empresa (RUC)',p.horasActivacion+' h de activación',p.capacitacion+' h de capacitación incluidas']
+          .forEach(function(d){dl.appendChild(el('li',null,d));});
+        c.appendChild(dl);
         var ul=el('ul');
         if(p.hereda)ul.appendChild(el('li','inherit',p.hereda));
         p.modulos.forEach(function(m){ul.appendChild(el('li',null,m));});
@@ -82,7 +83,7 @@
         ['Empresas (RUC) incluidas',function(){return '1';}],
         ['Mensualidad (+ IVA)',function(p){return usd(p.mensual);}],
         ['Activación (pago único, + IVA)',function(p){return usd(p.activacion);}],
-        ['Tiempo de activación',function(p){return p.horasActivacion+' horas';}],
+        ['Horas de activación',function(p){return p.horasActivacion+' horas';}],
         ['Capacitación incluida',function(p){return p.capacitacion+' horas';}],
         ['Descuento por pago anual',function(p){return p.dto+' %';}],
         ['Total anual con descuento (+ IVA)',function(p){return usd(anual(p));}]
