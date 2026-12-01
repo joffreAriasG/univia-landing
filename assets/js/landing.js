@@ -36,7 +36,7 @@
     function anual(p){return Math.round(p.mensual*12*(100-p.dto))/100;}
     window.__univia={usd:usd,anual:anual,PLANES:PLANES,BOLSAS:BOLSAS};
     /* RN-11: la cifra de usuarios de la franja del inicio sale de PLANES */
-    document.querySelectorAll('[data-usuarios]').forEach(function(s){PLANES.forEach(function(p){if(p.id===s.dataset.usuarios)s.textContent=p.usuarios+' usuarios';});});
+    document.querySelectorAll('[data-usuarios]').forEach(function(s){PLANES.forEach(function(p){if(p.id===s.dataset.usuarios)s.textContent=p.usuarios;});});
 
     var anualOn=false;
     function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}

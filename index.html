@@ -39,6 +39,7 @@
 .oferta-txt small{font-size:.88rem;color:#bfbfbd}
 .oferta-txt strong,.oferta-txt small{text-wrap:balance}
 .oferta .nw{white-space:nowrap}
+.oferta [data-usuarios]{display:inline-block;min-width:1ch;text-align:right}
 .oferta-ir{position:relative;flex:none;margin-left:auto;background:#f5ff86;color:#262626;font:700 .9rem var(--f-body);padding:.6em 1em;border-radius:999px;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.oferta::before{animation:none}}
 @media (max-width:520px){.oferta{flex-wrap:wrap;gap:10px 14px;padding:16px}.oferta-ir{margin-left:0;flex:1 1 100%;text-align:left;background:transparent;color:#f5ff86;padding:.2em 0;text-decoration:underline;text-underline-offset:3px}}
@@ -152,7 +153,7 @@
           <a class="btn btn-primary" href="#agenda">Agenda una demo</a>
           <a class="btn btn-ghost js-wa" href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>Escríbenos por WhatsApp</a>
         </div>
-        <a class="oferta" href="planes/"><span class="oferta-num">$79,99</span><span class="oferta-txt"><strong>al mes + IVA · <span class="nw">Univia Start,</span> <span class="nw" data-usuarios="start">usuarios incluidos</span></strong><small>Activación $280 + IVA, <span class="nw">pago único</span></small></span><span class="oferta-ir">Ver plan <span aria-hidden="true">→</span></span></a>
+        <a class="oferta" href="planes/"><span class="oferta-num">$79,99</span><span class="oferta-txt"><strong>al mes + IVA · <span class="nw">Univia Start,</span> <span class="nw"><span data-usuarios="start"></span> usuarios</span></strong><small>Activación $280 + IVA, <span class="nw">pago único</span></small></span><span class="oferta-ir">Ver plan <span aria-hidden="true">→</span></span></a>
         <ul class="chips" aria-label="Incluido desde el plan Start">
           <li>Facturación electrónica</li>
           <li>Anexo ATS</li>
@@ -403,7 +404,7 @@
 
 <script src="assets/js/origen.js?v=2026-11-30"></script>
 <script src="assets/js/agenda.js?v=2026-11-17b"></script>
-<script src="assets/js/landing.js?v=2026-12-01c"></script>
+<script src="assets/js/landing.js?v=2026-12-01d"></script>
 
 
 
