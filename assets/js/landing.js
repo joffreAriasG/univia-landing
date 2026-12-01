@@ -174,6 +174,7 @@
 
     /* ===== Contacto ===== */
     var waBase='https://wa.me/'+CONTACTO.whatsapp;
+    window.univiaWaBase=waBase; /* H-66: agenda.js arma el enlace del aviso sin repetir el número */
     var saludo='Hola, quiero conocer más sobre Univia Tech y agendar una demo.';
     document.querySelectorAll('.js-wa').forEach(function(a){a.href=waBase+'?text='+encodeURIComponent(saludo);});
     document.getElementById('wa-val').textContent=CONTACTO.whatsappVisible;

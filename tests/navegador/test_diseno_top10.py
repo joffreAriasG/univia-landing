@@ -152,6 +152,8 @@ class TestToqueMovil(PruebaEnNavegador):
 
 	# #65 · hallazgo 10 · nada que se toque mide menos de 44 px
 	def test_44_px(self):
+		# H-66: sin lead.js la agenda muestra el aviso en vez del calendario; aquí lead.js se simula para medir los días
+		self.contexto.route("**/lead.js*", lambda r: r.fulfill(body="window.UniviaLeads={};", content_type="text/javascript"))
 		casos = [
 			("/", ".mini"),
 			("/", ".ag-dia:not(:disabled)"),
