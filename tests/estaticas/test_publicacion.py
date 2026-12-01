@@ -183,11 +183,11 @@ class TestElBuildNoDejaPasarUnaPaginaSinLeadJs(unittest.TestCase):
 	def tearDown(self):
 		self._tmp.cleanup()
 
-	def construir(self) -> subprocess.CompletedProcess:
+	def construir(self, *args: str) -> subprocess.CompletedProcess:
 		env = {**os.environ, "PYTHONUTF8": "1"}
 		env.pop("LANZAMIENTO", None)
 		return subprocess.run(
-			[sys.executable, str(self.copia / "scripts" / SCRIPT.name), "--salida", str(Path(self._tmp.name) / "out")],
+			[sys.executable, str(self.copia / "scripts" / SCRIPT.name), "--salida", str(Path(self._tmp.name) / "out"), *args],
 			cwd=self.copia, env=env, capture_output=True, text=True, encoding="utf-8",
 		)
 
@@ -214,6 +214,68 @@ class TestElBuildNoDejaPasarUnaPaginaSinLeadJs(unittest.TestCase):
 		salida = proceso.stdout + proceso.stderr
 		self.assertNotEqual(proceso.returncode, 0, "El build de producción dejó pasar un lead.js de otro ERP")
 		self.assertIn("plataforma", salida, f"El error no dice qué página falla: {salida}")
+
+
+	# H-82a criterios 1 y 2 · publicacion.feature «build sin lead.js»: la regla vale para las 12 páginas, no solo las con agenda
+	def nombre(self, pagina: Path) -> str:
+		return pagina.relative_to(sitio.RAIZ).as_posix()
+
+	def debe_fallar_nombrando(self, ruta: str, mutacion, *args: str):
+		"""Aplica la mutación a una página de la copia, corre el build y exige código != 0 con el nombre de la página."""
+		original = (self.copia / ruta / "index.html").read_text(encoding="utf-8")
+		self.cambiar(ruta, mutacion)
+		try:
+			proceso = self.construir(*args)
+		finally:
+			(self.copia / ruta / "index.html").write_text(original, encoding="utf-8", newline="\n")
+		salida = proceso.stdout + proceso.stderr
+		pagina = f"{ruta}/index.html" if ruta else "index.html"
+		self.assertNotEqual(proceso.returncode, 0, f"El build dejó pasar la mutación en {pagina}")
+		self.assertIn(f"{pagina}:", salida, f"El error no nombra la página {pagina}: {salida}")
+
+	def rutas_de_las_12(self) -> list[str]:
+		rutas = ["" if p.parent == sitio.RAIZ else p.parent.relative_to(sitio.RAIZ).as_posix() for p in sitio.paginas()]
+		self.assertEqual(len(rutas), 12, rutas)
+		return rutas
+
+	def test_falla_en_cada_una_de_las_12_paginas_si_falta_lead_js(self):
+		for ruta in self.rutas_de_las_12():
+			with self.subTest(pagina=ruta or "inicio"):
+				self.debe_fallar_nombrando(ruta, lambda t: LEAD_JS.sub("", t))
+
+	def test_falla_en_cada_una_de_las_12_paginas_si_lead_js_es_de_otro_erp(self):
+		for ruta in self.rutas_de_las_12():
+			with self.subTest(pagina=ruta or "inicio"):
+				self.debe_fallar_nombrando(ruta, lambda t: LEAD_JS.sub(lambda m: m.group(0).replace(ERP_PRUEBA, "https://otro.example.com"), t))
+
+	def test_falla_en_cada_una_de_las_12_paginas_si_el_canal_es_otro(self):
+		for ruta in self.rutas_de_las_12():
+			with self.subTest(pagina=ruta or "inicio"):
+				self.debe_fallar_nombrando(ruta, lambda t: LEAD_JS.sub(lambda m: m.group(0).replace('data-canal="landing-univia"', 'data-canal="otro-canal"'), t))
+
+	def test_falla_si_el_indice_del_blog_no_carga_lead_js(self):
+		self.debe_fallar_nombrando("blog", lambda t: LEAD_JS.sub("", t))
+
+	def test_falla_si_un_articulo_del_blog_carga_el_lead_js_de_qa_en_produccion(self):
+		# el build de producción cambia qa por producción: un lead.js de QA «escondido» (otro host) no debe pasar
+		self.debe_fallar_nombrando("blog/que-es-el-ats", lambda t: LEAD_JS.sub(lambda m: m.group(0).replace(ERP_PRUEBA, "https://qa.otro.example.com"), t))
+
+	def test_falla_si_la_politica_no_carga_lead_js(self):
+		self.debe_fallar_nombrando("politica-de-datos", lambda t: LEAD_JS.sub("", t))
+
+	def test_falla_si_la_politica_carga_lead_js_de_otro_erp(self):
+		self.debe_fallar_nombrando("politica-de-datos", lambda t: LEAD_JS.sub(lambda m: m.group(0).replace(ERP_PRUEBA, "https://otro.example.com"), t))
+
+	def test_la_copia_de_prueba_tambien_vigila_el_blog(self):
+		self.debe_fallar_nombrando("blog", lambda t: LEAD_JS.sub("", t), "--landing")
+		self.debe_fallar_nombrando("blog", lambda t: LEAD_JS.sub(lambda m: m.group(0).replace('data-canal="landing-univia"', 'data-canal="otro"'), t), "--landing")
+
+	# Resguardo: una página sin agenda con su lead.js correcto no rompe el build (la regla no sobra)
+	def test_blog_y_politica_intactos_construyen(self):
+		for ruta in ("blog", "politica-de-datos"):
+			self.assertTrue(LEAD_JS.search((self.copia / ruta / "index.html").read_text(encoding="utf-8")), ruta)
+		self.assertEqual(self.construir().returncode, 0)
+		self.assertEqual(self.construir("--landing").returncode, 0)
 
 
 class TestNadaInternoEnElRepo(unittest.TestCase):
