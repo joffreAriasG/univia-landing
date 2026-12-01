@@ -27,8 +27,8 @@ class TestInicioMovil(PruebaEnNavegador):
 		p = self.abrir("/")
 		demo = p.locator(".hero .ctas .btn-primary").bounding_box()
 		oferta = p.locator(".hero .oferta").bounding_box()
-		self.assertLess(demo["y"], oferta["y"], "«Agenda una demo» queda debajo de la oferta")
-		self.assertLess(demo["y"] + demo["height"], self.alto, "«Agenda una demo» no se ve sin bajar")
+		self.assertLess(demo["y"], oferta["y"], "«Agenda tu demo» queda debajo de la oferta")
+		self.assertLess(demo["y"] + demo["height"], self.alto, "«Agenda tu demo» no se ve sin bajar")
 
 	# #62 · hallazgo 5 · la oferta es una línea discreta, sin botón lima
 	def test_oferta_discreta(self):
