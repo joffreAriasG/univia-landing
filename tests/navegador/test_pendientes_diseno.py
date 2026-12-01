@@ -51,6 +51,31 @@ class TestMovil(PruebaEnNavegador):
 			with self.subTest(pagina=camino):
 				self.assertLessEqual(lineas, 3)
 
+	# H-DIS criterio 3 · el «*» lleva a la nota y «$X + IVA*» no se parte (2.ª ronda del disenador)
+	def test_asterisco_enlaza_la_nota_y_el_costo_cabe(self):
+		for camino in ("/", "/planes/"):
+			self.abrir(camino)
+			self.pagina.wait_for_selector("#plans .plan")
+			datos = self.pagina.evaluate("""() => [...document.querySelectorAll('#plans .costo')].map(c => {
+				const a = c.querySelector('a.ast'), destino = a && document.querySelector(a.getAttribute('href'));
+				return {destino: destino ? destino.className : null, alto: c.getBoundingClientRect().height,
+					linea: parseFloat(getComputedStyle(c).lineHeight)}; })""")
+			for i, d in enumerate(datos):
+				with self.subTest(pagina=camino, tarjeta=i):
+					self.assertEqual(d["destino"], "nota-activacion", "El «*» no lleva a la nota")
+					if camino == "/":
+						self.assertLess(d["alto"], d["linea"] * 1.5, "En el inicio la línea de costo se parte")
+
+	# H-DIS criterio 3 · al tocar el «*» la nota no queda bajo la cabecera fija (2.ª ronda)
+	def test_asterisco_deja_ver_la_nota(self):
+		self.abrir("/planes/")
+		self.pagina.wait_for_selector("#plans .plan a.ast")
+		self.pagina.click("#plans .plan a.ast")
+		self.pagina.wait_for_timeout(900)
+		nota, cabecera = self.pagina.evaluate("""() => [document.getElementById('nota-activacion').getBoundingClientRect().top,
+			document.querySelector('header.top').getBoundingClientRect().bottom]""")
+		self.assertGreaterEqual(nota, cabecera, "La nota queda tapada por la cabecera")
+
 	# H-DIS criterio 5 · hallazgo 10
 	def test_enlace_de_empresas_se_puede_tocar(self):
 		self.abrir("/planes/")

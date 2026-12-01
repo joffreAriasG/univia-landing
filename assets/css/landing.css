@@ -227,8 +227,8 @@ section.block{padding-block:88px}
 .plan .btn{margin-top:auto;width:100%}
 @media (max-width:1000px){.plans{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.plans{grid-template-columns:1fr}.plan .for,.price small{min-height:0}}
-/* H-50 · H-TAR: landing.js llena #plans después de pintar; se reserva su alto por tramos (el mínimo real de cada tramo,
-   medido cada 20 px de 320 a 1920) para que lo de abajo salte como mucho unos 35 px y nunca quede hueco.
+/* H-50 · H-TAR · H-DIS: landing.js llena #plans después de pintar; se reserva su alto por tramos (el mínimo real de cada tramo
+   en /planes/, medido cada 2 px de 300 a 1920 el 2026-12-01) para que lo de abajo salte como mucho unos 35 px y nunca quede hueco.
    Si cambian las tarjetas, volver a medir y ajustar con tests/navegador/test_planes_sin_saltos.py y test_planes_tarjeta_v4.py */
 #plans{min-height:894px}
 @media (max-width:1439px){#plans{min-height:960px}}
@@ -258,7 +258,7 @@ th,td{padding:12px 20px;text-align:left;border-top:1px solid var(--line);vertica
 thead th{border-top:0;font-weight:700}
 tbody th{font-weight:500;color:var(--muted)}
 td{font-variant-numeric:tabular-nums}
-.nota-activacion{margin:16px 0 0;font-size:.85rem;color:var(--muted)}
+.nota-activacion{margin:16px 0 0;font-size:.85rem;color:var(--muted);scroll-margin-top:96px}
 .mas-empresas{margin:16px 0 0;font-size:.95rem}
 .mas-empresas a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .pay-note{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:20px;font-size:.92rem;color:var(--muted)}

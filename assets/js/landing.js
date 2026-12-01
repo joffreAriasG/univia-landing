@@ -138,7 +138,7 @@
     function syncFlo(){flo.classList.toggle('away',enContacto||videoSonando||tapaBoton);}
     /* H-DIS: tampoco tapa los botones de los planes ni de las horas */
     function revisaTapa(){var cs=getComputedStyle(flo),m=8,w=flo.offsetWidth,h=flo.offsetHeight;
-      var der=window.innerWidth-parseFloat(cs.right),abajo=window.innerHeight-parseFloat(cs.bottom);
+      var raiz=document.documentElement,der=raiz.clientWidth-parseFloat(cs.right),abajo=raiz.clientHeight-parseFloat(cs.bottom);
       var a={left:der-w,right:der,top:abajo-h,bottom:abajo};
       tapaBoton=[].some.call(document.querySelectorAll('#plans .btn, .hour-card .btn'),function(b){var r=b.getBoundingClientRect();
         return r.width>0&&r.left<a.right+m&&r.right>a.left-m&&r.top<a.bottom+m&&r.bottom>a.top-m;});
