@@ -207,6 +207,9 @@ section.block{padding-block:88px}
 .plan .for{color:var(--muted);font-size:.92rem;min-height:3.2em}
 .price b{display:block;font:700 2.1rem var(--f-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
 .price small{color:var(--muted);font-size:.85rem;display:block;margin-top:4px;min-height:2.6em}
+.plan .meta{margin:6px 0 0;font-size:.85rem;color:var(--muted)}
+.price small.ahorro{color:var(--ink);font-weight:600;min-height:0}
+.price small.ahorro::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px var(--ink);margin-right:.5em}
 .plan ul{list-style:none;margin:0;padding:14px 0 0;border-top:1px solid var(--line);display:grid;gap:7px;font-size:.92rem}
 .plan li{display:grid;grid-template-columns:1.1em 1fr;gap:6px}
 .plan li::before{content:"";width:.55em;height:.55em;margin-top:.5em;border-radius:50%;background:var(--ink)}
@@ -216,9 +219,9 @@ section.block{padding-block:88px}
 @media (max-width:560px){.plans{grid-template-columns:1fr}.plan .for,.price small{min-height:0}}
 /* H-50: landing.js llena #plans después de pintar; se reserva su alto (un poco menos que el real, medido de 320 a 1920 px)
    para que la tabla y la nota de pago no salten. Si cambian las tarjetas, ajustar con tests/navegador/test_planes_sin_saltos.py */
-#plans{min-height:760px}
-@media (max-width:1000px){#plans{min-height:1130px}}
-@media (max-width:560px){#plans{min-height:2040px}}
+#plans{min-height:850px}
+@media (max-width:1000px){#plans{min-height:1250px}}
+@media (max-width:560px){#plans{min-height:2200px}}
 
 .table-wrap{margin-top:40px;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
 table{width:100%;border-collapse:collapse;min-width:720px;font-size:.94rem}

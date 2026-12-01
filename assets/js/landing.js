@@ -48,11 +48,15 @@
         if(anualOn){
           pr.appendChild(el('b',null,usd(anual(p))));
           pr.appendChild(el('small',null,'al año + IVA, con '+p.dto+' % de descuento (equivale a '+usd(anual(p)/12)+' al mes)'));
+          pr.appendChild(el('small',null,p.impl?'implementación de '+usd(p.impl)+' + IVA (pago único)':'Sin costo de implementación'));
+          pr.appendChild(el('small','ahorro','Ahorras '+usd((Math.round(p.mensual*12*100)-Math.round(anual(p)*100))/100)+' al año + IVA'));
         }else{
           pr.appendChild(el('b',null,usd(p.mensual)));
           pr.appendChild(el('small',null,p.impl?'al mes + IVA · implementación de '+usd(p.impl)+' + IVA (pago único)':'al mes + IVA · sin costo de implementación'));
         }
         c.appendChild(pr);
+        c.appendChild(el('p','meta',p.dias===0?'Implementación inmediata':p.dias===1?'Lista en 1 día laborable':'Lista en '+p.dias+' días laborables'));
+        c.appendChild(el('p','meta',p.horas+' h de soporte y capacitación incluidas'));
         var ul=el('ul');
         if(p.hereda)ul.appendChild(el('li','inherit',p.hereda));
         p.modulos.forEach(function(m){ul.appendChild(el('li',null,m));});
@@ -87,7 +91,8 @@
       renderPlanes();
     }
     if(document.getElementById('bill-m')){document.getElementById('bill-m').addEventListener('click',function(){setBilling(false);});
-    document.getElementById('bill-y').addEventListener('click',function(){setBilling(true);});}
+    document.getElementById('bill-y').addEventListener('click',function(){setBilling(true);});
+    document.getElementById('bill-y').textContent='Pago anual (hasta '+Math.max.apply(null,PLANES.map(function(p){return p.dto;}))+' % menos)';}
     renderPlanes();renderTabla();
 
 
