@@ -29,7 +29,7 @@ class TestProximamente(PruebaEnNavegador):
 					es_next = t["id"] == "next"
 					with self.subTest(pagina=camino, modo=modo, plan=t["id"]):
 						self.assertEqual(t["pronto"], ESPERADO if es_next else [])
-						self.assertEqual((t["titulo"] or "").lower(), "próximamente" if es_next else "")
+						self.assertEqual((t["titulo"] or "").lower(), "próximamente, sin costo extra en next" if es_next else "")
 						self.assertEqual(set(t["incluidos"]) & set(ESPERADO), set())
 
 
