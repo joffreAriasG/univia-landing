@@ -214,14 +214,17 @@ section.block{padding-block:88px}
 .plan li{display:grid;grid-template-columns:1.1em 1fr;gap:6px}
 .plan li::before{content:"";width:.55em;height:.55em;margin-top:.5em;border-radius:50%;background:var(--ink)}
 .plan li.inherit{font-weight:600}
+.plan .pronto-titulo{margin:4px 0 0;font-size:.85rem;font-weight:600}
+.plan ul.pronto{border-top:0;padding-top:0;margin-top:-8px;color:var(--muted)}
+.plan ul.pronto li::before{background:transparent;border:1.5px solid var(--muted)}
 .plan .btn{margin-top:auto;width:100%}
 @media (max-width:1000px){.plans{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.plans{grid-template-columns:1fr}.plan .for,.price small{min-height:0}}
 /* H-50: landing.js llena #plans después de pintar; se reserva su alto (un poco menos que el real, medido de 320 a 1920 px)
    para que la tabla y la nota de pago no salten. Si cambian las tarjetas, ajustar con tests/navegador/test_planes_sin_saltos.py */
-#plans{min-height:915px}
-@media (max-width:1000px){#plans{min-height:1335px}}
-@media (max-width:560px){#plans{min-height:2390px}}
+#plans{min-height:954px}
+@media (max-width:1000px){#plans{min-height:1498px}}
+@media (max-width:560px){#plans{min-height:2583px}}
 
 .table-wrap{margin-top:40px;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
 table{width:100%;border-collapse:collapse;min-width:720px;font-size:.94rem}
