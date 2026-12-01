@@ -115,3 +115,8 @@ footer .fcontact{display:grid;gap:4px;text-align:right;overflow-wrap:anywhere}
 .wa-float svg{width:28px;height:28px}
 .wa-float.away{opacity:0;transform:scale(.8);pointer-events:none}
 @media (max-width:480px){.wa-float{width:52px;height:52px;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px))}}
+
+/* ===== Revisión de diseño 2026-12-01 (top 10, univia-landing#65) ===== */
+.saltar{position:absolute;left:12px;top:-80px;z-index:100;background:#262626;color:#f5ff86;padding:.7em 1.1em;border-radius:999px;font-weight:600;text-decoration:none}
+.saltar:focus{top:12px;outline:3px solid #f5ff86;outline-offset:2px}
+.cta-band :focus-visible{outline-color:#f5ff86}

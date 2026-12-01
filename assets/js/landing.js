@@ -318,5 +318,20 @@
       try{document.dispatchEvent(new CustomEvent('univia:lead',{detail:ultimoLead}));}catch(x){}
       if(!PRUEBA){var w=window.open(url,'_blank','noopener');if(!w){var a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();}}
     });
+
+    /* Preguntas del inicio (revisión de diseño 2026-12-01, univia-landing#62): en el celular se ven las primeras
+       `data-resumen` preguntas y «Ver todas las preguntas» muestra el resto. En escritorio se ven todas (lo decide el CSS). */
+    var faqList=document.querySelector('.faq-list[data-resumen]'),faqTodas=document.querySelector('.faq-todas');
+    if(faqList&&faqTodas){
+      var nVisibles=+faqList.dataset.resumen||5,todas=faqList.querySelectorAll('details'),total=todas.length;
+      [].slice.call(todas).forEach(function(d,i){if(i>=nVisibles)d.classList.add('faq-extra');});
+      [].slice.call(faqList.querySelectorAll('.faq-group')).forEach(function(g){if(!g.querySelector('details:not(.faq-extra)'))g.classList.add('faq-extra');});
+      faqList.classList.add('resumida');
+      faqTodas.textContent='Ver todas las preguntas ('+total+')';faqTodas.hidden=false;
+      faqTodas.addEventListener('click',function(){
+        faqList.classList.remove('resumida');faqTodas.hidden=true;
+        var sig=faqList.querySelector('.faq-extra details summary');if(sig)sig.focus();
+      });
+    }
   }catch(e){show(e.message);}
 })();

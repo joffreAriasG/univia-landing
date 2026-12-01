@@ -419,3 +419,30 @@ footer .fcontact{display:grid;gap:4px;text-align:right;min-width:0;overflow-wrap
 
 #err{position:fixed;left:16px;right:16px;bottom:90px;z-index:99;background:#a1281f;color:#fff;padding:16px 20px;border-radius:12px;font:600 1rem var(--f-body);box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;background:var(--btn-bg);color:var(--btn-fg);padding:.7em 1.2em;border-radius:999px;font-weight:600;font-size:.92rem}
+
+/* ===== Revisión de diseño 2026-12-01 (top 10, univia-landing#62, #63 y #65) ===== */
+/* Saltar al contenido: visible solo al enfocarlo con el teclado */
+.saltar{position:absolute;left:12px;top:-80px;z-index:100;background:#262626;color:#f5ff86;padding:.7em 1.1em;border-radius:999px;font:600 .95rem var(--f-body);text-decoration:none}
+.saltar:focus{top:12px;outline:3px solid #f5ff86;outline-offset:2px}
+/* Foco visible sobre fondos oscuros */
+.band :focus-visible,.oferta:focus-visible,.cta-fila-oscura :focus-visible{outline-color:#f5ff86}
+/* Toque de al menos 44 px */
+.mini{min-height:44px}
+@media (max-width:480px){.ag-grid{gap:2px}.ag-dia{min-width:44px}}
+/* Preguntas del inicio: en el celular, las primeras a la vista y «Ver todas» */
+.faq-todas{display:none;margin-top:20px;width:100%}
+@media (max-width:760px){.faq-list.resumida .faq-extra{display:none}.faq-list.resumida + .faq-todas{display:flex}}
+/* Plataforma: llamado tras los módulos y bloques para el contador y para empresas grandes */
+.cta-fila{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:24px 28px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.cta-fila p{margin:0;font-weight:600;font-size:1.1rem}
+.cta-fila .acts{display:flex;flex-wrap:wrap;gap:12px}
+@media (max-width:600px){.cta-fila{padding:20px}.cta-fila .acts,.cta-fila .btn{width:100%}}
+.perfiles{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.perfil{display:flex;flex-direction:column;gap:12px;align-items:flex-start;padding:28px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.perfil h3{font-size:1.35rem;font-weight:600;line-height:1.25}
+.perfil p{color:var(--muted);margin:0}
+.perfil ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
+.perfil .btn{margin-top:auto}
+@media (max-width:760px){.perfiles{grid-template-columns:1fr}.perfil{padding:22px}.perfil .btn{width:100%}}
+.page-intro .hero-grid{align-items:center}
+@media (max-width:700px) and (orientation:portrait){.page-intro .vid-square{display:block}.page-intro .vid-vertical{display:none}}
