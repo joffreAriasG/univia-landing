@@ -428,6 +428,7 @@ footer .fcontact{display:grid;gap:4px;text-align:right;min-width:0;overflow-wrap
 .band :focus-visible{outline-color:#f5ff86}
 /* Tras «Saltar al contenido», el contenido no queda bajo la cabecera fija */
 main[id]{scroll-margin-top:84px}
+main:focus{outline:none}
 /* Toque de al menos 44 px */
 .mini{min-height:44px}
 @media (max-width:480px){.ag-grid{gap:2px}.ag-dia{min-width:44px}}
