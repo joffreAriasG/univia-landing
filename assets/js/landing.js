@@ -5,7 +5,7 @@
   window.addEventListener('error',function(e){show(e.message||'error desconocido');});
   try{
     /* ===== Datos de contacto (cámbialos aquí) ===== */
-    var CONTACTO={whatsapp:'593999813244', whatsappVisible:'+593 99 981 3244', correo:'patricia.segarra@univiatech.com'};
+    var CONTACTO={whatsapp:'593999813244', whatsappVisible:'+593 99 981 3244', correo:'conversemos@univiatech.com'};
 
     /* ===== Planes: cifras de la Presentación Univia Tech 2026 ===== */
     var PLANES=[
