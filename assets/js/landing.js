@@ -85,7 +85,7 @@
         ['Usuarios incluidos',function(p){return String(p.usuarios);}],
         ['Empresas (RUC) incluidas',function(){return '1';}],
         ['Mensualidad (+ IVA)',function(p){return usd(p.mensual);}],
-        ['Activación (pago único, + IVA)',function(p){return usd(p.activacion);}],
+        ['Activación (pago único, + IVA)',function(p){return usd(p.activacion);},true],
         ['Horas de activación',function(p){return p.horasActivacion+' horas';}],
         ['Capacitación incluida',function(p){return p.capacitacion+' horas';}],
         ['Descuento por pago anual',function(p){return p.dto+' %';}],
@@ -94,6 +94,7 @@
       var tb=document.getElementById('plan-table');if(!tb)return;tb.textContent='';
       rows.forEach(function(r){
         var tr=el('tr');var th=el('th',null,r[0]);th.scope='row';tr.appendChild(th);
+        if(r[2]){var ast=el('a','ast','*');ast.href='#nota-activacion';ast.setAttribute('aria-label','Ver la nota sobre la activación');th.appendChild(ast);}
         PLANES.forEach(function(p){tr.appendChild(el('td',null,r[1](p)));});
         tb.appendChild(tr);
       });
@@ -138,16 +139,13 @@
     var enContacto=false,videoSonando=false;
     var tapaBoton=false;
     function syncFlo(){flo.classList.toggle('away',enContacto||videoSonando||tapaBoton);}
-    /* H-DIS: tampoco tapa los botones de los planes ni de las horas */
-    function revisaTapa(){var cs=getComputedStyle(flo),m=8,w=flo.offsetWidth,h=flo.offsetHeight;
-      var raiz=document.documentElement,der=raiz.clientWidth-parseFloat(cs.right),abajo=raiz.clientHeight-parseFloat(cs.bottom);
-      var a={left:der-w,right:der,top:abajo-h,bottom:abajo};
-      tapaBoton=[].some.call(document.querySelectorAll('#plans .btn, .hour-card .btn'),function(b){var r=b.getBoundingClientRect();
-        return r.width>0&&r.left<a.right+m&&r.right>a.left-m&&r.top<a.bottom+m&&r.bottom>a.top-m;});
-      syncFlo();}
+    /* H-DET: tampoco tapa ningún control de menos de 120 px de alto (los pósteres y portadas no lo esconden) */
+    function revisaTapa(){tapaBoton=typeof window.univiaTapaControl==='function'&&window.univiaTapaControl(flo);syncFlo();}
     var tapaPend=false;function pideTapa(){if(tapaPend)return;tapaPend=true;requestAnimationFrame(function(){tapaPend=false;revisaTapa();});}
-    window.addEventListener('scroll',pideTapa,{passive:true});window.addEventListener('resize',pideTapa);
-    document.querySelectorAll('#bill-m,#bill-y').forEach(function(b){b.addEventListener('click',pideTapa);});revisaTapa();
+    window.addEventListener('scroll',pideTapa,{passive:true});window.addEventListener('resize',pideTapa);window.addEventListener('load',pideTapa);
+    /* También cuando algo cambia el alto sin desplazar: menú (con clic o teclado), preguntas que se abren, botones de pago */
+    document.addEventListener('click',pideTapa);document.addEventListener('toggle',pideTapa,true);document.addEventListener('transitionend',pideTapa);document.addEventListener('keyup',pideTapa);
+    if('ResizeObserver' in window)new ResizeObserver(pideTapa).observe(document.body);revisaTapa();
     if('IntersectionObserver' in window){
       new IntersectionObserver(function(es){es.forEach(function(en){enContacto=en.isIntersecting;syncFlo();});},{threshold:0.05}).observe(contacto);
     }
