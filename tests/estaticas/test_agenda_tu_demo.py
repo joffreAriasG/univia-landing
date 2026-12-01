@@ -29,6 +29,13 @@ class TestAgendaTuDemo(unittest.TestCase):
 				texto = sitio.leer(p)
 				self.assertRegex(texto, r'href="[./]*#agenda"[^>]*>(<span class="txt-largo">)?Agenda tu demo<', "La cabecera no dice «Agenda tu demo»")
 
+	def test_banda_final_de_articulos(self):
+		for p in sitio.paginas():
+			if not sitio.ruta(p).startswith("/blog/") or sitio.ruta(p) == "/blog/":
+				continue
+			with self.subTest(pagina=sitio.ruta(p)):
+				self.assertIn("Agenda tu demo y conoce Univia en acción.", sitio.leer(p))
+
 
 if __name__ == "__main__":
 	unittest.main()
