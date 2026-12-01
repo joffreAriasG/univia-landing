@@ -65,7 +65,7 @@
         var ar=el('div','arranque');ar.setAttribute('role','group');
         ar.setAttribute('aria-label','Costo de implementación: '+usd(implementacion)+'. Activación: '+usd(p.activacion)+' + IVA, pago único.');
         ar.appendChild(el('p','et','Costo de implementación'));
-        var cz=el('p','cero'),rayo=el('span','rayo','⚡');rayo.setAttribute('aria-hidden','true');
+        var cz=el('p','cero'),rayo=el('span','rayo','⚡︎');rayo.setAttribute('aria-hidden','true');
         cz.appendChild(rayo);cz.appendChild(document.createTextNode(usd(implementacion)));cz.appendChild(asterisco());ar.appendChild(cz);
         var co=el('p','costo','Activación: '),cv=el('span','nw',usd(p.activacion)+' + IVA');
         cv.appendChild(asterisco());co.appendChild(cv);co.appendChild(document.createTextNode(', '));co.appendChild(el('span','nw','pago único'));ar.appendChild(co);
