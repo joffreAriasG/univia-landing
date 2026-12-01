@@ -18,6 +18,8 @@ LIMITES = [  # criterio 1 · RN-2 · RN-9
 	r"usuarios ilimitados|compañías ilimitadas",
 	r"consolidaci[oó]n",
 	r"v[aá]lid[oa]s? hasta",
+	r"usuarios? simult[aá]neos?",  # RN-11: solo se publican usuarios incluidos y 1 empresa
+	r"(usuarios|empresas|compañías) adicionales",
 ]
 CIFRAS = [  # criterio 2 · RN-3
 	r"[+−-]\s?\d+\s?%",
