@@ -10,11 +10,12 @@
     /* ===== Planes: cifras de la Presentación Univia Tech 2026 ===== */
     var PLANES=[
       {id:'start', nombre:'Univia Start', para:'Micro y pequeñas empresas que quieren orden desde ya.', mensual:79.99, impl:0, dias:0, horas:8, dto:5, usuarios:5,
-       modulos:['Contabilidad','Facturación electrónica','Anexo Transaccional ATS','Compras','Ventas','Inventario (stock)']},
+       modulos:['Contabilidad','Facturación electrónica','Anexo Transaccional ATS','Formularios 103 y 104','Plan de cuentas NIIF/SRI','Conciliación bancaria','Comisiones de vendedores y liquidación de tarjetas','Compras','Ventas','Inventario (stock)']},
       {id:'smart', nombre:'Univia Smart', para:'Pymes que ya crecieron y necesitan decidir con datos.', mensual:149.99, impl:500, dias:5, horas:24, dto:10, usuarios:10, destacado:true,
-       hereda:'Todo Univia Start', modulos:['Gestión de activos fijos','Gestión de clientes (CRM)','Reportes en Power BI']},
+       hereda:'Todo Univia Start', modulos:['Gestión de activos fijos','Gestión de clientes (CRM)','WhatsApp integrado al CRM','Tableros de BI']},
       {id:'next', nombre:'Univia Next', para:'Empresas en expansión (retail, comercio electrónico) con operación más compleja.', mensual:274.99, impl:1500, dias:30, horas:32, dto:12, usuarios:25,
-       hereda:'Todo Univia Smart', modulos:['Punto de venta en línea y sin conexión','Tienda virtual','Integración con botón de pagos','Portal de clientes y proveedores','Manufactura y calidad del producto','Tickets de soporte','RR. HH.: reclutamiento, asistencia, turnos y evaluaciones','Nómina']},
+       hereda:'Todo Univia Smart', modulos:['Punto de venta en línea y sin conexión','Integración con plataformas de pago','Portal de clientes y proveedores','Manufactura y calidad del producto','Subcontratación','Tickets de soporte'],
+       pronto:['RR. HH.: reclutamiento, asistencia, turnos y evaluaciones','Nómina']},
       {id:'one', nombre:'Univia One', para:'Sectores con procesos específicos o normativa propia: salud, educación, agricultura y más.', mensual:499.99, impl:3000, dias:60, horas:32, dto:15, usuarios:50,
        hereda:'Todo Univia Next', modulos:['Proyectos','Integraciones por API REST','Webhooks y datos en tiempo real']}
     ];
@@ -62,6 +63,12 @@
         if(p.hereda)ul.appendChild(el('li','inherit',p.hereda));
         p.modulos.forEach(function(m){ul.appendChild(el('li',null,m));});
         c.appendChild(ul);
+        if(p.pronto){
+          c.appendChild(el('p','pronto-titulo','Próximamente'));
+          var up=el('ul','pronto');
+          p.pronto.forEach(function(m){up.appendChild(el('li',null,m));});
+          c.appendChild(up);
+        }
         var b=el('a','btn '+(p.destacado?'btn-primary':'btn-ghost'),'Quiero '+p.nombre.replace('Univia ',''));
         b.href='#agenda';
         b.addEventListener('click',function(){var s=document.getElementById('f-plan');s.value=p.nombre;});
