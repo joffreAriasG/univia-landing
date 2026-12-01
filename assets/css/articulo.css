@@ -55,3 +55,21 @@
 @media (max-width:900px){.related ul{grid-template-columns:1fr 1fr}}
 @media (max-width:600px){.related ul{grid-template-columns:1fr}}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--btn-bg);color:var(--btn-fg);padding:.7em 1.2em;border-radius:999px;font-weight:600;z-index:20}
+
+/* ===== Revisión de diseño 2026-12-01 (top 10, univia-landing#64 y #65) ===== */
+.inline-cta :focus-visible{outline-color:#f5ff86}
+/* Invitación liviana a la demo a mitad del artículo (la agrega articulo.js) */
+.prose .demo-linea{margin-block:1.6em;padding:12px 0 12px 16px;border-left:4px solid var(--accent);font-weight:600}
+.prose .demo-linea a{white-space:nowrap}
+/* Compartir: iconos con etiqueta, el texto «WhatsApp» queda para hablar con Univia */
+.share a,.share button{width:44px;height:44px;min-height:44px;padding:0;justify-content:center}
+.share svg{width:20px;height:20px}
+/* Preguntas: el marcador dentro de la caja */
+.faq summary{list-style-position:inside}
+@media (max-width:600px){
+  .art-head .meta{gap:2px 14px}
+  .art-head .meta > span:not(:first-child):not([id]){display:none}
+  .art-head .meta > span:first-child{flex-basis:100%}
+}
+/* Tablas que caben en el celular */
+@media (max-width:480px){.prose table{font-size:.86rem}.prose th,.prose td{padding:8px 9px}.prose td{hyphens:auto;-webkit-hyphens:auto}}

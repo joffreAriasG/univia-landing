@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Univia Tech</title>
+<title>Univia Tech · ERP para pymes ecuatorianas</title>
 <meta name="description" content="ERP para pymes ecuatorianas: contabilidad, facturación electrónica SRI, ATS, compras, ventas e inventario en un solo sistema, con soporte local. Desde $79,99 + IVA al mes.">
 
 <link rel="canonical" href="https://landing.univiatech.com/">
@@ -22,9 +22,10 @@
 <meta name="robots" content="noindex,nofollow">
 </head>
 <body>
+<a class="saltar" href="#inicio">Saltar al contenido</a>
 <style>body{margin:0}img,video{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 
-<link rel="stylesheet" href="assets/css/landing.css?v=2026-11-30i">
+<link rel="stylesheet" href="assets/css/landing.css?v=2026-12-01">
 <style>
 /* Solo en inicio: botones del hero y bloque "oferta" */
 .hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
@@ -39,6 +40,37 @@
 .oferta-ir{position:relative;flex:none;margin-left:auto;background:#f5ff86;color:#262626;font:700 .9rem var(--f-body);padding:.6em 1em;border-radius:999px;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.oferta::before{animation:none}}
 @media (max-width:520px){.oferta{flex-wrap:wrap;gap:10px 14px;padding:16px}.oferta-ir{margin-left:0;flex:1 1 100%;text-align:center}}
+</style>
+<style>
+/* Revisión de diseño 2026-12-01 (univia-landing#62): la demo primero y la oferta como una línea discreta */
+.hero .oferta{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-top:18px;padding:0;background:none;color:var(--ink);box-shadow:none;border-radius:6px;max-width:none;overflow:visible}
+.hero .oferta::before{display:none}
+.hero .oferta:hover{transform:none;box-shadow:none}
+.hero .oferta-num{font:700 1.15rem/1.4 var(--f-body);color:var(--ink);letter-spacing:0}
+.hero .oferta-txt{display:contents}
+.hero .oferta-txt strong{font-size:1rem;font-weight:500;color:var(--ink)}
+.hero .oferta-txt small{font-size:.9rem;color:var(--muted)}
+.hero .oferta-ir{margin-left:0;padding:0;background:none;color:var(--ink);font:600 .95rem var(--f-body);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:520px){.hero .oferta{flex-wrap:wrap;gap:2px 8px;padding:0}.hero .oferta-ir{flex:none;margin-left:0;text-align:left}}
+/* En el celular: planes resumidos (nombre, precio, una línea y botón) y blog sin portadas */
+@media (max-width:760px){
+  #planes .plan .meta,#planes .plan ul,#planes .plan .pronto-titulo,#planes .plan .for{display:none}
+  #planes .plans{gap:10px}
+  #planes .plan{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;padding:16px 18px}
+  #planes .plan h3{font-size:1.15rem}
+  #planes .plan .price{grid-column:1}
+  #planes .plan .btn{grid-column:2;grid-row:1 / span 2;width:auto;margin:0;padding:.7em 1.1em;min-height:44px}
+  #planes #plans{min-height:0}
+  #del-blog .pcover{display:none}
+  #del-blog .posts{gap:16px}
+  /* El blog del inicio va después del contacto: primero la demo */
+  main#inicio{display:flex;flex-direction:column}
+  #del-blog{order:1;padding-top:56px!important}
+  /* Video de la demo en formato cuadrado: ocupa la mitad de alto que el vertical */
+  #que-hacemos .vid-square{display:block}
+  #que-hacemos .vid-vertical{display:none}
+}
+@media (max-width:480px){#planes .nota-activacion{font-size:.8rem;line-height:1.45}#planes .sec-head{margin-bottom:20px}}
 </style>
 
 
@@ -110,11 +142,11 @@
         <span class="eyebrow">ERP para pymes ecuatorianas</span>
         <h1>Todo tu negocio, <em>todo bajo control.</em></h1>
         <p class="lead">Contabilidad, facturación electrónica, inventario y ventas en un solo sistema, alineado al SRI y con soporte local.</p>
-        <a class="oferta" href="planes/"><span class="oferta-num">$79,99</span><span class="oferta-txt"><strong>+ IVA al mes con Univia Start</strong><small>Activación de $280 + IVA, en 8 horas</small></span><span class="oferta-ir">Ver plan <span aria-hidden="true">→</span></span></a>
         <div class="ctas">
           <a class="btn btn-primary" href="#agenda">Agenda una demo</a>
           <a class="btn btn-ghost js-wa" href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>Escríbenos por WhatsApp</a>
         </div>
+        <a class="oferta" href="planes/"><span class="oferta-num">$79,99</span><span class="oferta-txt"><strong>+ IVA al mes con Univia Start</strong><small>Activación de $280 + IVA, en 8 horas</small></span><span class="oferta-ir">Ver plan <span aria-hidden="true">→</span></span></a>
         <ul class="chips" aria-label="Incluido desde el plan Start">
           <li>Facturación electrónica</li>
           <li>Anexo ATS</li>
@@ -254,7 +286,7 @@
         </div>
         <a class="btn btn-ghost" href="#contacto">Hacer otra pregunta</a>
       </div>
-      <div class="faq-list">
+      <div class="faq-list" data-resumen="5">
           <!--FAQ-->
           <div class="faq-group">
             <h3>Sobre Univia</h3>
@@ -291,6 +323,7 @@
           </div>
           <!--/FAQ-->
       </div>
+      <button type="button" class="btn btn-ghost faq-todas" hidden>Ver todas las preguntas</button>
     </div>
   </section>
 
@@ -364,7 +397,7 @@
 
 <script src="assets/js/origen.js?v=2026-11-30"></script>
 <script src="assets/js/agenda.js?v=2026-11-17b"></script>
-<script src="assets/js/landing.js?v=2026-11-30i"></script>
+<script src="assets/js/landing.js?v=2026-12-01"></script>
 
 
 

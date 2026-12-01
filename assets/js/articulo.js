@@ -20,6 +20,18 @@
       hs.forEach(function(h){io.observe(h);});
     }
 
+    /* Invitación liviana a la demo a mitad del texto (revisión de diseño 2026-12-01, univia-landing#64): una línea
+       con enlace, sin caja oscura, antes del 3.er H2 o, si ese queda pasada la mitad de la página, antes del 2.º.
+       La caja de demo del final se mantiene. */
+    var alto=document.documentElement.scrollHeight,cta=document.querySelector('.inline-cta a[href$="#agenda"]');
+    var h2Tercero=hs[2]&&hs[2].getBoundingClientRect().top+window.scrollY<alto*.42?hs[2]:hs[1];
+    if(h2Tercero&&cta){
+      var dl=document.createElement('p'),ir=document.createElement('a');
+      dl.className='demo-linea';dl.appendChild(document.createTextNode('¿Lo ves en tu empresa? '));
+      ir.href=cta.getAttribute('href');ir.textContent='Agenda una demo →';dl.appendChild(ir);
+      h2Tercero.parentNode.insertBefore(dl,h2Tercero);
+    }
+
     /* Tiempo de lectura: 200 palabras por minuto */
     var words=(prose.innerText||'').trim().split(/\s+/).length;
     document.getElementById('rt').textContent=Math.max(1,Math.round(words/200))+' min de lectura';
