@@ -54,7 +54,8 @@
           pr.appendChild(el('b',null,usd(p.mensual)));
           pr.appendChild(el('small',null,'al mes + IVA'));
         }
-        var co=el('p','costo','+ activación '+usd(p.activacion)+' + IVA');co.appendChild(el('span','ast','*'));co.appendChild(document.createTextNode(', '));co.appendChild(el('span','nw','pago único'));pr.appendChild(co);
+        var co=el('p','costo','+ activación '),cv=el('span','nw',usd(p.activacion)+' + IVA'),ast=el('a','ast','*');
+        ast.href='#nota-activacion';ast.setAttribute('aria-label','Ver la nota sobre la activación');cv.appendChild(ast);co.appendChild(cv);co.appendChild(document.createTextNode(', '));co.appendChild(el('span','nw','pago único'));pr.appendChild(co);
         c.appendChild(pr);
         var dl=el('ul','datos');
         [p.usuarios+' usuarios · 1 empresa (RUC)',p.horasActivacion+' h de activación',p.capacitacion+' h de capacitación incluidas']
@@ -136,11 +137,15 @@
     var tapaBoton=false;
     function syncFlo(){flo.classList.toggle('away',enContacto||videoSonando||tapaBoton);}
     /* H-DIS: tampoco tapa los botones de los planes ni de las horas */
-    function revisaTapa(){var a=flo.getBoundingClientRect(),m=8;
+    function revisaTapa(){var cs=getComputedStyle(flo),m=8,w=flo.offsetWidth,h=flo.offsetHeight;
+      var der=window.innerWidth-parseFloat(cs.right),abajo=window.innerHeight-parseFloat(cs.bottom);
+      var a={left:der-w,right:der,top:abajo-h,bottom:abajo};
       tapaBoton=[].some.call(document.querySelectorAll('#plans .btn, .hour-card .btn'),function(b){var r=b.getBoundingClientRect();
         return r.width>0&&r.left<a.right+m&&r.right>a.left-m&&r.top<a.bottom+m&&r.bottom>a.top-m;});
       syncFlo();}
-    window.addEventListener('scroll',revisaTapa,{passive:true});window.addEventListener('resize',revisaTapa);revisaTapa();
+    var tapaPend=false;function pideTapa(){if(tapaPend)return;tapaPend=true;requestAnimationFrame(function(){tapaPend=false;revisaTapa();});}
+    window.addEventListener('scroll',pideTapa,{passive:true});window.addEventListener('resize',pideTapa);
+    document.querySelectorAll('#bill-m,#bill-y').forEach(function(b){b.addEventListener('click',pideTapa);});revisaTapa();
     if('IntersectionObserver' in window){
       new IntersectionObserver(function(es){es.forEach(function(en){enContacto=en.isIntersecting;syncFlo();});},{threshold:0.05}).observe(contacto);
     }

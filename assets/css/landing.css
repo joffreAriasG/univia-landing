@@ -209,7 +209,7 @@ section.block{padding-block:88px}
 .price small{color:var(--muted);font-size:.85rem;display:block;margin-top:4px}
 .plan .costo{margin:2px 0 0;font-size:.82rem;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
 .plan .costo .nw{white-space:nowrap}
-.plan .costo .ast{font-size:.8em}
+.plan .costo .ast{font-size:.85em;vertical-align:.3em;line-height:0;color:inherit;text-decoration:none;padding:0 1px}
 .plan .costo{text-wrap:balance}
 .price small.ahorro + .costo{margin-top:10px}
 .plan ul.datos{border-top:0;padding:6px 0 0;margin:0 0 16px;gap:2px;font-size:.82rem;color:var(--muted)}
@@ -230,20 +230,23 @@ section.block{padding-block:88px}
 /* H-50 · H-TAR: landing.js llena #plans después de pintar; se reserva su alto por tramos (el mínimo real de cada tramo,
    medido cada 20 px de 320 a 1920) para que lo de abajo salte como mucho unos 35 px y nunca quede hueco.
    Si cambian las tarjetas, volver a medir y ajustar con tests/navegador/test_planes_sin_saltos.py y test_planes_tarjeta_v4.py */
-#plans{min-height:881px}
-@media (max-width:1420px){#plans{min-height:960px}}
-@media (max-width:1000px){#plans{min-height:1487px}}
-@media (max-width:880px){#plans{min-height:1535px}}
-@media (max-width:700px){#plans{min-height:1582px}}
-@media (max-width:660px){#plans{min-height:1629px}}
-@media (max-width:620px){#plans{min-height:1711px}}
-@media (max-width:596px){#plans{min-height:1753px}}
-@media (max-width:560px){#plans{min-height:2602px}}
-@media (max-width:460px){#plans{min-height:2649px}}
-@media (max-width:440px){#plans{min-height:2696px}}
-@media (max-width:360px){#plans{min-height:2766px}}
-@media (max-width:340px){#plans{min-height:2814px}}
-@media (max-width:320px){#plans{min-height:2861px}}
+#plans{min-height:894px}
+@media (max-width:1439px){#plans{min-height:960px}}
+@media (max-width:1000px){#plans{min-height:1500px}}
+@media (max-width:893px){#plans{min-height:1548px}}
+@media (max-width:707px){#plans{min-height:1595px}}
+@media (max-width:673px){#plans{min-height:1642px}}
+@media (max-width:623px){#plans{min-height:1687px}}
+@media (max-width:617px){#plans{min-height:1732px}}
+@media (max-width:560px){#plans{min-height:2615px}}
+@media (max-width:473px){#plans{min-height:2662px}}
+@media (max-width:455px){#plans{min-height:2709px}}
+@media (max-width:363px){#plans{min-height:2756px}}
+@media (max-width:351px){#plans{min-height:2803px}}
+@media (max-width:341px){#plans{min-height:2850px}}
+@media (max-width:323px){#plans{min-height:2897px}}
+@media (max-width:319px){#plans{min-height:2964px}}
+@media (max-width:311px){#plans{min-height:3006px}}
 
 .table-wrap{margin-top:40px;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
 table{width:100%;border-collapse:collapse;min-width:720px;font-size:.94rem}
