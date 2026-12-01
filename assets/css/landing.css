@@ -457,3 +457,7 @@ main:focus{outline:none}
 @media (max-width:760px){.perfiles{grid-template-columns:1fr}.perfil{padding:22px}.perfil .btn{width:100%}}
 .page-intro .hero-grid{align-items:center}
 @media (max-width:700px) and (orientation:portrait){.page-intro .vid-square{display:block}.page-intro .vid-vertical{display:none}}
+/* H-CTA: los botones de los bloques de plataforma caben en una línea en el celular */
+.perfil .btn{text-align:center}
+@media (max-width:480px){.perfil .btn{padding-inline:.9em;font-size:.95rem;white-space:nowrap}}
+@media (max-width:360px){.perfil .btn{white-space:normal;text-wrap:balance}}
