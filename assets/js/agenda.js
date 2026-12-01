@@ -98,24 +98,14 @@ var BLOQUEADOS = [
   }
 
   // H-66: sin lead.js no hay formulario que llegue al CRM, así que en vez del calendario va un aviso con WhatsApp.
-  // lead.js es defer: al terminar el HTML ya corrió o falló. Si aún no está, se espera a `load` (con tope) antes de decidir.
+  // H-82a: lead.js es defer, así que al arrancar `iniciar` (DOMContentLoaded) ya corrió o falló: se decide en el acto,
+  // sin esperar `load` ni un plazo.
   var SALUDO_SIN_LEAD = 'Hola, quiero agendar una demo de Univia Tech. La agenda del sitio no me cargó.';
-  var TOPE_LEAD = 6000;
 
   function iniciar() {
     caja.textContent = '';
     caja.appendChild(el('p', 'ag-nota', 'Cargando los horarios disponibles…'));
-    if (window.UniviaLeads) return conLead();
-    var decidido = false;
-    function decide() {
-      if (decidido) return; decidido = true;
-      if (window.UniviaLeads) conLead(); else sinLead();
-    }
-    var s = document.querySelector("script[data-canal][src*='lead.js']");
-    if (s) s.addEventListener('error', decide);
-    if (document.readyState === 'complete') decide();
-    else window.addEventListener('load', decide);
-    setTimeout(decide, TOPE_LEAD);
+    if (window.UniviaLeads) conLead(); else sinLead();
   }
 
   function conLead() {
@@ -126,20 +116,23 @@ var BLOQUEADOS = [
     caja.textContent = '';
     paso2.hidden = true;
     var base = window.univiaWaBase;
+    // La región role="status" entra vacía y el texto llega después, al mismo nodo: así los lectores de pantalla lo anuncian.
     var aviso = el('div', 'ag-aviso');
     aviso.setAttribute('role', 'status');
-    aviso.appendChild(el('h3', 'ag-tit', 'Por ahora no podemos mostrarte la agenda'));
-    aviso.appendChild(el('p', 'ag-nota', 'Escríbenos por WhatsApp y coordinamos tu demo contigo.'));
     caja.appendChild(aviso);
-    if (!base) return;
-    var a = el('a', 'btn btn-primary ag-sin ag-wa');
-    a.href = base + '?text=' + encodeURIComponent(SALUDO_SIN_LEAD); // origen.js agrega «[ref: …]» al tocar
-    a.target = '_blank'; a.rel = 'noopener';
-    var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), use = document.createElementNS(ns, 'use');
-    svg.setAttribute('aria-hidden', 'true');
-    use.setAttribute('href', '#i-wa'); svg.appendChild(use);
-    a.appendChild(svg); a.appendChild(document.createTextNode('Agenda tu demo por WhatsApp'));
-    caja.appendChild(a);
+    setTimeout(function () {
+      aviso.appendChild(el('h3', 'ag-tit', 'Por ahora no podemos mostrarte la agenda'));
+      aviso.appendChild(el('p', 'ag-nota', 'Escríbenos por WhatsApp y coordinamos tu demo contigo.'));
+      if (!base) return;
+      var a = el('a', 'btn btn-primary ag-sin ag-wa'); // el enlace va fuera de la región role="status"
+      a.href = base + '?text=' + encodeURIComponent(SALUDO_SIN_LEAD); // origen.js agrega «[ref: …]» al tocar
+      a.target = '_blank'; a.rel = 'noopener';
+      var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), use = document.createElementNS(ns, 'use');
+      svg.setAttribute('aria-hidden', 'true');
+      use.setAttribute('href', '#i-wa'); svg.appendChild(use);
+      a.appendChild(svg); a.appendChild(document.createTextNode('Agenda tu demo por WhatsApp'));
+      caja.appendChild(a);
+    }, 100);
   }
 
   // Después de un envío rechazado (el horario se ocupó): refresca los horarios sin tocar lo que se ve, para que
