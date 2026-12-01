@@ -59,4 +59,5 @@ repo privado; el `dev` los aplica cuando Joffre los aprueba.
 
 ## Flujo
 rama → PR (`Refs #N` si hay issue) → «Verificar sitio» en verde → revisión a tamaño real (móvil y escritorio) →
-fusionar **solo con OK de Joffre**.
+fusionar **solo con OK de Joffre**. Todo cambio visible pasa por el `disenador` antes de la parada 1 y después del
+cambio; el detalle está en la skill `prueba-roja-primero`.

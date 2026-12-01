@@ -31,8 +31,8 @@ class TestTarjetas(PruebaEnNavegador):
 					with self.subTest(pagina=camino, modo=modo, plan=t["id"]):
 						self.assertIsNotNone(t["activacion"], "PLANES no declara `activacion`")
 						lineas = t["texto"].split("\n")
-						self.assertIn(f"Activación: {t['activacion']} + IVA (pago único)", lineas)
-						self.assertIn(f"Activación en {t['horas']} horas", lineas)
+						self.assertIn(f"+ activación {t['activacion']} + IVA, pago único", lineas)  # H-TAR
+						self.assertIn(f"{t['horas']} h de activación", lineas)  # H-TAR
 						self.assertIn(f"{t['capacitacion']} h de capacitación incluidas", lineas)
 
 
@@ -46,7 +46,7 @@ class TestTabla(PruebaEnNavegador):
 		filas = {f[0]: f[1:] for f in self.pagina.evaluate(FILAS)}
 		esperado = self.pagina.evaluate("""() => { const u = window.__univia, P = u.PLANES; return {
 			'Activación (pago único, + IVA)': P.map(p => u.usd(p.activacion ?? 0)),
-			'Tiempo de activación': P.map(p => p.horasActivacion + ' horas'),
+			'Horas de activación': P.map(p => p.horasActivacion + ' horas'),
 			'Capacitación incluida': P.map(p => p.capacitacion + ' horas'),
 			'Total anual con descuento (+ IVA)': P.map(p => u.usd(u.anual(p)))}; }""")
 		for nombre, valores in esperado.items():
