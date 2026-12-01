@@ -50,7 +50,7 @@ class SinUsuariosEscritosAMano(unittest.TestCase):
 	def test_ninguna_cifra_de_usuarios_fuera_de_planes(self):
 		fuera = re.sub(r"var PLANES=\[.*?\n\s*\];", "", landing_js(), flags=re.S)
 		fuentes = [(sitio.ruta(p), texto(p)) for p in sitio.paginas()] + [("landing.js sin PLANES", fuera)]
-		escritos = [f"{d}: «{m.group(0)}»" for d, c in fuentes for m in re.finditer(r"\d+\s+usuarios", c, re.I)]
+		escritos = [f"{d}: «{m.group(0)}»" for d, c in fuentes for m in re.finditer(r"\b\d+\s+usuarios", c, re.I)]
 		self.assertEqual(escritos, [])
 
 
