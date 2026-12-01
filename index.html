@@ -25,7 +25,7 @@
 <a class="saltar" href="#inicio">Saltar al contenido</a>
 <style>body{margin:0}img,video{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 
-<link rel="stylesheet" href="assets/css/landing.css?v=2026-12-01f">
+<link rel="stylesheet" href="assets/css/landing.css?v=2026-12-01g">
 <style>
 /* Solo en inicio: botones del hero y bloque "oferta" */
 .hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
@@ -61,14 +61,19 @@
   #planes .plans{gap:10px}
   #planes .plan{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;padding:16px 18px}
   #planes .plan h3{font-size:1.15rem}
-  #planes .plan .price{grid-column:1 / -1}
-  #planes .plan .btn{grid-column:2;grid-row:1;width:auto;margin:0;padding:.7em 1.1em;min-height:44px}
+  #planes .plan .price{display:contents}
+  #planes .plan .price b{grid-column:1}
+  #planes .plan .price small{grid-column:1 / -1}
+  #planes .plan .btn{grid-column:2;grid-row:1 / span 2;width:auto;margin:0;padding:.7em 1.1em;min-height:44px}
   #planes #plans{min-height:0}
+  /* RN-11: los usuarios de cada plan y la activación a lo ancho, para que «+ IVA» no empiece renglón */
+  #planes .plan .costo,#planes .plan ul.datos{grid-column:1 / -1}
+  #planes .plan ul.datos{display:block;margin:0;padding:6px 0 0;border:0;font-size:.85rem;color:var(--muted)}
+  #planes .plan ul.datos li{display:block}
+  #planes .plan ul.datos li::before{content:none}
+  #planes .plan ul.datos li:not(:first-child){display:none}
   #del-blog .pcover{display:none}
   #del-blog .posts{gap:16px}
-  /* El blog del inicio va después del contacto: primero la demo */
-  main#inicio{display:flex;flex-direction:column}
-  #del-blog{order:1;padding-top:56px!important}
   /* Video de la demo en formato cuadrado: ocupa la mitad de alto que el vertical */
   #que-hacemos .vid-square{display:block}
   #que-hacemos .vid-vertical{display:none}
@@ -82,7 +87,7 @@
 
 
 
-<script type="application/ld+json" id="faq-ld">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Qué es Univia Tech y para qué tipo de empresa sirve?", "acceptedAnswer": {"@type": "Answer", "text": "Es un ERP: un solo sistema para llevar contabilidad, facturación electrónica, compras, ventas e inventario, pensado para pymes ecuatorianas. Va desde micro y pequeñas empresas hasta compañías en expansión o con procesos propios de su sector, como salud, educación o agricultura."}}, {"@type": "Question", "name": "¿Necesito saber de tecnología para usarlo?", "acceptedAnswer": {"@type": "Answer", "text": "No. Univia está diseñado para usarse sin ser experto en tecnología, y cada plan incluye horas de capacitación para tu equipo."}}, {"@type": "Question", "name": "¿Qué plan me conviene?", "acceptedAnswer": {"@type": "Answer", "text": "Start sirve si quieres ordenar lo básico: contabilidad, facturación, ATS, compras, ventas e inventario. Smart suma activos fijos, gestión de clientes, WhatsApp integrado al CRM y tableros de BI. Next agrega punto de venta, manufactura, portal de clientes y proveedores y tickets de soporte; recursos humanos y nómina llegan próximamente. One añade proyectos e integraciones. Si tienes dudas, en la demo te decimos cuál se ajusta a tu operación."}}, {"@type": "Question", "name": "¿Se conecta con otros sistemas?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Smart incluye tableros de BI, Next incluye integración con plataformas de pago y One incluye integraciones por API REST y webhooks con datos en tiempo real. Los desarrollos a medida y las integraciones complejas se revisan aparte."}}, {"@type": "Question", "name": "¿Puedo emitir facturas electrónicas con Univia?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. La facturación electrónica viene incluida desde el plan Start y el sistema está alineado a la normativa ecuatoriana."}}, {"@type": "Question", "name": "¿Incluye el Anexo Transaccional (ATS)?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, desde el plan Start, integrado con tu contabilidad, compras y ventas."}}, {"@type": "Question", "name": "¿Necesito firma electrónica?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Para emitir comprobantes electrónicos en Ecuador necesitas RUC activo y firma electrónica vigente, que se obtiene con una entidad de certificación autorizada. Te acompañamos para dejarla lista durante la implementación."}}, {"@type": "Question", "name": "¿Cuánto trabajo toma la activación?", "acceptedAnswer": {"@type": "Answer", "text": "La activación incluye 8 horas de trabajo en Start, 24 en Smart, 62 en Next y 100 en One; el plazo se confirma al terminar el análisis."}}, {"@type": "Question", "name": "¿Cómo es el proceso?", "acceptedAnswer": {"@type": "Answer", "text": "Tiene tres pasos: analizamos tu operación, planificamos la solución según tus prioridades y luego implementamos, capacitamos a tu equipo y te seguimos acompañando."}}, {"@type": "Question", "name": "¿Puedo pasar mi información desde Excel o desde otro sistema?", "acceptedAnswer": {"@type": "Answer", "text": "En el diagnóstico revisamos qué información tienes, en qué estado está y definimos qué se carga y cómo. Ayuda mucho llegar con tus listados de clientes, proveedores y productos actualizados y sin duplicados."}}, {"@type": "Question", "name": "¿Cuánto cuesta?", "acceptedAnswer": {"@type": "Answer", "text": "Start cuesta $79,99 al mes, Smart $149,99, Next $274,99 y One $499,99, todos + IVA. La activación se paga una sola vez: $280 en Start, $840 en Smart, $2.170 en Next y $3.500 en One, todos + IVA."}}, {"@type": "Question", "name": "¿Cómo se paga?", "acceptedAnswer": {"@type": "Answer", "text": "No somos un proveedor más, somos tus aliados estratégicos y buscamos la manera de adaptarnos a tu flujo de caja. La mensualidad se paga hasta el quinto día hábil de cada mes y, si pagas el año por anticipado, tienes descuento: 5 % en Start, 10 % en Smart, 12 % en Next y 15 % en One."}}, {"@type": "Question", "name": "¿Qué soporte incluye cada plan?", "acceptedAnswer": {"@type": "Answer", "text": "Soporte local antes, durante y después de implementar. Cada plan incluye capacitación: 4 horas en Start, 8 en Smart, 14 en Next y 20 en One."}}, {"@type": "Question", "name": "¿Y si necesito más horas?", "acceptedAnswer": {"@type": "Answer", "text": "La hora individual cuesta $35 + IVA. También hay paquetes de 10 horas por $315 + IVA y de 20 horas por $595 + IVA. Todas las horas, también la individual, se usan durante 12 meses desde la compra; las no usadas no se acumulan, no se reembolsan ni se transfieren."}}, {"@type": "Question", "name": "¿Qué hacen con los datos que dejo en el formulario?", "acceptedAnswer": {"@type": "Answer", "text": "Los usamos solo para atender tu solicitud y darle seguimiento. No los vendemos. Todo el detalle está en nuestra Política de protección de datos."}}, {"@type": "Question", "name": "¿Puedo pedir que corrijan o borren mis datos?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, y es gratis. Escríbenos a conversemos@univiatech.com y te respondemos en máximo 10 días hábiles, como manda la Ley Orgánica de Protección de Datos Personales. También puedes retirar tu autorización cuando quieras, sin dar explicaciones."}}, {"@type": "Question", "name": "Si guardo datos de mis clientes en Univia, ¿quién responde por ellos?", "acceptedAnswer": {"@type": "Answer", "text": "Tu empresa decide para qué se usan esos datos, así que ante la ley es la responsable del tratamiento. Univia actúa como encargado: los trata solo para prestarte el servicio y según lo que acordemos en el contrato."}}, {"@type": "Question", "name": "¿La ley de protección de datos también aplica a las pymes?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. La ley no exime a una empresa por ser pequeña: aplica a quien trate datos personales en Ecuador. Las multas se calculan sobre el volumen de negocio. Revisa tu caso con tu asesor legal; la autoridad encargada es la Superintendencia de Protección de Datos Personales."}}]}</script>
+<script type="application/ld+json" id="faq-ld">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Qué es Univia Tech y para qué tipo de empresa sirve?", "acceptedAnswer": {"@type": "Answer", "text": "Es un ERP: un solo sistema para llevar contabilidad, facturación electrónica, compras, ventas e inventario. Tiene cuatro planes (Start, Smart, Next y One) para que elijas el que va con el tamaño de tu empresa, desde un negocio que empieza hasta una empresa grande."}}, {"@type": "Question", "name": "¿Necesito saber de tecnología para usarlo?", "acceptedAnswer": {"@type": "Answer", "text": "No. Univia está diseñado para usarse sin ser experto en tecnología, y cada plan incluye horas de capacitación para tu equipo."}}, {"@type": "Question", "name": "¿Qué plan me conviene?", "acceptedAnswer": {"@type": "Answer", "text": "Start sirve si quieres ordenar lo básico: contabilidad, facturación, ATS, compras, ventas e inventario. Smart suma activos fijos, gestión de clientes, WhatsApp integrado al CRM y tableros de BI. Next agrega punto de venta, manufactura, portal de clientes y proveedores y tickets de soporte; recursos humanos y nómina llegan próximamente. One añade proyectos e integraciones. Si tienes dudas, en la demo te decimos cuál se ajusta a tu operación."}}, {"@type": "Question", "name": "¿Se conecta con otros sistemas?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Smart incluye tableros de BI, Next incluye integración con plataformas de pago y One incluye integraciones por API REST y webhooks con datos en tiempo real. Los desarrollos a medida y las integraciones complejas se revisan aparte."}}, {"@type": "Question", "name": "¿Puedo emitir facturas electrónicas con Univia?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. La facturación electrónica viene incluida desde el plan Start y el sistema está alineado a la normativa ecuatoriana."}}, {"@type": "Question", "name": "¿Incluye el Anexo Transaccional (ATS)?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, desde el plan Start, integrado con tu contabilidad, compras y ventas."}}, {"@type": "Question", "name": "¿Necesito firma electrónica?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Para emitir comprobantes electrónicos en Ecuador necesitas RUC activo y firma electrónica vigente, que se obtiene con una entidad de certificación autorizada. Te acompañamos para dejarla lista durante la implementación."}}, {"@type": "Question", "name": "¿Cuánto trabajo toma la activación?", "acceptedAnswer": {"@type": "Answer", "text": "La activación incluye 8 horas de trabajo en Start, 24 en Smart, 62 en Next y 100 en One; el plazo se confirma al terminar el análisis."}}, {"@type": "Question", "name": "¿Cómo es el proceso?", "acceptedAnswer": {"@type": "Answer", "text": "Tiene tres pasos: analizamos tu operación, planificamos la solución según tus prioridades y luego implementamos, capacitamos a tu equipo y te seguimos acompañando."}}, {"@type": "Question", "name": "¿Puedo pasar mi información desde Excel o desde otro sistema?", "acceptedAnswer": {"@type": "Answer", "text": "En el diagnóstico revisamos qué información tienes, en qué estado está y definimos qué se carga y cómo. Ayuda mucho llegar con tus listados de clientes, proveedores y productos actualizados y sin duplicados."}}, {"@type": "Question", "name": "¿Cuánto cuesta?", "acceptedAnswer": {"@type": "Answer", "text": "Start cuesta $79,99 al mes, Smart $149,99, Next $274,99 y One $499,99, todos + IVA. La activación se paga una sola vez: $280 en Start, $840 en Smart, $2.170 en Next y $3.500 en One, todos + IVA."}}, {"@type": "Question", "name": "¿Cómo se paga?", "acceptedAnswer": {"@type": "Answer", "text": "No somos un proveedor más, somos tus aliados estratégicos y buscamos la manera de adaptarnos a tu flujo de caja. La mensualidad se paga hasta el quinto día hábil de cada mes y, si pagas el año por anticipado, tienes descuento: 5 % en Start, 10 % en Smart, 12 % en Next y 15 % en One."}}, {"@type": "Question", "name": "¿Qué soporte incluye cada plan?", "acceptedAnswer": {"@type": "Answer", "text": "Soporte local antes, durante y después de implementar. Cada plan incluye capacitación: 4 horas en Start, 8 en Smart, 14 en Next y 20 en One."}}, {"@type": "Question", "name": "¿Y si necesito más horas?", "acceptedAnswer": {"@type": "Answer", "text": "La hora individual cuesta $35 + IVA. También hay paquetes de 10 horas por $315 + IVA y de 20 horas por $595 + IVA. Todas las horas, también la individual, se usan durante 12 meses desde la compra; las no usadas no se acumulan, no se reembolsan ni se transfieren."}}, {"@type": "Question", "name": "¿Qué hacen con los datos que dejo en el formulario?", "acceptedAnswer": {"@type": "Answer", "text": "Los usamos solo para atender tu solicitud y darle seguimiento. No los vendemos. Todo el detalle está en nuestra Política de protección de datos."}}, {"@type": "Question", "name": "¿Puedo pedir que corrijan o borren mis datos?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, y es gratis. Escríbenos a conversemos@univiatech.com y te respondemos en máximo 10 días hábiles, como manda la Ley Orgánica de Protección de Datos Personales. También puedes retirar tu autorización cuando quieras, sin dar explicaciones."}}, {"@type": "Question", "name": "Si guardo datos de mis clientes en Univia, ¿quién responde por ellos?", "acceptedAnswer": {"@type": "Answer", "text": "Tu empresa decide para qué se usan esos datos, así que ante la ley es la responsable del tratamiento. Univia actúa como encargado: los trata solo para prestarte el servicio y según lo que acordemos en el contrato."}}, {"@type": "Question", "name": "¿La ley de protección de datos también aplica a las pymes?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. La ley no exime a una empresa por ser pequeña: aplica a quien trate datos personales en Ecuador. Las multas se calculan sobre el volumen de negocio. Revisa tu caso con tu asesor legal; la autoridad encargada es la Superintendencia de Protección de Datos Personales."}}]}</script>
 <script type="application/ld+json">
 {
   "@context":"https://schema.org",
@@ -142,7 +147,7 @@
   </nav>
 </header>
 
-<main id="inicio">
+<main id="inicio" tabindex="-1">
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
@@ -266,23 +271,6 @@
     </div>
   </section>
 
-  <section class="block" id="del-blog" style="padding-top:0">
-    <div class="wrap">
-      <div class="blog-head">
-        <div class="sec-head" style="margin-bottom:0">
-          <span class="eyebrow">Del blog</span>
-          <h2>Guías para tener tu negocio bajo control.</h2>
-        </div>
-        <a class="btn btn-ghost" href="blog/">Ver todo el blog</a>
-      </div>
-      <ul class="posts">
-        <li><a href="blog/que-es-un-erp/"><span class="pcover">ERP</span><span class="ptag">Transformación digital</span><strong>Qué es un ERP y qué módulos necesita tu pyme en Ecuador</strong></a></li>
-        <li><a href="blog/excel-o-erp/"><span class="pcover alt">XLS</span><span class="ptag">Transformación digital</span><strong>Excel o ERP: 7 señales de que tu pyme ya necesita un sistema</strong></a></li>
-        <li><a href="blog/como-elegir-un-erp/"><span class="pcover">?</span><span class="ptag">Transformación digital</span><strong>Cómo elegir un ERP en Ecuador: 10 preguntas antes de firmar</strong></a></li>
-      </ul>
-    </div>
-  </section>
-
   <section class="block" id="preguntas" style="padding-top:0">
     <div class="wrap faq-wrap">
       <div class="faq-side">
@@ -297,7 +285,7 @@
           <!--FAQ-->
           <div class="faq-group">
             <h3>Sobre Univia</h3>
-            <details open><summary>¿Qué es Univia Tech y para qué tipo de empresa sirve?</summary><p>Es un ERP: un solo sistema para llevar contabilidad, facturación electrónica, compras, ventas e inventario, pensado para pymes ecuatorianas. Va desde micro y pequeñas empresas hasta compañías en expansión o con procesos propios de su sector, como salud, educación o agricultura.</p></details>
+            <details open><summary>¿Qué es Univia Tech y para qué tipo de empresa sirve?</summary><p>Es un ERP: un solo sistema para llevar contabilidad, facturación electrónica, compras, ventas e inventario. Tiene cuatro planes (Start, Smart, Next y One) para que elijas el que va con el tamaño de tu empresa, desde un negocio que empieza hasta una empresa grande.</p></details>
             <details><summary>¿Necesito saber de tecnología para usarlo?</summary><p>No. Univia está diseñado para usarse sin ser experto en tecnología, y cada plan incluye horas de capacitación para tu equipo.</p></details>
             <details><summary>¿Qué plan me conviene?</summary><p><strong>Start</strong> sirve si quieres ordenar lo básico: contabilidad, facturación, ATS, compras, ventas e inventario. <strong>Smart</strong> suma activos fijos, gestión de clientes, WhatsApp integrado al CRM y tableros de BI. <strong>Next</strong> agrega punto de venta, manufactura, portal de clientes y proveedores y tickets de soporte; recursos humanos y nómina llegan próximamente. <strong>One</strong> añade proyectos e integraciones. Si tienes dudas, en la demo te decimos cuál se ajusta a tu operación.</p></details>
             <details><summary>¿Se conecta con otros sistemas?</summary><p>Sí. Smart incluye tableros de BI, Next incluye integración con plataformas de pago y One incluye integraciones por API REST y webhooks con datos en tiempo real. Los desarrollos a medida y las integraciones complejas se revisan aparte.</p></details>
@@ -383,6 +371,22 @@
         </div>
       </div>
       </form>
+    </div>
+  </section>
+  <section class="block" id="del-blog" style="padding-top:0">
+    <div class="wrap">
+      <div class="blog-head">
+        <div class="sec-head" style="margin-bottom:0">
+          <span class="eyebrow">Del blog</span>
+          <h2>Guías para tener tu negocio bajo control.</h2>
+        </div>
+        <a class="btn btn-ghost" href="blog/">Ver todo el blog</a>
+      </div>
+      <ul class="posts">
+        <li><a href="blog/que-es-un-erp/"><span class="pcover">ERP</span><span class="ptag">Transformación digital</span><strong>Qué es un ERP y qué módulos necesita tu pyme en Ecuador</strong></a></li>
+        <li><a href="blog/excel-o-erp/"><span class="pcover alt">XLS</span><span class="ptag">Transformación digital</span><strong>Excel o ERP: 7 señales de que tu pyme ya necesita un sistema</strong></a></li>
+        <li><a href="blog/como-elegir-un-erp/"><span class="pcover">?</span><span class="ptag">Transformación digital</span><strong>Cómo elegir un ERP en Ecuador: 10 preguntas antes de firmar</strong></a></li>
+      </ul>
     </div>
   </section>
 </main>

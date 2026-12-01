@@ -28,7 +28,7 @@
     if(h2Tercero&&cta){
       var dl=document.createElement('p'),ir=document.createElement('a');
       dl.className='demo-linea';dl.appendChild(document.createTextNode('¿Lo ves en tu empresa? '));
-      ir.href=cta.getAttribute('href');ir.textContent='Agenda una demo →';dl.appendChild(ir);
+      ir.href=cta.getAttribute('href');ir.textContent='Agenda tu demo →';dl.appendChild(ir);
       h2Tercero.parentNode.insertBefore(dl,h2Tercero);
     }
 
