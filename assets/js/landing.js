@@ -54,7 +54,7 @@
           pr.appendChild(el('b',null,usd(p.mensual)));
           pr.appendChild(el('small',null,'al mes + IVA'));
         }
-        pr.appendChild(el('p','costo','+ activación '+usd(p.activacion)+' + IVA, pago único'));
+        var co=el('p','costo','+ activación '+usd(p.activacion)+' + IVA, ');co.appendChild(el('span','nw','pago único'));pr.appendChild(co);
         c.appendChild(pr);
         var dl=el('ul','datos');
         [p.usuarios+' usuarios · 1 empresa (RUC)',p.horasActivacion+' h de activación',p.capacitacion+' h de capacitación incluidas']

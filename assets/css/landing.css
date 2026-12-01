@@ -208,6 +208,9 @@ section.block{padding-block:88px}
 .price b{display:block;font:700 2.1rem var(--f-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
 .price small{color:var(--muted);font-size:.85rem;display:block;margin-top:4px}
 .plan .costo{margin:2px 0 0;font-size:.82rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.plan .costo .nw{white-space:nowrap}
+.plan .costo{text-wrap:balance}
+.price small.ahorro + .costo{margin-top:10px}
 .plan ul.datos{border-top:0;padding:6px 0 0;margin:0 0 16px;gap:2px;font-size:.82rem;color:var(--muted)}
 .plan ul.datos li{display:block}
 .plan ul.datos li::before{content:none}
