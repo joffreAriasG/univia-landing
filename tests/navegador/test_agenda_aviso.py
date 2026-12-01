@@ -150,8 +150,9 @@ class TestAvisoEnCelular(PruebaDeAgenda):
 		boton = agenda.locator("a", has_text=BOTON)
 		self.assertEqual(boton.count(), 1, "No hay botón de WhatsApp en el aviso")
 		medidas = boton.evaluate(
-			"""b => { const r = document.createRange(); r.selectNodeContents(b);
-				const lineas = new Set([...r.getClientRects()].filter(x => x.width > 0).map(x => Math.round(x.top))).size;
+			"""b => { const textos = [...b.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
+				const rects = textos.flatMap(n => { const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()]; });
+				const lineas = new Set(rects.filter(x => x.width > 0).map(x => Math.round(x.top))).size;
 				return {alto: b.getBoundingClientRect().height, lineas: lineas}; }"""
 		)
 		self.assertGreaterEqual(medidas["alto"], 44)
