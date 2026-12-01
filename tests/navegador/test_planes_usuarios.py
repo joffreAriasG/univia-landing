@@ -29,7 +29,7 @@ class TestUsuariosEnTarjetas(PruebaEnNavegador):
 				for t in tarjetas:
 					with self.subTest(pagina=camino, modo=modo, plan=t["id"]):
 						self.assertIsInstance(t["usuarios"], int, "PLANES no declara `usuarios`")
-						self.assertIn(f"{t['usuarios']} usuarios incluidos · 1 empresa (RUC)", t["texto"].split("\n"))
+						self.assertIn(f"{t['usuarios']} usuarios · 1 empresa (RUC)", t["texto"].split("\n"))
 
 
 class TestUsuariosEnLaTabla(PruebaEnNavegador):
