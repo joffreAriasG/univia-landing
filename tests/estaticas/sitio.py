@@ -44,15 +44,25 @@ def landing_js() -> str:
 
 @cache
 def planes() -> dict[str, dict[str, float]]:
-	"""`PLANES` de `landing.js` (fuente única, ADR 0003): {id: {mensual, impl, dto}}."""
+	"""`PLANES` de `landing.js` (fuente única, ADR 0003): {id: {mensual, activacion, dto, …}}."""
 	bloque = re.search(r"var PLANES=\[(.*?)\n\s*\];", landing_js(), re.S)
 	if not bloque:
 		raise AssertionError("No se encontró `var PLANES=[...]` en assets/js/landing.js")
 	resultado = {}
 	for m in re.finditer(r"\{id:'(\w+)'(.*?)\n", bloque.group(1)):
-		campos = dict(re.findall(r"(mensual|impl|dto):([\d.]+)", m.group(2)))
+		campos = dict(re.findall(r"\b(mensual|activacion|horasActivacion|capacitacion|impl|dias|horas|dto):([\d.]+)", m.group(2)))
 		resultado[m.group(1)] = {k: float(v) for k, v in campos.items()}
 	return resultado
+
+
+@cache
+def paquetes() -> dict[str, tuple[int, float]]:
+	"""`BOLSAS` de `landing.js`: {id: (horas, precio por hora)}."""
+	bloque = re.search(r"var BOLSAS=\[(.*?)\];", landing_js(), re.S)
+	if not bloque:
+		raise AssertionError("No se encontró `var BOLSAS=[...]` en assets/js/landing.js (fuente única de las horas)")
+	patron = r"\{id:'([\w-]+)'.*?horas:(\d+).*?hora:([\d.]+)"
+	return {i: (int(h), float(p)) for i, h, p in re.findall(patron, bloque.group(1), re.S)}
 
 
 @cache

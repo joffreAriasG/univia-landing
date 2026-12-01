@@ -77,9 +77,10 @@ def montos_permitidos() -> set[str]:
 	valores = {0.0}
 	for p in sitio.planes().values():
 		anual = round(p["mensual"] * 12 * (100 - p["dto"])) / 100  # igual que anual() de landing.js
-		valores |= {p["mensual"], p["impl"], anual, anual / 12}
+		valores |= {p["mensual"], p.get("activacion", 0.0), anual, anual / 12}
 	hora = sitio.bolsas()
 	valores |= set(hora.values())
+	valores |= {h * v for h, v in sitio.paquetes().values()}  # total del paquete: 10 × $31,50 = $315
 	if "individual" in hora:  # «ahorras $4 por hora» = hora individual − precio de la bolsa
 		valores |= {hora["individual"] - v for v in hora.values()}
 	formatos = set()
