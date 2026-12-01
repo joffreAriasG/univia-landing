@@ -34,7 +34,15 @@ class Flotante(unittest.TestCase):
 	# H-DET criterio 1 · #73: el blog y los artículos usan la misma regla que el resto del sitio
 	def test_blog_esconde_el_flotante_sobre_controles(self):
 		wa = sitio.leer(sitio.RAIZ / "assets/js/wa-flotante.js")
-		self.assertIn("summary", wa, "wa-flotante.js no revisa los controles bajo el botón")
+		self.assertRegex(wa, r"univiaTapaControl=function", "wa-flotante.js no define la regla compartida")
+		self.assertRegex(wa, r"tapa=window\.univiaTapaControl\(flo\)", "El blog no usa la regla compartida")
+
+	def test_paginas_con_landing_cargan_la_regla_antes(self):
+		for camino in ("index.html", "planes/index.html", "plataforma/index.html"):
+			pagina = sitio.leer(sitio.RAIZ / camino)
+			with self.subTest(pagina=camino):
+				self.assertIn("wa-flotante.js", pagina)
+				self.assertLess(pagina.index("wa-flotante.js"), pagina.index("landing.js"))
 
 
 if __name__ == "__main__":

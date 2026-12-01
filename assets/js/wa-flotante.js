@@ -24,7 +24,7 @@
   function revisa(){pend=false;tapa=window.univiaTapaControl(flo);sync();}
   function pide(){if(pend)return;pend=true;requestAnimationFrame(revisa);}
   window.addEventListener('scroll',pide,{passive:true});window.addEventListener('resize',pide);window.addEventListener('load',pide);
-  document.addEventListener('click',pide);
+  document.addEventListener('click',pide);document.addEventListener('toggle',pide,true);document.addEventListener('transitionend',pide);
   if('IntersectionObserver' in window){
     new IntersectionObserver(function(es){es.forEach(function(en){enBanda=en.isIntersecting;sync();});},{threshold:0.05}).observe(banda);
   }

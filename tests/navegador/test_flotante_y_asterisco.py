@@ -74,6 +74,20 @@ class TestMovil(_Recorrido):
 						self.assertTrue(p["visible"], f"Se esconde sobre {p['grandes']}")
 		self.assertGreater(vistos, 0, "El recorrido no pasó por ninguna portada o póster")
 
+	# H-DET criterio 1 · #73 (qa): abrir el menú o una pregunta sin desplazar también revisa el flotante
+	def test_flotante_al_abrir_menu_o_pregunta(self):
+		for camino, accion in (("/", "#burger"), ("/blog/", "#burger"), ("/", "details:not([open]) summary")):
+			self.abrir(camino)
+			self.pagina.wait_for_timeout(400)
+			if accion.startswith("details"):
+				self.pagina.locator(accion).first.scroll_into_view_if_needed()
+				self.pagina.wait_for_timeout(200)
+			self.pagina.locator(accion).first.click()
+			self.pagina.wait_for_timeout(700)
+			e = self.pagina.evaluate(ESTADO, [MARGEN, GRANDE])
+			with self.subTest(pagina=camino, accion=accion):
+				self.assertFalse(e["visible"] and e["chicos"], f"Tapa {e['chicos']}")
+
 	# H-DET criterio 7 · #74
 	def test_asterisco_de_la_tabla_sigue_a_la_vista_al_deslizar(self):
 		self.abrir("/planes/")
@@ -92,7 +106,7 @@ class TestEscritorio(_Recorrido):
 	ancho, alto = 1440, 900
 
 	# H-DET criterio 4 · #73 (visibilidad medida con este recorrido el 2026-12-01, antes del cambio: 71 %, 65 % y 44 %)
-	HOY = {"/": 0.70, "/plataforma/": 0.64, "/blog/": 0.44}
+	HOY = {"/": 0.70, "/plataforma/": 0.64, "/blog/": 0.44, "/planes/": 0, "/blog/que-es-un-erp/": 0}
 
 	def test_flotante_en_escritorio(self):
 		for camino, minimo in self.HOY.items():

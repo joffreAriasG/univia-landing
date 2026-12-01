@@ -140,10 +140,11 @@
     var tapaBoton=false;
     function syncFlo(){flo.classList.toggle('away',enContacto||videoSonando||tapaBoton);}
     /* H-DET: tampoco tapa ningún control de menos de 120 px de alto (los pósteres y portadas no lo esconden) */
-    function revisaTapa(){tapaBoton=window.univiaTapaControl(flo);syncFlo();}
+    function revisaTapa(){tapaBoton=typeof window.univiaTapaControl==='function'&&window.univiaTapaControl(flo);syncFlo();}
     var tapaPend=false;function pideTapa(){if(tapaPend)return;tapaPend=true;requestAnimationFrame(function(){tapaPend=false;revisaTapa();});}
     window.addEventListener('scroll',pideTapa,{passive:true});window.addEventListener('resize',pideTapa);window.addEventListener('load',pideTapa);
-    document.querySelectorAll('#bill-m,#bill-y').forEach(function(b){b.addEventListener('click',pideTapa);});revisaTapa();
+    /* También cuando algo cambia el alto sin desplazar: menú, preguntas que se abren, botones de pago */
+    document.addEventListener('click',pideTapa);document.addEventListener('toggle',pideTapa,true);document.addEventListener('transitionend',pideTapa);revisaTapa();
     if('IntersectionObserver' in window){
       new IntersectionObserver(function(es){es.forEach(function(en){enContacto=en.isIntersecting;syncFlo();});},{threshold:0.05}).observe(contacto);
     }
