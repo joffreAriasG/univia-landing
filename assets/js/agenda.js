@@ -101,6 +101,8 @@ var BLOQUEADOS = [
   // H-82a: lead.js es defer, así que al arrancar `iniciar` (DOMContentLoaded) ya corrió o falló: se decide en el acto,
   // sin esperar `load` ni un plazo.
   var SALUDO_SIN_LEAD = 'Hola, quiero agendar una demo de Univia Tech. La agenda del sitio no me cargó.';
+  // H-82: la región role="status" entra vacía y se llena tras una pausa corta, para que el lector de pantalla ya la tenga registrada y anuncie el aviso
+  var PAUSA_ANUNCIO = 100;
 
   function iniciar() {
     caja.textContent = '';
@@ -132,7 +134,7 @@ var BLOQUEADOS = [
       use.setAttribute('href', '#i-wa'); svg.appendChild(use);
       a.appendChild(svg); a.appendChild(document.createTextNode('Agenda tu demo por WhatsApp'));
       caja.appendChild(a);
-    }, 100);
+    }, PAUSA_ANUNCIO);
   }
 
   // Después de un envío rechazado (el horario se ocupó): refresca los horarios sin tocar lo que se ve, para que
