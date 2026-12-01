@@ -43,7 +43,7 @@ class TestTabla(PruebaEnNavegador):
 	def test_filas_de_activacion_y_total_anual_sin_activacion(self):
 		self.abrir("/planes/")
 		self.pagina.wait_for_selector("#plan-table tr")
-		filas = {f[0]: f[1:] for f in self.pagina.evaluate(FILAS)}
+		filas = {f[0].rstrip("*"): f[1:] for f in self.pagina.evaluate(FILAS)}  # H-DET: la etiqueta de activación lleva «*»
 		esperado = self.pagina.evaluate("""() => { const u = window.__univia, P = u.PLANES; return {
 			'Activación (pago único, + IVA)': P.map(p => u.usd(p.activacion ?? 0)),
 			'Horas de activación': P.map(p => p.horasActivacion + ' horas'),
