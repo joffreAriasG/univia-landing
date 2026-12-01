@@ -22,6 +22,9 @@ su equipo (`.claude/agents/`) y los documentos en el repo privado `../univia-lan
    devuelve «falta un ADR» o «está en PRD §5», **no sigas**: dilo y pregunta.
    Si la historia cambia diseño o textos y no hay propuesta aprobada, primero pide al `disenador` o al `redactor` la
    propuesta y llévala a Joffre: sin propuesta aprobada no hay plan.
+   **Todo cambio visible pasa por el `disenador`** (Joffre, 2026-11-30): si cambia lo que se ve en una página (una
+   línea nueva en una tarjeta, una fila, una nota, un bloque, un texto que cambia de largo), el `disenador` revisa el
+   cambio a 375 y 1440 px antes de la parada 1 y su propuesta va a `specs/diseno/`. Sin su revisión no hay plan.
 
 2. **PARADA 1.** Muestra: issue · criterios (Dado / Cuando / Entonces) · escenario de cada uno · cómo se prueba
    (estática, comportamiento, build, a mano) · ADR. Pregunta: «¿Apruebas la historia? (sí / cambios)». Detente. Sin un
@@ -41,13 +44,16 @@ su equipo (`.claude/agents/`) y los documentos en el repo privado `../univia-lan
 5. **Verde.** Pide al `dev` el cambio mínimo. **La prueba aprobada no cambia**; si el dev cree que está mal, se
    detiene y cambiarla necesita un nuevo sí. Corre toda la suite y `python scripts/verificar_sitio.py`.
 
-6. **Revisión.** El `revisor` revisa el diff contra las RN; el `qa` dictamina APROBADA o RECHAZADA con pruebas y
-   navegador (375 px y 1440 px). Si es RECHAZADA, vuelve al agente que indique.
+6. **Revisión.** Si el cambio es visible, el `disenador` lo mira ya hecho a 375 y 1440 px contra su propuesta. El
+   `revisor` revisa el diff contra las RN; el `qa` dictamina APROBADA o RECHAZADA con pruebas y navegador (375 px y
+   1440 px). Si alguno lo rechaza, vuelve al agente que indique.
 
 7. **PR.** Rama y PR con `Closes #N`. En el cuerpo: los criterios, la ruta de la prueba aprobada, «la prueba no cambió
-   desde su aprobación» y el veredicto del `qa`. **Nunca fusionar**: fusionar publica (RN-7), solo con OK de Joffre.
+   desde su aprobación», la revisión del `disenador` (si el cambio es visible) y el veredicto del `qa`. **Nunca fusionar**: fusionar publica (RN-7), solo con OK de Joffre.
 
 ## Reglas
+- El `disenador`, el `revisor` y el `qa` no se saltan por prisa, igual que las paradas: sin ellos no se pide el OK
+  para fusionar.
 - Las dos paradas no se saltan por prisa. Solo si Joffre lo pide en ese mismo pedido («sin paradas»); dilo en una
   línea y sigue.
 - Un criterio a la vez: el siguiente repite los pasos 3 a 5 (cada prueba nueva tiene su parada 2).
