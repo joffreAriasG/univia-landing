@@ -9,13 +9,13 @@
 
     /* ===== Planes: cifras de la Presentación Univia Tech 2026 ===== */
     var PLANES=[
-      {id:'start', nombre:'Univia Start', para:'Micro y pequeñas empresas que quieren orden desde ya.', mensual:79.99, impl:0, dias:0, horas:8, dto:5,
+      {id:'start', nombre:'Univia Start', para:'Micro y pequeñas empresas que quieren orden desde ya.', mensual:79.99, impl:0, dias:0, horas:8, dto:5, usuarios:5,
        modulos:['Contabilidad','Facturación electrónica','Anexo Transaccional ATS','Compras','Ventas','Inventario (stock)']},
-      {id:'smart', nombre:'Univia Smart', para:'Pymes que ya crecieron y necesitan decidir con datos.', mensual:149.99, impl:500, dias:5, horas:24, dto:10, destacado:true,
+      {id:'smart', nombre:'Univia Smart', para:'Pymes que ya crecieron y necesitan decidir con datos.', mensual:149.99, impl:500, dias:5, horas:24, dto:10, usuarios:10, destacado:true,
        hereda:'Todo Univia Start', modulos:['Gestión de activos fijos','Gestión de clientes (CRM)','Reportes en Power BI']},
-      {id:'next', nombre:'Univia Next', para:'Empresas en expansión (retail, comercio electrónico) con operación más compleja.', mensual:274.99, impl:1500, dias:30, horas:32, dto:12,
+      {id:'next', nombre:'Univia Next', para:'Empresas en expansión (retail, comercio electrónico) con operación más compleja.', mensual:274.99, impl:1500, dias:30, horas:32, dto:12, usuarios:25,
        hereda:'Todo Univia Smart', modulos:['Punto de venta en línea y sin conexión','Tienda virtual','Integración con botón de pagos','Portal de clientes y proveedores','Manufactura y calidad del producto','Tickets de soporte','RR. HH.: reclutamiento, asistencia, turnos y evaluaciones','Nómina']},
-      {id:'one', nombre:'Univia One', para:'Sectores con procesos específicos o normativa propia: salud, educación, agricultura y más.', mensual:499.99, impl:3000, dias:60, horas:32, dto:15,
+      {id:'one', nombre:'Univia One', para:'Sectores con procesos específicos o normativa propia: salud, educación, agricultura y más.', mensual:499.99, impl:3000, dias:60, horas:32, dto:15, usuarios:50,
        hereda:'Todo Univia Next', modulos:['Proyectos','Integraciones por API REST','Webhooks y datos en tiempo real']}
     ];
 
@@ -55,6 +55,7 @@
           pr.appendChild(el('small',null,p.impl?'al mes + IVA · implementación de '+usd(p.impl)+' + IVA (pago único)':'al mes + IVA · sin costo de implementación'));
         }
         c.appendChild(pr);
+        c.appendChild(el('p','meta',p.usuarios+' usuarios incluidos · 1 empresa (RUC)'));
         c.appendChild(el('p','meta',p.dias===0?'Implementación inmediata':p.dias===1?'Lista en 1 día laborable':'Lista en '+p.dias+' días laborables'));
         c.appendChild(el('p','meta',p.horas+' h de soporte y capacitación incluidas'));
         var ul=el('ul');
@@ -70,6 +71,8 @@
     }
     function renderTabla(){
       var rows=[
+        ['Usuarios incluidos',function(p){return String(p.usuarios);}],
+        ['Empresas (RUC) incluidas',function(){return '1';}],
         ['Mensualidad (+ IVA)',function(p){return usd(p.mensual);}],
         ['Implementación (pago único, + IVA)',function(p){return p.impl?usd(p.impl):'Sin costo';}],
         ['Tiempo de implementación',function(p){return p.dias?p.dias+' días laborables':'Inmediata';}],
