@@ -22,7 +22,10 @@ META = re.compile(r'<meta\s+(?:name|property)="(?:description|og:description|twi
 
 
 def sin_iva_obligatorio(texto: str, inicio: int, monto: str) -> bool:
-	"""Montos que no son precio: $0 (sin costo) y lo que se ahorra («ahorras $4 por hora»)."""
+	"""Montos que no son precio: $0 (sin costo), lo que se ahorra («ahorras $4 por hora») y el $0,00 de la
+	implementación (H-78 criterio 5 · RN-12): solo cuando la frase nombra «implementación»."""
+	if monto == "$0,00":
+		return "implementaci" in texto[max(0, inicio - 60) : inicio].lower()
 	return monto == "$0" or texto[max(0, inicio - 12) : inicio].lower().rstrip().endswith("ahorras")
 
 
@@ -120,6 +123,17 @@ class TestReglaDeIva(unittest.TestCase):
 
 	def test_cero_y_ahorro_no_son_precio(self):
 		self.assertEqual(frases_con_monto_sin_iva("$0 de implementación. Ahorras $4 por hora."), [])
+
+	# H-78 criterio 5: el $0,00 solo se admite como valor de la implementación; la activación vecina sigue con «+ IVA»
+	def test_cero_de_implementacion_no_pide_iva(self):
+		self.assertEqual(frases_con_monto_sin_iva("El costo de implementación es $0,00 en los cuatro planes."), [])
+		self.assertEqual(frases_con_monto_sin_iva("Costo de implementación $0,00"), [])
+
+	def test_cero_sin_implementacion_si_pide_iva(self):
+		self.assertEqual(len(frases_con_monto_sin_iva("Start cuesta $0,00 al mes.")), 1)
+
+	def test_activacion_vecina_sigue_con_iva(self):
+		self.assertEqual(len(frases_con_monto_sin_iva("Costo de implementación $0,00. Activación: $280,00, pago único.")), 1)
 
 
 if __name__ == "__main__":

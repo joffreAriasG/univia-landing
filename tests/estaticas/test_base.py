@@ -16,7 +16,7 @@ class TestAyudantes(unittest.TestCase):
 		planes = sitio.planes()
 		self.assertEqual(list(planes), ["start", "smart", "next", "one"])
 		for plan in planes.values():
-			self.assertEqual(set(plan), {"mensual", "activacion", "horasActivacion", "capacitacion", "dto"})
+			self.assertEqual(set(plan), {"mensual", "activacion", "horasActivacion", "dto"})  # H-79: sin `capacitacion`
 
 	def test_lee_el_contacto(self):
 		self.assertRegex(sitio.contacto().get("whatsapp", ""), r"^593\d{9}$")
