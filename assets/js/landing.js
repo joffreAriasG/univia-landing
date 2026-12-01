@@ -9,23 +9,23 @@
 
     /* ===== Planes: cifras de la Presentación Univia Tech 2026 ===== */
     var PLANES=[
-      {id:'start', nombre:'Univia Start', para:'Micro y pequeñas empresas que quieren orden desde ya.', mensual:79.99, impl:0, dias:0, horas:8, dto:5, usuarios:5,
+      {id:'start', nombre:'Univia Start', para:'Micro y pequeñas empresas que quieren orden desde ya.', mensual:79.99, activacion:280, horasActivacion:8, capacitacion:4, dto:5, usuarios:5,
        modulos:['Contabilidad','Facturación electrónica','Anexo Transaccional ATS','Formularios 103 y 104','Plan de cuentas NIIF/SRI','Conciliación bancaria','Comisiones de vendedores y liquidación de tarjetas','Compras','Ventas','Inventario (stock)']},
-      {id:'smart', nombre:'Univia Smart', para:'Pymes que ya crecieron y necesitan decidir con datos.', mensual:149.99, impl:500, dias:5, horas:24, dto:10, usuarios:10, destacado:true,
+      {id:'smart', nombre:'Univia Smart', para:'Pymes que ya crecieron y necesitan decidir con datos.', mensual:149.99, activacion:840, horasActivacion:24, capacitacion:8, dto:10, usuarios:10, destacado:true,
        hereda:'Todo Univia Start', modulos:['Gestión de activos fijos','Gestión de clientes (CRM)','WhatsApp integrado al CRM','Tableros de BI']},
-      {id:'next', nombre:'Univia Next', para:'Empresas en expansión (retail, comercio electrónico) con operación más compleja.', mensual:274.99, impl:1500, dias:30, horas:32, dto:12, usuarios:25,
+      {id:'next', nombre:'Univia Next', para:'Empresas en expansión (retail, comercio electrónico) con operación más compleja.', mensual:274.99, activacion:2170, horasActivacion:62, capacitacion:14, dto:12, usuarios:25,
        hereda:'Todo Univia Smart', modulos:['Punto de venta en línea y sin conexión','Integración con plataformas de pago','Portal de clientes y proveedores','Manufactura y calidad del producto','Subcontratación','Tickets de soporte'],
        pronto:['RR. HH.: reclutamiento, asistencia, turnos y evaluaciones','Nómina']},
-      {id:'one', nombre:'Univia One', para:'Sectores con procesos específicos o normativa propia: salud, educación, agricultura y más.', mensual:499.99, impl:3000, dias:60, horas:32, dto:15, usuarios:50,
+      {id:'one', nombre:'Univia One', para:'Sectores con procesos específicos o normativa propia: salud, educación, agricultura y más.', mensual:499.99, activacion:3500, horasActivacion:100, capacitacion:20, dto:15, usuarios:50,
        hereda:'Todo Univia Next', modulos:['Proyectos','Integraciones por API REST','Webhooks y datos en tiempo real']}
     ];
 
-    /* ===== Bolsas de horas de soporte (precio por hora, sin IVA): fuente única con PLANES (ADR 0003) =====
+    /* ===== Horas adicionales (precio por hora, sin IVA): fuente única con PLANES (ADR 0003) =====
        Las tarjetas de planes/index.html y las preguntas frecuentes se prueban contra estos valores. */
     var BOLSAS=[
-      {id:'individual', nombre:'Hora individual', horas:1, hora:40},
-      {id:'bolsa-50', nombre:'Bolsa de 50 horas', horas:50, hora:36},
-      {id:'bolsa-100', nombre:'Bolsa de 100 horas', horas:100, hora:34}
+      {id:'individual', nombre:'Hora individual', horas:1, hora:35},
+      {id:'bolsa-10', nombre:'Paquete de 10 horas', horas:10, hora:31.5},
+      {id:'bolsa-20', nombre:'Paquete de 20 horas', horas:20, hora:29.75}
     ];
 
     /* Formato de dinero de Ecuador: $1.619,89 */
@@ -49,16 +49,16 @@
         if(anualOn){
           pr.appendChild(el('b',null,usd(anual(p))));
           pr.appendChild(el('small',null,'al año + IVA, con '+p.dto+' % de descuento (equivale a '+usd(anual(p)/12)+' al mes)'));
-          pr.appendChild(el('small',null,p.impl?'implementación de '+usd(p.impl)+' + IVA (pago único)':'Sin costo de implementación'));
           pr.appendChild(el('small','ahorro','Ahorras '+usd((Math.round(p.mensual*12*100)-Math.round(anual(p)*100))/100)+' al año + IVA'));
         }else{
           pr.appendChild(el('b',null,usd(p.mensual)));
-          pr.appendChild(el('small',null,p.impl?'al mes + IVA · implementación de '+usd(p.impl)+' + IVA (pago único)':'al mes + IVA · sin costo de implementación'));
+          pr.appendChild(el('small',null,'al mes + IVA'));
         }
         c.appendChild(pr);
         c.appendChild(el('p','meta',p.usuarios+' usuarios incluidos · 1 empresa (RUC)'));
-        c.appendChild(el('p','meta',p.dias===0?'Implementación inmediata':p.dias===1?'Lista en 1 día laborable':'Lista en '+p.dias+' días laborables'));
-        c.appendChild(el('p','meta',p.horas+' h de soporte y capacitación incluidas'));
+        c.appendChild(el('p','meta','Activación: '+usd(p.activacion)+' + IVA (pago único)'));
+        c.appendChild(el('p','meta','Activación en '+p.horasActivacion+' horas'));
+        c.appendChild(el('p','meta',p.capacitacion+' h de capacitación incluidas'));
         var ul=el('ul');
         if(p.hereda)ul.appendChild(el('li','inherit',p.hereda));
         p.modulos.forEach(function(m){ul.appendChild(el('li',null,m));});
@@ -81,9 +81,9 @@
         ['Usuarios incluidos',function(p){return String(p.usuarios);}],
         ['Empresas (RUC) incluidas',function(){return '1';}],
         ['Mensualidad (+ IVA)',function(p){return usd(p.mensual);}],
-        ['Implementación (pago único, + IVA)',function(p){return p.impl?usd(p.impl):'Sin costo';}],
-        ['Tiempo de implementación',function(p){return p.dias?p.dias+' días laborables':'Inmediata';}],
-        ['Soporte y capacitación incluidos',function(p){return p.horas+' horas';}],
+        ['Activación (pago único, + IVA)',function(p){return usd(p.activacion);}],
+        ['Tiempo de activación',function(p){return p.horasActivacion+' horas';}],
+        ['Capacitación incluida',function(p){return p.capacitacion+' horas';}],
         ['Descuento por pago anual',function(p){return p.dto+' %';}],
         ['Total anual con descuento (+ IVA)',function(p){return usd(anual(p));}]
       ];
@@ -172,7 +172,7 @@
 
     /* Formulario: arma el mensaje y abre WhatsApp, o solo lo envía al CRM (CTO-03) */
     document.querySelectorAll('[data-bolsa]').forEach(function(b){b.addEventListener('click',function(){
-      var s=document.getElementById('f-plan'),x='Horas de soporte adicionales',m=document.getElementById('f-msg');
+      var s=document.getElementById('f-plan'),x='Horas adicionales',m=document.getElementById('f-msg');
       if(![].some.call(s.options,function(o){return o.value===x;}))s.add(new Option(x));
       s.value=x;if(!m.value.trim())m.value='Me interesa: '+b.dataset.bolsa+'.';
     });});

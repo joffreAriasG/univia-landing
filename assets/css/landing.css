@@ -222,9 +222,9 @@ section.block{padding-block:88px}
 @media (max-width:560px){.plans{grid-template-columns:1fr}.plan .for,.price small{min-height:0}}
 /* H-50: landing.js llena #plans después de pintar; se reserva su alto (un poco menos que el real, medido de 320 a 1920 px)
    para que la tabla y la nota de pago no salten. Si cambian las tarjetas, ajustar con tests/navegador/test_planes_sin_saltos.py */
-#plans{min-height:954px}
-@media (max-width:1000px){#plans{min-height:1498px}}
-@media (max-width:560px){#plans{min-height:2583px}}
+#plans{min-height:987px}
+@media (max-width:1000px){#plans{min-height:1581px}}
+@media (max-width:560px){#plans{min-height:2750px}}
 
 .table-wrap{margin-top:40px;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
 table{width:100%;border-collapse:collapse;min-width:720px;font-size:.94rem}
@@ -236,6 +236,7 @@ th,td{padding:12px 20px;text-align:left;border-top:1px solid var(--line);vertica
 thead th{border-top:0;font-weight:700}
 tbody th{font-weight:500;color:var(--muted)}
 td{font-variant-numeric:tabular-nums}
+.nota-activacion{margin:16px 0 0;font-size:.85rem;color:var(--muted)}
 .mas-empresas{margin:16px 0 0;font-size:.95rem}
 .mas-empresas a{font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .pay-note{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:20px;font-size:.92rem;color:var(--muted)}
