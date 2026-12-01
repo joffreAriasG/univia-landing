@@ -63,12 +63,10 @@ def atributo(etiqueta: str, nombre: str) -> str:
 
 
 def problemas_de_lead_js(salida: Path, erp: str) -> list[str]:
-	"""H-66: cada página con agenda debe cargar `lead.js` una sola vez, desde `erp`, con ese `data-erp` y su canal."""
+	"""H-66 / H-82a: cada una de las páginas (con o sin agenda) debe cargar `lead.js` una sola vez, desde `erp`, con ese `data-erp` y su canal."""
 	problemas = []
 	for pagina in sorted(salida.rglob("*.html")):
 		texto = pagina.read_text(encoding="utf-8")
-		if 'id="agenda"' not in texto and "agenda.js" not in texto:
-			continue
 		nombre = pagina.relative_to(salida).as_posix()
 		etiquetas = LEAD_JS.findall(texto)
 		if len(etiquetas) != 1:
