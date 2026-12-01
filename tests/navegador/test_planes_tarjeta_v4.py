@@ -37,7 +37,7 @@ class TestTarjeta(PruebaEnNavegador):
 				self.pagina.click(boton)
 				for t in self.pagina.evaluate(TARJETAS):
 					with self.subTest(pagina=camino, modo=modo, plan=t["id"]):
-						self.assertEqual(t["costo"], f"+ activación {t['act']} + IVA, pago único")
+						self.assertEqual(t["costo"], f"+ activación {t['act']} + IVA*, pago único")
 						self.assertEqual(t["datos"], [f"{t['usuarios']} usuarios · 1 empresa (RUC)",
 							f"{t['horas']} h de activación", f"{t['cap']} h de capacitación incluidas"])
 						self.assertFalse([l for l in t["texto"].split("\n") if l.startswith("Activación")],

@@ -31,7 +31,7 @@ class TestTarjetas(PruebaEnNavegador):
 					with self.subTest(pagina=camino, modo=modo, plan=t["id"]):
 						self.assertIsNotNone(t["activacion"], "PLANES no declara `activacion`")
 						lineas = t["texto"].split("\n")
-						self.assertIn(f"+ activación {t['activacion']} + IVA, pago único", lineas)  # H-TAR
+						self.assertIn(f"+ activación {t['activacion']} + IVA*, pago único", lineas)  # H-TAR
 						self.assertIn(f"{t['horas']} h de activación", lineas)  # H-TAR
 						self.assertIn(f"{t['capacitacion']} h de capacitación incluidas", lineas)
 

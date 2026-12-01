@@ -12,10 +12,10 @@ PLANES = {  # id: (activación, horas de activación, horas de capacitación)
 	"start": (280, 8, 4), "smart": (840, 24, 8), "next": (2170, 62, 14), "one": (3500, 100, 20),
 }
 PAQUETES = {"individual": (1, 35.0), "bolsa-10": (10, 31.5), "bolsa-20": (20, 29.75)}
-NOTA = ("El plazo y el valor de la activación (pago único) pueden variar si inicias desde cero o migras información "
-	"de un sistema contable previo; se confirman al terminar el análisis y recibir tu documentación.")
-CONDICIONES = ("Cada paquete tiene una vigencia de 1 año desde la compra. Las horas no usadas no se acumulan ni se "
-	"reembolsan, y el paquete no se transfiere a otra cuenta.")
+NOTA = ("* Confirmamos el valor y el plazo de la activación al revisar tu información. Pueden variar si empiezas "
+	"desde cero o migras datos de otro sistema.")  # H-DIS
+CONDICIONES = ("Usa tus horas durante 12 meses desde la compra, también la hora individual. Las horas no usadas no se "
+	"acumulan ni se reembolsan, y no se transfieren a otra cuenta.")  # H-DIS
 ANTERIOR = [r"d[ií]as? laborables?", r"costo de implementaci[oó]n", r"implementaci[oó]n inmediata",
 	r"h(oras)? de soporte y capacitaci[oó]n", r"\b50 horas", r"bolsas?\b[^.]{0,30}\b100 horas", r"\b100 horas a \$",
 	 r"\$(500|1\.500|3\.000|40|36|34)(?![\d.])"]
