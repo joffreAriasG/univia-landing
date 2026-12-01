@@ -197,7 +197,7 @@ section.block{padding-block:88px}
 /* Planes */
 .billing{display:inline-flex;max-width:100%;border:1px solid var(--line);border-radius:999px;padding:4px;background:var(--surface);margin-bottom:28px}
 .billing button{font:600 .92rem var(--f-body);border:0;background:none;color:var(--muted);padding:.55em 1.2em;border-radius:999px;cursor:pointer;min-height:44px}
-@media (max-width:480px){.billing{display:flex;width:100%}.billing button{flex:1;padding:.55em .6em;font-size:.85rem}}
+@media (max-width:480px){.billing{display:flex;flex-direction:column;gap:4px;width:100%;border-radius:27px}.billing button{padding:.55em .6em;font-size:.85rem}}
 .billing button[aria-pressed="true"]{background:var(--btn-bg);color:var(--btn-fg)}
 .plans{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .plan{display:flex;flex-direction:column;gap:14px;padding:24px 20px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);min-width:0}
