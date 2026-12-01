@@ -43,14 +43,23 @@ def landing_js() -> str:
 
 
 @cache
-def planes() -> dict[str, dict[str, float]]:
-	"""`PLANES` de `landing.js` (fuente única, ADR 0003): {id: {mensual, activacion, dto, …}}."""
+def bloque_planes() -> str:
+	"""El texto crudo de `var PLANES=[...]` en `landing.js` (para comprobar qué campos declara y cuáles no)."""
 	bloque = re.search(r"var PLANES=\[(.*?)\n\s*\];", landing_js(), re.S)
 	if not bloque:
 		raise AssertionError("No se encontró `var PLANES=[...]` en assets/js/landing.js")
+	return bloque.group(1)
+
+
+@cache
+def planes() -> dict[str, dict[str, float]]:
+	"""`PLANES` de `landing.js` (fuente única, ADR 0003): {id: {mensual, activacion, dto, …}}.
+
+	[H-79] Ya no lee `capacitacion`: los planes no publican horas de capacitación incluidas.
+	"""
 	resultado = {}
-	for m in re.finditer(r"\{id:'(\w+)'(.*?)\n", bloque.group(1)):
-		campos = dict(re.findall(r"\b(mensual|activacion|horasActivacion|capacitacion|impl|dias|horas|dto):([\d.]+)", m.group(2)))
+	for m in re.finditer(r"\{id:'(\w+)'(.*?)\n", bloque_planes()):
+		campos = dict(re.findall(r"\b(mensual|activacion|horasActivacion|impl|dias|horas|dto):([\d.]+)", m.group(2)))
 		resultado[m.group(1)] = {k: float(v) for k, v in campos.items()}
 	return resultado
 

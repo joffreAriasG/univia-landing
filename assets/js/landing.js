@@ -9,16 +9,19 @@
 
     /* ===== Planes: cifras de la Presentación Univia Tech 2026 ===== */
     var PLANES=[
-      {id:'start', nombre:'Univia Start', para:'Micro y pequeñas empresas que quieren orden desde ya.', mensual:79.99, activacion:280, horasActivacion:8, capacitacion:4, dto:5, usuarios:5,
+      {id:'start', nombre:'Univia Start', para:'Micro y pequeñas empresas que quieren orden desde ya.', mensual:79.99, activacion:280, horasActivacion:8, dto:5, usuarios:5,
        modulos:['Contabilidad','Facturación electrónica','Anexo Transaccional ATS','Formularios 103 y 104','Plan de cuentas NIIF/SRI','Conciliación bancaria','Comisiones de vendedores y liquidación de tarjetas','Compras','Ventas','Inventario (stock)']},
-      {id:'smart', nombre:'Univia Smart', para:'Pymes que ya crecieron y necesitan decidir con datos.', mensual:149.99, activacion:840, horasActivacion:24, capacitacion:8, dto:10, usuarios:10, destacado:true,
+      {id:'smart', nombre:'Univia Smart', para:'Pymes que ya crecieron y necesitan decidir con datos.', mensual:149.99, activacion:840, horasActivacion:24, dto:10, usuarios:10, destacado:true,
        hereda:'Todo Univia Start', modulos:['Gestión de activos fijos','Gestión de clientes (CRM)','WhatsApp integrado al CRM','Tableros de BI']},
-      {id:'next', nombre:'Univia Next', para:'Empresas en expansión (retail, comercio electrónico) con operación más compleja.', mensual:274.99, activacion:2170, horasActivacion:62, capacitacion:14, dto:12, usuarios:25,
+      {id:'next', nombre:'Univia Next', para:'Empresas en expansión (retail, comercio electrónico) con operación más compleja.', mensual:274.99, activacion:2170, horasActivacion:62, dto:12, usuarios:25,
        hereda:'Todo Univia Smart', modulos:['Punto de venta en línea y sin conexión','Integración con plataformas de pago','Portal de clientes y proveedores','Manufactura y calidad del producto','Subcontratación','Tickets de soporte'],
        pronto:['RR. HH.: reclutamiento, asistencia, turnos y evaluaciones','Nómina']},
-      {id:'one', nombre:'Univia One', para:'Empresas grandes que necesitan más usuarios, más horas de acompañamiento y todos los módulos.', mensual:499.99, activacion:3500, horasActivacion:100, capacitacion:20, dto:15, usuarios:50,
+      {id:'one', nombre:'Univia One', para:'Empresas grandes que necesitan más usuarios, más horas de acompañamiento y todos los módulos.', mensual:499.99, activacion:3500, horasActivacion:100, dto:15, usuarios:50,
        hereda:'Todo Univia Next', modulos:['Proyectos','Integraciones por API REST','Webhooks y datos en tiempo real']}
     ];
+
+    /* ===== Costo de implementación (H-78, RN-12): valor único, junto a PLANES (ADR 0003). Tarjetas, tabla y FAQ lo leen de aquí. ===== */
+    var implementacion=0;
 
     /* ===== Horas adicionales (precio por hora, sin IVA): fuente única con PLANES (ADR 0003) =====
        Las tarjetas de planes/index.html y las preguntas frecuentes se prueban contra estos valores. */
@@ -34,13 +37,14 @@
       return '$'+s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+s[1];
     }
     function anual(p){return Math.round(p.mensual*12*(100-p.dto))/100;}
-    window.__univia={usd:usd,anual:anual,PLANES:PLANES,BOLSAS:BOLSAS};
+    window.__univia={usd:usd,anual:anual,PLANES:PLANES,BOLSAS:BOLSAS,implementacion:implementacion};
     /* RN-11: la cifra de usuarios de la franja del inicio sale de PLANES */
     document.querySelectorAll('[data-usuarios]').forEach(function(s){PLANES.forEach(function(p){if(p.id===s.dataset.usuarios)s.textContent=p.usuarios;});});
 
     var anualOn=false;
     function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
 
+    function asterisco(){var a=el('a','ast','*');a.href='#nota-activacion';a.setAttribute('aria-label','Ver la nota sobre la activación');return a;}
     function renderPlanes(){
       var wrap=document.getElementById('plans');if(!wrap)return;wrap.textContent='';
       PLANES.forEach(function(p){
@@ -56,11 +60,18 @@
           pr.appendChild(el('b',null,usd(p.mensual)));
           pr.appendChild(el('small',null,'al mes + IVA'));
         }
-        var co=el('p','costo','+ activación '),cv=el('span','nw',usd(p.activacion)+' + IVA'),ast=el('a','ast','*');
-        ast.href='#nota-activacion';ast.setAttribute('aria-label','Ver la nota sobre la activación');cv.appendChild(ast);co.appendChild(cv);co.appendChild(document.createTextNode(', '));co.appendChild(el('span','nw','pago único'));pr.appendChild(co);
         c.appendChild(pr);
+        /* H-78 (opción A): implementación y activación en el mismo bloque, y una sola nota (#nota-activacion) para las dos cifras */
+        var ar=el('div','arranque');ar.setAttribute('role','group');
+        ar.setAttribute('aria-label','Costo de implementación: '+usd(implementacion)+'. Activación: '+usd(p.activacion)+' + IVA, pago único.');
+        ar.appendChild(el('p','et','Costo de implementación'));
+        var cz=el('p','cero'),rayo=el('span','rayo','⚡︎');rayo.setAttribute('aria-hidden','true');
+        cz.appendChild(rayo);cz.appendChild(document.createTextNode(usd(implementacion)));ar.appendChild(cz);
+        var co=el('p','costo','Activación: '),cv=el('span','nw',usd(p.activacion)+' + IVA');
+        cv.appendChild(asterisco());co.appendChild(cv);co.appendChild(document.createTextNode(', '));co.appendChild(el('span','nw','pago único'));ar.appendChild(co);
+        c.appendChild(ar);
         var dl=el('ul','datos');
-        [p.usuarios+' usuarios · 1 empresa (RUC)',p.horasActivacion+' h de activación',p.capacitacion+' h de capacitación incluidas']
+        [p.usuarios+' usuarios · 1 empresa (RUC)',p.horasActivacion+' h de activación']
           .forEach(function(d){dl.appendChild(el('li',null,d));});
         c.appendChild(dl);
         var ul=el('ul');
@@ -85,9 +96,9 @@
         ['Usuarios incluidos',function(p){return String(p.usuarios);}],
         ['Empresas (RUC) incluidas',function(){return '1';}],
         ['Mensualidad (+ IVA)',function(p){return usd(p.mensual);}],
+        ['Costo de implementación',function(){return usd(implementacion);}],
         ['Activación (pago único, + IVA)',function(p){return usd(p.activacion);},true],
         ['Horas de activación',function(p){return p.horasActivacion+' horas';}],
-        ['Capacitación incluida',function(p){return p.capacitacion+' horas';}],
         ['Descuento por pago anual',function(p){return p.dto+' %';}],
         ['Total anual con descuento (+ IVA)',function(p){return usd(anual(p));}]
       ];

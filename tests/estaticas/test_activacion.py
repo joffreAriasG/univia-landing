@@ -1,4 +1,4 @@
-"""Activación, capacitación y horas adicionales (H-ACT · RN-8 · RN-12 · ADR 0003).
+"""Activación y horas adicionales (H-ACT · H-78 · H-79 · RN-8 · RN-12 · ADR 0003).
 
 Escenarios: precios.feature (repo privado univia-landing-specs). Textos: specs/textos/planes-act.md.
 """
@@ -8,15 +8,15 @@ import unittest
 from tests.estaticas import sitio
 from tests.estaticas.test_promesas import hallazgos, texto
 
-PLANES = {  # id: (activación, horas de activación, horas de capacitación)
-	"start": (280, 8, 4), "smart": (840, 24, 8), "next": (2170, 62, 14), "one": (3500, 100, 20),
+PLANES = {  # id: (activación, horas de activación)  [H-79: sin horas de capacitación]
+	"start": (280, 8), "smart": (840, 24), "next": (2170, 62), "one": (3500, 100),
 }
 PAQUETES = {"individual": (1, 35.0), "bolsa-10": (10, 31.5), "bolsa-20": (20, 29.75)}
 NOTA = ("* Confirmamos el valor y el plazo de la activación al revisar tu información. Pueden variar si empiezas "
 	"desde cero o migras datos de otro sistema.")  # H-DIS
 CONDICIONES = ("Usa tus horas durante 12 meses desde la compra, también la hora individual. Las horas no usadas no se "
 	"acumulan ni se reembolsan, y no se transfieren a otra cuenta.")  # H-DIS
-ANTERIOR = [r"d[ií]as? laborables?", r"costo de implementaci[oó]n", r"implementaci[oó]n inmediata",
+ANTERIOR = [r"d[ií]as? laborables?", r"sin costo de implementaci[oó]n", r"implementaci[oó]n inmediata",
 	r"h(oras)? de soporte y capacitaci[oó]n", r"\b50 horas", r"bolsas?\b[^.]{0,30}\b100 horas", r"\b100 horas a \$",
 	 r"\$(500|1\.500|3\.000|40|36|34)(?![\d.])"]
 
@@ -26,10 +26,14 @@ def visible(camino: str) -> str:
 
 
 class FuenteUnica(unittest.TestCase):
-	# H-ACT criterio 1
-	def test_planes_con_activacion_y_capacitacion(self):
-		leido = {i: (p.get("activacion"), p.get("horasActivacion"), p.get("capacitacion")) for i, p in sitio.planes().items()}
+	# H-ACT criterio 1 · H-79 criterio 1
+	def test_planes_con_activacion_y_horas(self):
+		leido = {i: (p.get("activacion"), p.get("horasActivacion")) for i, p in sitio.planes().items()}
 		self.assertEqual(leido, PLANES)
+
+	# H-79 criterios 1 y 8 · se prueba la ausencia, no se borra la verificación
+	def test_planes_sin_capacitacion(self):
+		self.assertNotRegex(sitio.bloque_planes(), r"(?i)capacitaci", "PLANES todavía declara capacitación")
 
 	# H-ACT criterio 1
 	def test_planes_sin_campos_anteriores(self):

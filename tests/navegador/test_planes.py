@@ -45,7 +45,7 @@ class TestTablaComparativa(PruebaEnNavegador):
 		self.abrir("/planes/")
 		self.pagina.wait_for_selector("#plan-table tr")
 		filas = self.pagina.eval_on_selector_all("#plan-table tr", "trs => trs.map(tr => tr.innerText)")
-		sin_iva = [" | ".join(f.split()) for f in filas if "$" in f and "IVA" not in f]
+		sin_iva = [" | ".join(f.split()) for f in filas if "$" in f and "IVA" not in f and "implementaci" not in f.lower()]
 		self.assertEqual(sin_iva, [], "Filas de la tabla con precios sin «+ IVA»")
 
 	# RN-3 · H-38 criterio 4 · Smart destacado sin el sello «Más elegido…»

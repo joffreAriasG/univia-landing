@@ -26,14 +26,17 @@ def plano(camino: str) -> str:
 
 
 def cifras_validas(plan: dict) -> set[str]:
-	"""Lo que puede ir pegado al nombre de un plan: su activación, horas de activación, capacitación, mensualidad y usuarios."""
+	"""Lo que puede ir pegado al nombre de un plan: su activación, horas de activación y mensualidad.
+
+	[H-79] La capacitación ya no es una cifra válida: los planes no publican horas de capacitación incluidas.
+	"""
 	valores = {plan.get("activacion"), plan.get("mensual")}
 	formatos = set()
 	for v in valores - {None}:
 		formatos |= {sitio.usd(v), sitio.usd(v).removesuffix(",00")}
-	for v in (plan.get("horasActivacion"), plan.get("capacitacion")):
-		if v is not None:
-			formatos.add(str(int(v)))
+	v = plan.get("horasActivacion")
+	if v is not None:
+		formatos.add(str(int(v)))
 	return formatos
 
 

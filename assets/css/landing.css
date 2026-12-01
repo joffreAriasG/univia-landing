@@ -207,11 +207,19 @@ section.block{padding-block:88px}
 .plan .for{color:var(--muted);font-size:.92rem;min-height:3.2em}
 .price b{display:block;font:700 2.1rem var(--f-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
 .price small{color:var(--muted);font-size:.85rem;display:block;margin-top:4px}
-.plan .costo{margin:2px 0 0;font-size:.82rem;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+/* H-78 · opción A: bloque oscuro «Costo de implementación $0,00» con la activación dentro (specs/diseno/h78-implementacion-cero.md) */
+.plan .arranque{padding:12px 14px;border-radius:10px;background:#262626;color:#e9e5dc;display:grid;gap:2px}
+.plan .arranque p{margin:0}
+.plan .arranque .et{font:600 .7rem/1.3 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:#bfbfbd}
+.plan .arranque .cero{font:700 1.35rem/1.15 var(--f-display);letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
+.plan .arranque .rayo{color:#f5ff86;margin-right:.15em}
+.plan .costo{margin:8px 0 0;padding-top:8px;border-top:1px solid rgba(233,229,220,.18);font-size:.82rem;font-weight:600;letter-spacing:-.02em;color:#e9e5dc;text-wrap:balance}
 .plan .costo .nw{white-space:nowrap}
-.plan .costo .ast,#plan-table .ast{font-size:.85em;vertical-align:.3em;line-height:0;color:inherit;text-decoration:none;padding:0 1px}
-.plan .costo{text-wrap:balance}
-.price small.ahorro + .costo{margin-top:10px}
+.plan .ast,#plan-table .ast{font-size:.85em;vertical-align:.3em;line-height:0;color:inherit;text-decoration:none;padding:0 1px}
+.plan .arranque .ast{color:#f5ff86}
+.plan .arranque :focus-visible{outline-color:#f5ff86}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .plan .arranque{background:#111;box-shadow:inset 0 0 0 1px #3a3a37}}
+:root[data-theme="dark"] .plan .arranque{background:#111;box-shadow:inset 0 0 0 1px #3a3a37}
 .plan ul.datos{border-top:0;padding:6px 0 0;margin:0 0 16px;gap:2px;font-size:.82rem;color:var(--muted)}
 .plan ul.datos li{display:block}
 .plan ul.datos li::before{content:none}
@@ -228,25 +236,28 @@ section.block{padding-block:88px}
 @media (max-width:1000px){.plans{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.plans{grid-template-columns:1fr}.plan .for,.price small{min-height:0}}
 /* H-50 · H-TAR · H-DIS: landing.js llena #plans después de pintar; se reserva su alto por tramos (el mínimo real de cada tramo
-   en /planes/, medido cada 2 px de 300 a 1920 el 2026-12-01) para que lo de abajo salte como mucho unos 35 px y nunca quede hueco.
+   en /planes/ menos 4 px, medido cada 1 px de 300 a 1920 el 2026-12-01 con H-78 y H-79 puestas, una sola vez) para que lo de abajo
+   salte como mucho unos 35 px y nunca quede hueco. El inicio comparte estos valores desde 762 px; debajo, #planes #plans los anula.
    Si cambian las tarjetas, volver a medir y ajustar con tests/navegador/test_planes_sin_saltos.py y test_planes_tarjeta_v4.py */
-#plans{min-height:894px}
-@media (max-width:1439px){#plans{min-height:960px}}
-@media (max-width:1000px){#plans{min-height:1500px}}
-@media (max-width:893px){#plans{min-height:1548px}}
-@media (max-width:707px){#plans{min-height:1595px}}
-@media (max-width:673px){#plans{min-height:1642px}}
-@media (max-width:623px){#plans{min-height:1687px}}
-@media (max-width:617px){#plans{min-height:1732px}}
-@media (max-width:560px){#plans{min-height:2615px}}
-@media (max-width:473px){#plans{min-height:2662px}}
-@media (max-width:455px){#plans{min-height:2709px}}
-@media (max-width:363px){#plans{min-height:2756px}}
-@media (max-width:351px){#plans{min-height:2803px}}
-@media (max-width:341px){#plans{min-height:2850px}}
-@media (max-width:323px){#plans{min-height:2897px}}
-@media (max-width:319px){#plans{min-height:2964px}}
-@media (max-width:311px){#plans{min-height:3006px}}
+#plans{min-height:976px}
+@media (max-width:1439px){#plans{min-height:1021px}}
+@media (max-width:1018px){#plans{min-height:1066px}}
+@media (max-width:1000px){#plans{min-height:1627px}}
+@media (max-width:892px){#plans{min-height:1674px}}
+@media (max-width:707px){#plans{min-height:1721px}}
+@media (max-width:672px){#plans{min-height:1768px}}
+@media (max-width:644px){#plans{min-height:1810px}}
+@media (max-width:622px){#plans{min-height:1855px}}
+@media (max-width:560px){#plans{min-height:2872px}}
+@media (max-width:472px){#plans{min-height:2919px}}
+@media (max-width:454px){#plans{min-height:2966px}}
+@media (max-width:363px){#plans{min-height:3013px}}
+@media (max-width:351px){#plans{min-height:3060px}}
+@media (max-width:341px){#plans{min-height:3105px}}
+@media (max-width:337px){#plans{min-height:3149px}}
+@media (max-width:330px){#plans{min-height:3191px}}
+@media (max-width:323px){#plans{min-height:3238px}}
+@media (max-width:318px){#plans{min-height:3284px}}
 
 .table-wrap{margin-top:40px;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
 table{width:100%;border-collapse:collapse;min-width:720px;font-size:.94rem}
