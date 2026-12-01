@@ -62,8 +62,9 @@
   #planes .plan{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;padding:16px 18px}
   #planes .plan h3{font-size:1.15rem}
   #planes .plan .price{display:contents}
-  #planes .plan .price b,#planes .plan .price small{grid-column:1}
-  #planes .plan .btn{grid-column:2;grid-row:1 / span 3;width:auto;margin:0;padding:.7em 1.1em;min-height:44px}
+  #planes .plan .price b{grid-column:1}
+  #planes .plan .price small{grid-column:1 / -1}
+  #planes .plan .btn{grid-column:2;grid-row:1 / span 2;width:auto;margin:0;padding:.7em 1.1em;min-height:44px}
   #planes #plans{min-height:0}
   /* RN-11: los usuarios de cada plan y la activación a lo ancho, para que «+ IVA» no empiece renglón */
   #planes .plan .costo,#planes .plan ul.datos{grid-column:1 / -1}
