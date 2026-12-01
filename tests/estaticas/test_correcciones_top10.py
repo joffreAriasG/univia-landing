@@ -73,3 +73,21 @@ class TestBlogSinNominaEnTodos(unittest.TestCase):
 
 if __name__ == "__main__":
 	unittest.main()
+
+
+class TestTextosDelRedactor(unittest.TestCase):
+	"""Criterio 8 · textos de specs/textos/correcciones-top10-2026-12-01.md (filas 3b y 3f)."""
+
+	def test_linea_de_demo_de_articulos(self):
+		js = (sitio.RAIZ / "assets" / "js" / "articulo.js").read_text(encoding="utf-8")
+		self.assertIn("'Agenda tu demo →'", js)
+		self.assertNotIn("'Agenda una demo →'", js)
+
+	def test_fila_tras_modulos(self):
+		fila = re.search(r'<section class="block" id="siguiente-paso".*?</section>', pagina("/plataforma/"), re.S).group(0)
+		self.assertIn('href="#agenda">Agenda tu demo</a>', fila)
+
+	def test_main_recibe_el_foco(self):
+		for p in sitio.paginas():
+			with self.subTest(pagina=sitio.ruta(p)):
+				self.assertRegex(sitio.leer(p), r'<main[^>]*\btabindex="-1"', "main no puede recibir el foco al saltar")

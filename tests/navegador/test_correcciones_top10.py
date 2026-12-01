@@ -116,6 +116,23 @@ class TestInicioMovil(PruebaEnNavegador):
 		self.assertGreaterEqual(destino, cabecera - 1, "Tras saltar, el inicio del contenido queda bajo la cabecera")
 
 
+class TestSaltarEscritorio(PruebaEnNavegador):
+	# Criterio 5 y 7e a 1440 px · tras «Saltar al contenido» el foco pasa a main y nada queda bajo la cabecera
+	def test_saltar_con_tab(self):
+		for camino in ("/", "/blog/que-es-un-erp/"):
+			with self.subTest(pagina=camino):
+				p = self.abrir(camino)
+				p.evaluate("document.documentElement.style.scrollBehavior = 'auto'")
+				p.keyboard.press("Tab")
+				self.assertTrue(p.locator(".saltar").evaluate("e => e === document.activeElement"))
+				p.keyboard.press("Enter")
+				p.wait_for_timeout(300)
+				self.assertEqual(p.evaluate("document.activeElement.tagName"), "MAIN", "El foco no pasa al contenido")
+				cabecera = p.evaluate("document.querySelector('header.top, header').getBoundingClientRect().bottom")
+				destino = p.evaluate("document.querySelector('main').getBoundingClientRect().top")
+				self.assertGreaterEqual(destino, cabecera - 1, "Tras saltar, el contenido queda bajo la cabecera")
+
+
 class TestArticulosMovil(PruebaEnNavegador):
 	ancho, alto = 375, 812
 
