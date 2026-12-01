@@ -207,8 +207,9 @@ section.block{padding-block:88px}
 .plan .for{color:var(--muted);font-size:.92rem;min-height:3.2em}
 .price b{display:block;font:700 2.1rem var(--f-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
 .price small{color:var(--muted);font-size:.85rem;display:block;margin-top:4px}
-.plan .costo{margin:2px 0 0;font-size:.82rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.plan .costo{margin:2px 0 0;font-size:.82rem;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
 .plan .costo .nw{white-space:nowrap}
+.plan .costo .ast{font-size:.8em}
 .plan .costo{text-wrap:balance}
 .price small.ahorro + .costo{margin-top:10px}
 .plan ul.datos{border-top:0;padding:6px 0 0;margin:0 0 16px;gap:2px;font-size:.82rem;color:var(--muted)}
@@ -220,7 +221,7 @@ section.block{padding-block:88px}
 .plan li{display:grid;grid-template-columns:1.1em 1fr;gap:6px}
 .plan li::before{content:"";width:.55em;height:.55em;margin-top:.5em;border-radius:50%;background:var(--ink)}
 .plan li.inherit{font-weight:600}
-.plan .pronto-titulo{margin:4px 0 0;font-size:.85rem;font-weight:600}
+.plan .pronto-titulo{margin:4px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:.85rem;font-weight:600}
 .plan ul.pronto{border-top:0;padding-top:0;margin-top:-8px;color:var(--muted)}
 .plan ul.pronto li::before{background:transparent;border:1.5px solid var(--muted)}
 .plan .btn{margin-top:auto;width:100%}
@@ -230,13 +231,13 @@ section.block{padding-block:88px}
    medido cada 20 px de 320 a 1920) para que lo de abajo salte como mucho unos 35 px y nunca quede hueco.
    Si cambian las tarjetas, volver a medir y ajustar con tests/navegador/test_planes_sin_saltos.py y test_planes_tarjeta_v4.py */
 #plans{min-height:881px}
-@media (max-width:1420px){#plans{min-height:926px}}
+@media (max-width:1420px){#plans{min-height:960px}}
 @media (max-width:1000px){#plans{min-height:1487px}}
 @media (max-width:880px){#plans{min-height:1535px}}
 @media (max-width:700px){#plans{min-height:1582px}}
 @media (max-width:660px){#plans{min-height:1629px}}
-@media (max-width:620px){#plans{min-height:1676px}}
-@media (max-width:580px){#plans{min-height:1718px}}
+@media (max-width:620px){#plans{min-height:1711px}}
+@media (max-width:596px){#plans{min-height:1753px}}
 @media (max-width:560px){#plans{min-height:2602px}}
 @media (max-width:460px){#plans{min-height:2649px}}
 @media (max-width:440px){#plans{min-height:2696px}}
@@ -256,7 +257,7 @@ tbody th{font-weight:500;color:var(--muted)}
 td{font-variant-numeric:tabular-nums}
 .nota-activacion{margin:16px 0 0;font-size:.85rem;color:var(--muted)}
 .mas-empresas{margin:16px 0 0;font-size:.95rem}
-.mas-empresas a{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.mas-empresas a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .pay-note{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:20px;font-size:.92rem;color:var(--muted)}
 .pay-note p{border-left:3px solid var(--accent);padding-left:12px}
 :root .pay-note p{border-left-color:var(--ink)}
@@ -335,6 +336,10 @@ form.lead{padding:28px;border:1px solid var(--line);border-radius:18px;backgroun
 .mod ul{list-style:none;margin:0;padding:0}
 .mod li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:.95rem}
 .mod i{font-style:normal;flex:none;font-size:.75rem;color:var(--muted);align-self:center}
+.mod i.pronto{border:1px dashed var(--muted);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.mod li:has(i.pronto){color:var(--muted)}
+.mod.mod-pronto{background:var(--bg)}
+.mod .mod-nota{margin:-6px 0 10px;font-size:.85rem;color:var(--muted)}
 .difs{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 32px}
 .difs > div{border-top:2px solid var(--ink);padding-top:14px;min-width:0}
 .difs h3{font-size:1.15rem;margin-bottom:6px}

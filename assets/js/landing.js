@@ -16,7 +16,7 @@
       {id:'next', nombre:'Univia Next', para:'Empresas en expansión (retail, comercio electrónico) con operación más compleja.', mensual:274.99, activacion:2170, horasActivacion:62, capacitacion:14, dto:12, usuarios:25,
        hereda:'Todo Univia Smart', modulos:['Punto de venta en línea y sin conexión','Integración con plataformas de pago','Portal de clientes y proveedores','Manufactura y calidad del producto','Subcontratación','Tickets de soporte'],
        pronto:['RR. HH.: reclutamiento, asistencia, turnos y evaluaciones','Nómina']},
-      {id:'one', nombre:'Univia One', para:'Sectores con procesos específicos o normativa propia: salud, educación, agricultura y más.', mensual:499.99, activacion:3500, horasActivacion:100, capacitacion:20, dto:15, usuarios:50,
+      {id:'one', nombre:'Univia One', para:'Empresas grandes que necesitan más usuarios, más horas de acompañamiento y todos los módulos.', mensual:499.99, activacion:3500, horasActivacion:100, capacitacion:20, dto:15, usuarios:50,
        hereda:'Todo Univia Next', modulos:['Proyectos','Integraciones por API REST','Webhooks y datos en tiempo real']}
     ];
 
@@ -54,7 +54,7 @@
           pr.appendChild(el('b',null,usd(p.mensual)));
           pr.appendChild(el('small',null,'al mes + IVA'));
         }
-        var co=el('p','costo','+ activación '+usd(p.activacion)+' + IVA, ');co.appendChild(el('span','nw','pago único'));pr.appendChild(co);
+        var co=el('p','costo','+ activación '+usd(p.activacion)+' + IVA');co.appendChild(el('span','ast','*'));co.appendChild(document.createTextNode(', '));co.appendChild(el('span','nw','pago único'));pr.appendChild(co);
         c.appendChild(pr);
         var dl=el('ul','datos');
         [p.usuarios+' usuarios · 1 empresa (RUC)',p.horasActivacion+' h de activación',p.capacitacion+' h de capacitación incluidas']
@@ -65,7 +65,7 @@
         p.modulos.forEach(function(m){ul.appendChild(el('li',null,m));});
         c.appendChild(ul);
         if(p.pronto){
-          c.appendChild(el('p','pronto-titulo','Próximamente'));
+          c.appendChild(el('p','pronto-titulo','Próximamente, sin costo extra en Next'));
           var up=el('ul','pronto');
           p.pronto.forEach(function(m){up.appendChild(el('li',null,m));});
           c.appendChild(up);
@@ -133,7 +133,14 @@
     /* El botón flotante de WhatsApp se esconde en Contacto para no tapar el formulario */
     var flo=document.querySelector('.wa-float'),contacto=document.getElementById('contacto');
     var enContacto=false,videoSonando=false;
-    function syncFlo(){flo.classList.toggle('away',enContacto||videoSonando);}
+    var tapaBoton=false;
+    function syncFlo(){flo.classList.toggle('away',enContacto||videoSonando||tapaBoton);}
+    /* H-DIS: tampoco tapa los botones de los planes ni de las horas */
+    function revisaTapa(){var a=flo.getBoundingClientRect(),m=8;
+      tapaBoton=[].some.call(document.querySelectorAll('#plans .btn, .hour-card .btn'),function(b){var r=b.getBoundingClientRect();
+        return r.width>0&&r.left<a.right+m&&r.right>a.left-m&&r.top<a.bottom+m&&r.bottom>a.top-m;});
+      syncFlo();}
+    window.addEventListener('scroll',revisaTapa,{passive:true});window.addEventListener('resize',revisaTapa);revisaTapa();
     if('IntersectionObserver' in window){
       new IntersectionObserver(function(es){es.forEach(function(en){enContacto=en.isIntersecting;syncFlo();});},{threshold:0.05}).observe(contacto);
     }
