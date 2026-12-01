@@ -88,6 +88,19 @@ class TestMovil(_Recorrido):
 			with self.subTest(pagina=camino, accion=accion):
 				self.assertFalse(e["visible"] and e["chicos"], f"Tapa {e['chicos']}")
 
+	# H-DET criterio 1 · #73 (qa, ronda 2): cerrar el menú con Escape también revisa el flotante
+	def test_flotante_al_cerrar_menu_con_escape(self):
+		for camino in ("/blog/que-es-un-erp/", "/"):
+			self.abrir(camino)
+			self.pagina.wait_for_timeout(400)
+			self.pagina.click("#burger")
+			self.pagina.wait_for_timeout(300)
+			self.pagina.keyboard.press("Escape")
+			self.pagina.wait_for_timeout(700)
+			e = self.pagina.evaluate(ESTADO, [MARGEN, GRANDE])
+			with self.subTest(pagina=camino):
+				self.assertFalse(e["visible"] and e["chicos"], f"Tapa {e['chicos']}")
+
 	# H-DET criterio 7 · #74
 	def test_asterisco_de_la_tabla_sigue_a_la_vista_al_deslizar(self):
 		self.abrir("/planes/")

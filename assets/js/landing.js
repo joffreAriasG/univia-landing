@@ -143,8 +143,9 @@
     function revisaTapa(){tapaBoton=typeof window.univiaTapaControl==='function'&&window.univiaTapaControl(flo);syncFlo();}
     var tapaPend=false;function pideTapa(){if(tapaPend)return;tapaPend=true;requestAnimationFrame(function(){tapaPend=false;revisaTapa();});}
     window.addEventListener('scroll',pideTapa,{passive:true});window.addEventListener('resize',pideTapa);window.addEventListener('load',pideTapa);
-    /* También cuando algo cambia el alto sin desplazar: menú, preguntas que se abren, botones de pago */
-    document.addEventListener('click',pideTapa);document.addEventListener('toggle',pideTapa,true);document.addEventListener('transitionend',pideTapa);revisaTapa();
+    /* También cuando algo cambia el alto sin desplazar: menú (con clic o teclado), preguntas que se abren, botones de pago */
+    document.addEventListener('click',pideTapa);document.addEventListener('toggle',pideTapa,true);document.addEventListener('transitionend',pideTapa);document.addEventListener('keyup',pideTapa);
+    if('ResizeObserver' in window)new ResizeObserver(pideTapa).observe(document.body);revisaTapa();
     if('IntersectionObserver' in window){
       new IntersectionObserver(function(es){es.forEach(function(en){enContacto=en.isIntersecting;syncFlo();});},{threshold:0.05}).observe(contacto);
     }
