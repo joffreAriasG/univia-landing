@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 import sys
 from datetime import date
@@ -35,6 +36,8 @@ SITIO_PRUEBA = "https://landing.univiatech.com"
 SITIO = "https://univiatech.com"
 NOINDEX = '<meta name="robots" content="noindex,nofollow">'
 # Lo que no se publica: herramientas del repo y el dominio de GitHub Pages.
+LEAD_JS = re.compile(r'<script[^>]*src="[^"]*lead\.js[^"]*"[^>]*>')
+CANAL = "landing-univia"
 FUERA = {".git", ".github", "scripts", "dist", "_site", "README.md", "CNAME", ".nojekyll", ".gitattributes", ".gitignore",
          ".claude", "CLAUDE.md", "tests", ".venv"}
 
@@ -54,6 +57,32 @@ def copiar(salida: Path) -> None:
 			shutil.copy2(item, destino)
 
 
+def atributo(etiqueta: str, nombre: str) -> str:
+	hallado = re.search(rf'(?<![A-Za-z-]){nombre}="([^"]*)"', etiqueta)
+	return hallado.group(1) if hallado else ""
+
+
+def problemas_de_lead_js(salida: Path, erp: str) -> list[str]:
+	"""H-66: cada página con agenda debe cargar `lead.js` una sola vez, desde `erp`, con ese `data-erp` y su canal."""
+	problemas = []
+	for pagina in sorted(salida.rglob("*.html")):
+		texto = pagina.read_text(encoding="utf-8")
+		if 'id="agenda"' not in texto and "agenda.js" not in texto:
+			continue
+		nombre = pagina.relative_to(salida).as_posix()
+		etiquetas = LEAD_JS.findall(texto)
+		if len(etiquetas) != 1:
+			problemas.append(f"{nombre}: carga {len(etiquetas)} veces lead.js (debe ser 1)")
+			continue
+		if not atributo(etiquetas[0], "src").startswith(erp + "/"):
+			problemas.append(f"{nombre}: lead.js no se carga desde {erp}")
+		if atributo(etiquetas[0], "data-erp") != erp:
+			problemas.append(f"{nombre}: data-erp no es {erp}")
+		if atributo(etiquetas[0], "data-canal") != CANAL:
+			problemas.append(f"{nombre}: data-canal no es {CANAL}")
+	return problemas
+
+
 def main(argv: list[str] | None = None) -> int:
 	opciones = argparse.ArgumentParser(description=__doc__.splitlines()[0])
 	opciones.add_argument("--salida", type=Path, default=RAIZ / "dist", help="carpeta de salida (por omisión dist/)")
@@ -64,6 +93,10 @@ def main(argv: list[str] | None = None) -> int:
 	if args.landing:
 		paginas = len(list(salida.rglob("index.html")))
 		print(f"{salida.name}/: copia de prueba con {paginas} páginas, sin herramientas del repo")
+		malas = problemas_de_lead_js(salida, ERP_PRUEBA)
+		if malas:
+			print("ERROR: lead.js incorrecto en la copia de prueba: " + "; ".join(malas))
+			return 1
 		return 0 if paginas else 1
 
 	lanzamiento = os.environ.get("LANZAMIENTO", "").strip().lower() in ("1", "si", "sí", "true")
@@ -103,6 +136,10 @@ def main(argv: list[str] | None = None) -> int:
 	print("LANZAMIENTO: sin noindex, con robots.txt y sitemap.xml" if lanzamiento else "Sin lanzar: noindex en todas")
 	if restos:
 		print(f"ERROR: quedan referencias de prueba: {', '.join(restos)}")
+		return 1
+	malas = problemas_de_lead_js(salida, ERP_PRODUCCION)
+	if malas:
+		print("ERROR: lead.js incorrecto en producción: " + "; ".join(malas))
 		return 1
 	if cambiadas == 0:
 		print("ERROR: ninguna página cargaba lead.js de QA; revisar antes de publicar.")
