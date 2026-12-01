@@ -5,6 +5,8 @@ Escenarios: publicacion.feature (repo privado univia-landing-specs). El criterio
 """
 
 import os
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -16,6 +18,10 @@ from tests.estaticas import sitio
 SCRIPT = sitio.RAIZ / "scripts" / "build_produccion.py"
 HERRAMIENTAS = [".claude", "CLAUDE.md", "README.md", "scripts", "tests", ".github", ".venv", "dist"]
 NOINDEX = '<meta name="robots" content="noindex,nofollow">'
+ERP_PRODUCCION = "https://erp.univiatech.com"
+ERP_PRUEBA = "https://qa.univiatech.com"
+LEAD_JS = re.compile(r"<script[^>]*src=\"[^\"]*lead\.js[^\"]*\"[^>]*>")
+TEXTOS = (".html", ".js", ".css", ".json", ".xml", ".txt")
 
 
 def construir(salida: Path, *args: str, lanzamiento: bool = False) -> subprocess.CompletedProcess:
@@ -103,6 +109,111 @@ class TestCopiaDePrueba(PruebaDeBuild):
 	# H-39 criterio 6 · sin herramientas
 	def test_sin_herramientas(self):
 		self.sin_herramientas()
+
+
+def etiqueta_lead_js(pagina: Path) -> str:
+	"""El `<script>` de lead.js de la página (cadena vacía si no hay)."""
+	hallado = LEAD_JS.findall(pagina.read_text(encoding="utf-8"))
+	return hallado[0] if len(hallado) == 1 else ""
+
+
+def atributo(etiqueta: str, nombre: str) -> str:
+	hallado = re.search(rf'(?<![A-Za-z-]){nombre}="([^"]*)"', etiqueta)
+	return hallado.group(1) if hallado else ""
+
+
+class LeadJsEnProduccion(PruebaDeBuild):
+	# H-66 criterio 1 · RN-6 · publicacion.feature «dist/ apunta al ERP de producción»
+	def test_las_12_paginas_cargan_lead_js_del_erp_de_produccion(self):
+		self.construyo_12_paginas()
+		for p in self.paginas():
+			etiqueta = etiqueta_lead_js(p)
+			with self.subTest(pagina=p.parent.name or "inicio"):
+				self.assertTrue(etiqueta, "La página no carga exactamente un lead.js")
+				self.assertTrue(atributo(etiqueta, "src").startswith(ERP_PRODUCCION + "/"), etiqueta)
+				self.assertEqual(atributo(etiqueta, "data-erp"), ERP_PRODUCCION)
+				self.assertEqual(atributo(etiqueta, "data-canal"), "landing-univia")
+
+	# H-66 criterio 1 · ningún html, js, css, json, xml o txt menciona el ERP de QA
+	def test_ningun_archivo_menciona_qa(self):
+		self.construyo_12_paginas()
+		con_qa = [
+			str(a.relative_to(self.salida)) for a in self.salida.rglob("*")
+			if a.is_file() and a.suffix in TEXTOS and ERP_PRUEBA in a.read_text(encoding="utf-8", errors="ignore")
+		]
+		self.assertEqual(con_qa, [], "Archivos del build de producción que aún nombran qa.univiatech.com")
+
+
+class TestLeadJsEnProduccionSinLanzar(LeadJsEnProduccion):
+	pass
+
+
+class TestLeadJsEnProduccionLanzada(LeadJsEnProduccion):
+	lanzamiento = True
+
+
+class TestLeadJsEnCopiaDePrueba(PruebaDeBuild):
+	args = ("--landing",)
+
+	# H-66 criterio 2 · publicacion.feature «las herramientas no llegan a la copia de prueba» (el ERP de QA)
+	def test_las_12_paginas_cargan_lead_js_de_qa_y_ninguna_nombra_el_erp_de_produccion(self):
+		self.construyo_12_paginas()
+		for p in self.paginas():
+			etiqueta = etiqueta_lead_js(p)
+			with self.subTest(pagina=p.parent.name or "inicio"):
+				self.assertTrue(etiqueta, "La página no carga exactamente un lead.js")
+				self.assertTrue(atributo(etiqueta, "src").startswith(ERP_PRUEBA + "/"), etiqueta)
+				self.assertEqual(atributo(etiqueta, "data-erp"), ERP_PRUEBA)
+				self.assertNotIn("erp.univiatech.com", p.read_text(encoding="utf-8"))
+
+
+class TestElBuildNoDejaPasarUnaPaginaSinLeadJs(unittest.TestCase):
+	"""H-66 criterio 3 · publicacion.feature «build sin lead.js». Trabaja en una copia temporal: no ensucia el repo."""
+
+	def setUp(self):
+		self._tmp = tempfile.TemporaryDirectory()
+		self.copia = Path(self._tmp.name) / "sitio"
+		(self.copia / "scripts").mkdir(parents=True)
+		shutil.copy2(SCRIPT, self.copia / "scripts" / SCRIPT.name)
+		for p in sitio.paginas():
+			destino = self.copia / p.relative_to(sitio.RAIZ)
+			destino.parent.mkdir(parents=True, exist_ok=True)
+			shutil.copy2(p, destino)
+
+	def tearDown(self):
+		self._tmp.cleanup()
+
+	def construir(self) -> subprocess.CompletedProcess:
+		env = {**os.environ, "PYTHONUTF8": "1"}
+		env.pop("LANZAMIENTO", None)
+		return subprocess.run(
+			[sys.executable, str(self.copia / "scripts" / SCRIPT.name), "--salida", str(Path(self._tmp.name) / "out")],
+			cwd=self.copia, env=env, capture_output=True, text=True, encoding="utf-8",
+		)
+
+	def cambiar(self, ruta: str, fn):
+		pagina = self.copia / ruta / "index.html"
+		pagina.write_text(fn(pagina.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
+
+	# Resguardo: la copia mínima sí construye, así que los fallos de abajo se deben a lo que se le quitó
+	def test_la_copia_intacta_construye(self):
+		proceso = self.construir()
+		self.assertEqual(proceso.returncode, 0, proceso.stdout + proceso.stderr)
+
+	def test_falla_si_una_pagina_no_carga_lead_js(self):
+		self.cambiar("planes", lambda t: LEAD_JS.sub("", t))
+		proceso = self.construir()
+		salida = proceso.stdout + proceso.stderr
+		self.assertNotEqual(proceso.returncode, 0, "El build de producción dejó pasar una página sin lead.js")
+		self.assertIn("planes", salida, f"El error no dice qué página falla: {salida}")
+
+	def test_falla_si_una_pagina_carga_lead_js_de_otro_erp(self):
+		self.cambiar("plataforma", lambda t: LEAD_JS.sub(
+			lambda m: m.group(0).replace(ERP_PRUEBA, "https://otro.example.com"), t))
+		proceso = self.construir()
+		salida = proceso.stdout + proceso.stderr
+		self.assertNotEqual(proceso.returncode, 0, "El build de producción dejó pasar un lead.js de otro ERP")
+		self.assertIn("plataforma", salida, f"El error no dice qué página falla: {salida}")
 
 
 class TestNadaInternoEnElRepo(unittest.TestCase):
