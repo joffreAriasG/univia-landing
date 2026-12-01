@@ -90,12 +90,12 @@ class TestPlataforma(PruebaEnNavegador):
 	# #63 · bloques para el contador y para grupos, que llevan a la demo
 	def test_bloques_contador_y_grupos(self):
 		p = self.abrir("/plataforma/")
-		for id_ in ("contador", "grupos"):
+		for id_ in ("contador", "empresas"):
 			with self.subTest(bloque=id_):
 				b = p.locator(f"#{id_}")
 				self.assertEqual(b.count(), 1)
 				self.assertGreaterEqual(b.locator('a[href="#agenda"]').count(), 1)
-		texto = p.locator("#grupos").inner_text().lower()
+		texto = p.locator("#empresas").inner_text().lower()
 		for prohibido in ("consolida", "salud", "educación", "agricultura", "ilimitad"):
 			self.assertNotIn(prohibido, texto, "RN-2: el bloque de grupos promete lo que no se vende")
 
