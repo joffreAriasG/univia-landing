@@ -8,9 +8,10 @@ import unittest
 from tests.estaticas import sitio
 from tests.estaticas.test_promesas import hallazgos, texto
 
-PLANES = {  # id: (activación, horas de activación)  [H-79: sin horas de capacitación]
+PLANES = {  # id: (activación, horas de activación)
 	"start": (280, 8), "smart": (840, 24), "next": (2170, 62), "one": (3500, 100),
 }
+CAPACITACION = {"start": 4, "smart": 8, "next": 14, "one": 20}  # [H-84] horas de la activación que son de capacitación
 PAQUETES = {"individual": (1, 35.0), "bolsa-10": (10, 31.5), "bolsa-20": (20, 29.75)}
 NOTA = ("* Confirmamos el valor y el plazo de la activación al revisar tu información. Pueden variar si empiezas "
 	"desde cero o migras datos de otro sistema.")  # H-DIS
@@ -31,9 +32,23 @@ class FuenteUnica(unittest.TestCase):
 		leido = {i: (p.get("activacion"), p.get("horasActivacion")) for i, p in sitio.planes().items()}
 		self.assertEqual(leido, PLANES)
 
-	# H-79 criterios 1 y 8 · se prueba la ausencia, no se borra la verificación
-	def test_planes_sin_capacitacion(self):
-		self.assertNotRegex(sitio.bloque_planes(), r"(?i)capacitaci", "PLANES todavía declara capacitación")
+	# H-84 criterio 1 · RN-1 · RN-12 · sustituye a H-79 `test_planes_sin_capacitacion`: PLANES declara las horas de
+	# capacitación de la activación, con un campo que no sea `capacitacion:` (H-79 lo prohíbe como beneficio incluido)
+	def test_planes_declaran_horas_de_capacitacion_de_la_activacion(self):
+		leido = {i: p.get("horasCapacitacion") for i, p in sitio.planes().items()}
+		self.assertEqual(leido, {i: float(h) for i, h in CAPACITACION.items()}, "PLANES no declara `horasCapacitacion`")
+		for i, p in sitio.planes().items():
+			with self.subTest(plan=i):
+				self.assertLess(p.get("horasCapacitacion", float("inf")), p["horasActivacion"],
+					"La capacitación es una parte de las horas de activación, no horas aparte")
+		self.assertNotRegex(sitio.bloque_planes(), r"\bcapacitacion\s*:", "El campo no puede llamarse `capacitacion` (H-79)")
+
+	# H-84 criterio 1 · RN-1: las horas viven solo en PLANES; ningún HTML ni JS las escribe a mano como «N de M horas»
+	def test_horas_de_capacitacion_no_se_repiten_a_mano(self):
+		for camino in ("index.html", "planes/index.html", "plataforma/index.html", "blog/como-elegir-un-erp/index.html"):
+			with self.subTest(pagina=camino):
+				self.assertNotRegex(visible(camino), r"\b\d+ de \d+ horas\b")
+		self.assertNotRegex(sitio.landing_js(), r"['\"]\s*\d+ de \d+ horas")
 
 	# H-ACT criterio 1
 	def test_planes_sin_campos_anteriores(self):
