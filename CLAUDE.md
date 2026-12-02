@@ -50,6 +50,8 @@ repo privado; el `dev` los aplica cuando Joffre los aprueba.
 - Build de producción: `python scripts/build_produccion.py`
 - Pruebas estáticas del sitio: `python -m unittest discover -s tests -t .`
 - Pruebas en navegador (Playwright, venv del sitio): `.venv/Scripts/python -m unittest discover -s tests/navegador -t .`
+  - en paralelo: `.venv/Scripts/python scripts/pruebas_navegador.py`; solo lo afectado por tus cambios desde
+    `origin/main`: `... --cambios` (regla en la tabla `AFECTA`; la CI corre todo, con Playwright fijado en `verificar.yml`)
 - Pruebas de los hooks: `python -m unittest discover -s .claude/hooks -p "test_*.py"`
 
 ## Convenciones
