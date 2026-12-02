@@ -310,9 +310,8 @@ class TestSalidaPorWhatsApp(PruebaDeCaminos):
 			self.assertIn(f"Solicitud {lead['codigo']}", texto)
 			self.assertNotIn("[ref:", texto, "El mensaje del formulario no lleva etiqueta de origen (ya va en el lead)")
 
-	# H-86b criterio 11 · HALLAZGO: `window.open(url, '_blank', 'noopener')` devuelve siempre null, así que el sitio cree que
-	# el navegador bloqueó la ventana y abre una segunda con un enlace temporal: WhatsApp se abre dos veces. Es un fallo
-	# del sitio (landing.js, submit del formulario): no se arregla aquí. Esperada-roja hasta que Joffre decida el arreglo.
+	# H-86b criterio 11 · #91: WhatsApp se abre una sola vez. Antes `window.open(url, '_blank', 'noopener')` devolvía
+	# siempre null, el sitio lo tomaba como ventana bloqueada y abría una segunda pestaña con un enlace temporal.
 	def test_whatsapp_se_abre_una_sola_vez(self):
 		self.erp()
 		self.preparar("/planes/")
