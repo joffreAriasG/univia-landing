@@ -28,6 +28,7 @@
 
 
 <div id="err" role="alert" hidden></div>
+<div class="sr-only" role="alert" id="f-aviso"></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -160,15 +161,15 @@
         <div class="hp" aria-hidden="true"><label for="f-web">No llenar este campo</label><input id="f-web" name="sitio_web" tabindex="-1" autocomplete="off"></div>
         <div class="agenda" id="agenda"></div>
         <div class="paso2" id="paso2">
-        <div class="field"><label for="f-nombre">Nombre</label><input id="f-nombre" name="nombre" autocomplete="name" required><span class="err"></span></div>
-        <div class="field"><label for="f-empresa">Empresa</label><input id="f-empresa" name="empresa" autocomplete="organization" required><span class="err"></span></div>
-        <div class="field"><label for="f-tel">Celular o WhatsApp</label><input id="f-tel" name="telefono" type="tel" autocomplete="tel" placeholder="09XXXXXXXX" required><span class="err"></span></div>
-        <div class="field"><label for="f-correo">Correo</label><input id="f-correo" name="correo" type="email" autocomplete="email" required><span class="err"></span></div>
+        <div class="field"><label for="f-nombre">Nombre</label><input id="f-nombre" name="nombre" autocomplete="name" required><span class="err" id="f-nombre-err"></span></div>
+        <div class="field"><label for="f-empresa">Empresa</label><input id="f-empresa" name="empresa" autocomplete="organization" required><span class="err" id="f-empresa-err"></span></div>
+        <div class="field"><label for="f-tel">Celular o WhatsApp</label><input id="f-tel" name="telefono" type="tel" autocomplete="tel" placeholder="09XXXXXXXX" required><span class="err" id="f-tel-err"></span></div>
+        <div class="field"><label for="f-correo">Correo</label><input id="f-correo" name="correo" type="email" autocomplete="email" required><span class="err" id="f-correo-err"></span></div>
         <div class="field"><label for="f-ciudad">Ciudad <span>(opcional)</span></label><input id="f-ciudad" name="ciudad" autocomplete="address-level2"><span class="err"></span></div>
         <div class="field"><label for="f-plan">Plan de interés</label>
           <select id="f-plan" name="plan"><option>Aún no lo sé</option><option>Univia Start</option><option>Univia Smart</option><option>Univia Next</option><option>Univia One</option></select><span class="err"></span></div>
         <div class="field full"><label for="f-msg">¿Qué te gustaría resolver? <span>(opcional)</span></label><textarea id="f-msg" name="mensaje" placeholder="Ej.: llevamos el inventario en Excel y la facturación en otro sistema"></textarea></div>
-        <div class="field full consent"><label class="check"><input type="checkbox" id="f-consent" name="consent" required><span>Autorizo a Univia Tech a usar estos datos para atender mi solicitud, como explica la <a href="../politica-de-datos/">Política de protección de datos</a>, incluidos los proveedores que allí se indican.</span></label><span class="err"></span></div>
+        <div class="field full consent"><label class="check"><input type="checkbox" id="f-consent" name="consent" required><span>Autorizo a Univia Tech a usar estos datos para atender mi solicitud, como explica la <a href="../politica-de-datos/">Política de protección de datos</a>, incluidos los proveedores que allí se indican.</span></label><span class="err" id="f-consent-err"></span></div>
         <div class="form-actions">
           <button type="submit" class="btn btn-primary" data-via="wa"><svg aria-hidden="true"><use href="#i-wa"/></svg>Enviar por WhatsApp</button>
           <button type="submit" class="btn btn-ghost" data-via="formulario"><svg aria-hidden="true"><use href="#i-mail"/></svg>Solo enviar solicitud</button>
@@ -204,7 +205,7 @@
 <script src="../assets/js/origen.js?v=2026-11-30"></script>
 <script src="../assets/js/agenda.js?v=2026-12-01p"></script>
 <script src="../assets/js/wa-flotante.js?v=2026-12-01h"></script>
-<script src="../assets/js/landing.js?v=2026-12-02a"></script>
+<script src="../assets/js/landing.js?v=2026-12-02b"></script>
 
 
 
