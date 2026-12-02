@@ -30,7 +30,7 @@ jobs:
   navegador:
     name: navegador (${{ matrix.grupo }}/4)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20  # la instalación de Chromium llegó a 6,5 min (2026-12-02)
     strategy:
       fail-fast: false
       matrix:
