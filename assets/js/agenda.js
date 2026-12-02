@@ -133,6 +133,7 @@ var BLOQUEADOS = [
       svg.setAttribute('aria-hidden', 'true');
       use.setAttribute('href', '#i-wa'); svg.appendChild(use);
       a.appendChild(svg); a.appendChild(document.createTextNode('Agenda tu demo por WhatsApp'));
+      var av = el('span', 'sr-only', ' (se abre en una pestaña nueva)'); a.appendChild(av); // H-82b: el nombre accesible avisa la pestaña nueva
       caja.appendChild(a);
     }, PAUSA_ANUNCIO);
   }

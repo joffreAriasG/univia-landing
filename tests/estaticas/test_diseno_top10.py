@@ -52,7 +52,7 @@ class TestCompartirComoIconos(unittest.TestCase):
 				compartir = re.search(r'<div class="share">(.*?)</div>', texto, re.S).group(1)
 				self.assertNotRegex(compartir, r">\s*WhatsApp\s*</a>", "El botón de compartir dice «WhatsApp»")
 				for id_, etiqueta in (("sh-wa", "Compartir por WhatsApp"), ("sh-li", "Compartir en LinkedIn"), ("sh-copy", "Copiar enlace")):
-					self.assertRegex(compartir, rf'id="{id_}"[^>]*aria-label="{etiqueta}"')
+					self.assertRegex(compartir, rf'id="{id_}"[^>]*aria-label="{etiqueta}(?: \(se abre en una pestaña nueva\))?"')  # H-82b: el aviso de pestaña nueva se suma al nombre
 
 
 class TestTituloYSaltar(unittest.TestCase):
