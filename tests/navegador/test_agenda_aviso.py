@@ -6,7 +6,6 @@ El ERP está simulado con `route` (ADR 0007): ninguna prueba toca el ERP de QA o
 """
 
 import json
-import re
 import unittest
 from datetime import date, timedelta
 from urllib.parse import parse_qs, urlsplit
@@ -59,7 +58,8 @@ def horarios_del_erp() -> str:
 
 
 def numero_de_contacto() -> str:
-	return re.search(r"CONTACTO=\{whatsapp:'(\d+)'", sitio.landing_js()).group(1)
+	"""[H-100] El número de `CONTACTO.whatsapp`, leído con el único ayudante `sitio.contacto()`."""
+	return sitio.contacto()["whatsapp"]
 
 
 class PruebaDeAgenda(PruebaEnNavegador):
