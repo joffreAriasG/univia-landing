@@ -6,6 +6,7 @@ es el mismo» y «el número de contacto es el oficial» (repo privado univia-la
 
 import re
 import unittest
+from pathlib import Path
 
 from tests.estaticas import sitio
 
@@ -136,11 +137,14 @@ class TestNumeroOficial(unittest.TestCase):
 
 	# H-100 criterio 1 · ninguna prueba escribe el número oficial: lo leen de CONTACTO con `sitio.contacto()`
 	def test_ninguna_prueba_escribe_el_numero_oficial(self):
-		carpeta = sitio.RAIZ / "tests"
+		# Por dígitos: también la forma visible «+593 99 111 2222» o «593-99-111-2222»… (separadores opcionales: espacio, guion, punto, +).
+		# Sin dígitos pegados antes ni después, para no confundirlo con un trozo de una secuencia más larga.
+		numero = re.compile(r"(?<!\d)" + r"[\s.\-+]*".join(sitio.NUMERO_OFICIAL) + r"(?!\d)")
+		propio = Path(sitio.__file__).resolve()
 		con_literal = [
 			p.relative_to(sitio.RAIZ).as_posix()
-			for p in sorted(carpeta.rglob("*.py"))
-			if p.name != "sitio.py" and sitio.NUMERO_OFICIAL in p.read_text(encoding="utf-8")
+			for p in sorted((sitio.RAIZ / "tests").rglob("*.py"))
+			if p.resolve() != propio and numero.search(p.read_text(encoding="utf-8"))
 		]
 		self.assertEqual(con_literal, [], "Pruebas con el número escrito a mano: usen sitio.contacto()['whatsapp']")
 

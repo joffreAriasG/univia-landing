@@ -125,7 +125,9 @@ class TestNumeroDeContacto(PruebaWhatsApp):
 					self.assert_wa_me_de_contacto(href, f"{camino}: banda final")
 				if camino != "/blog/":  # articulo.js arma «compartir por WhatsApp»
 					self.esperar("() => { const a = document.getElementById('sh-wa'); return !!a && a.href.includes('wa.me'); }")
-					compartir = urlsplit(self.pagina.get_attribute("#sh-wa", "href") or "")
+					href = self.pagina.evaluate("() => { const a = document.getElementById('sh-wa'); return a && a.getAttribute('href'); }")
+					self.assertIsNotNone(href, f"{camino}: no hay #sh-wa")
+					compartir = urlsplit(href)
 					self.assertEqual((compartir.netloc, compartir.path), ("wa.me", "/"), f"{camino}: #sh-wa lleva número")
 
 
