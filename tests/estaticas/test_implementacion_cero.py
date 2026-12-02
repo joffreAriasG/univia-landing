@@ -126,7 +126,7 @@ CAPACITACION_INCLUIDA = [
 	r"horas? de capacitaci[oó]n incluidas?",
 	r"\bh de capacitaci[oó]n",
 	r"incluy\w*\s+(?:horas de\s+)?capacitaci[oó]n",
-	r"capacitaci[oó]n:\s*\d",
+	r"\bcapacitaci[oó]n:\s*\d",  # \b: no confunde horasCapacitacion de PLANES (H-84, OK de Joffre)
 	r"\b4 (?:horas )?en Start, 8 en Smart, 14 en Next",
 	r"horas de capacitaci[oó]n para tu equipo",
 	r"\bcapacitacion\s*:",  # el campo de PLANES (JS)
@@ -140,6 +140,21 @@ class SinCapacitacionIncluida(unittest.TestCase):
 	# H-79 criterios 1, 4 y 8
 	def test_no_queda_capacitacion_incluida_ni_sus_horas(self):
 		self.assertEqual(hallazgos(CAPACITACION_INCLUIDA), [])
+
+	# H-84 criterios 1, 3, 5 y 6 · RN-12 · la capacitación vive en landing.js solo en dos lugares: el campo
+	# `horasCapacitacion` de PLANES y la fila de `renderTabla` (lista blanca de UNA fila; nunca tarjetas, FAQ ni blog)
+	def test_capacitacion_en_landing_js_solo_en_el_campo_y_la_fila_de_la_tabla(self):
+		js = sitio.landing_js()
+		tabla = re.search(r"function renderTabla\(\)\{.*?\n    \}\n", js, re.S)
+		self.assertIsNotNone(tabla, "No se encontró renderTabla en landing.js")
+		filas = [l for l in tabla.group(0).splitlines() if re.search(r"capacitaci", l, re.I)]
+		self.assertEqual(len(filas), 1, "renderTabla debe tener exactamente una fila de capacitación")
+		self.assertIn("De esas horas, capacitación", filas[0])
+		self.assertIn("horasCapacitacion", filas[0], "La fila debe leer las horas de PLANES, no escribirlas a mano")
+		self.assertNotRegex(filas[0], r"(?i)incluid|gratis|extra|adicional|\$|usd\(")  # RN-2, RN-12: sin promesas ni dólares
+		fuera = js.replace(sitio.bloque_planes(), "").replace(tabla.group(0), "")
+		self.assertNotRegex(fuera, r"(?i)capacitaci", "landing.js menciona capacitación fuera de PLANES y de la fila de la tabla")
+		self.assertEqual(len(re.findall(r"horasCapacitacion", sitio.bloque_planes())), 4)
 
 	# H-79 criterio 5 · RN-2: la respuesta de soporte dice solo lo que se ofrece (inicio, HTML y JSON-LD)
 	def test_soporte_del_inicio(self):

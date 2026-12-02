@@ -55,11 +55,11 @@ def bloque_planes() -> str:
 def planes() -> dict[str, dict[str, float]]:
 	"""`PLANES` de `landing.js` (fuente única, ADR 0003): {id: {mensual, activacion, dto, …}}.
 
-	[H-79] Ya no lee `capacitacion`: los planes no publican horas de capacitación incluidas.
+	[H-79] Ya no lee `capacitacion`. [H-84] Lee `horasCapacitacion`: las horas de la activación que son de capacitación.
 	"""
 	resultado = {}
 	for m in re.finditer(r"\{id:'(\w+)'(.*?)\n", bloque_planes()):
-		campos = dict(re.findall(r"\b(mensual|activacion|horasActivacion|impl|dias|horas|dto):([\d.]+)", m.group(2)))
+		campos = dict(re.findall(r"\b(mensual|activacion|horasActivacion|horasCapacitacion|impl|dias|horas|dto):([\d.]+)", m.group(2)))
 		resultado[m.group(1)] = {k: float(v) for k, v in campos.items()}
 	return resultado
 
