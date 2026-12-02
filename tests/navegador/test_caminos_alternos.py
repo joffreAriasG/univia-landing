@@ -313,7 +313,6 @@ class TestSalidaPorWhatsApp(PruebaDeCaminos):
 	# H-86b criterio 11 · HALLAZGO: `window.open(url, '_blank', 'noopener')` devuelve siempre null, así que el sitio cree que
 	# el navegador bloqueó la ventana y abre una segunda con un enlace temporal: WhatsApp se abre dos veces. Es un fallo
 	# del sitio (landing.js, submit del formulario): no se arregla aquí. Esperada-roja hasta que Joffre decida el arreglo.
-	@unittest.expectedFailure
 	def test_whatsapp_se_abre_una_sola_vez(self):
 		self.erp()
 		self.preparar("/planes/")
