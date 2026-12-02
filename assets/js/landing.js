@@ -250,9 +250,9 @@
       marca('f-tel',/^\+?\d{9,13}$/.test(tel)?'':'Escribe un número de 9 a 13 dígitos');
       marca('f-correo',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('f-correo'))?'':'Revisa el correo: falta la @ o el dominio');
       marca('f-consent',document.getElementById('f-consent').checked?'':'Necesitamos tu autorización para poder atenderte');
-      /* H-94: la región viva se vacía y se reescribe en cada validación para que se vuelva a anunciar */
+      /* H-94: la región viva se vacía y se reescribe en el siguiente ciclo, para que el lector vuelva a anunciarla aunque el texto sea el mismo */
       var aviso=document.getElementById('f-aviso');
-      if(aviso){aviso.textContent='';if(fallos)aviso.textContent=fallos===1?'Hay 1 campo por corregir.':'Hay '+fallos+' campos por corregir.';}
+      if(aviso){aviso.textContent='';if(fallos){var txt=fallos===1?'Hay 1 campo por corregir.':'Hay '+fallos+' campos por corregir.';setTimeout(function(){aviso.textContent=txt;},50);}}
       return ok;
     }
     // Resultado del envío al CRM (lead.js responde con univia:lead-resultado).
