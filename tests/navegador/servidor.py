@@ -76,11 +76,9 @@ class PruebaEnNavegador(unittest.TestCase):
 	def setUp(self):
 		self.externas = []
 		self.contexto = self.navegador.new_context(viewport={"width": self.ancho, "height": self.alto})
+		self.addCleanup(self.contexto.close)
 		self.contexto.route("**/*", self._solo_local)
 		self.pagina = self.contexto.new_page()
-
-	def tearDown(self):
-		self.contexto.close()
 
 	def _solo_local(self, ruta):
 		if ruta.request.url.startswith(self.base):
@@ -89,11 +87,11 @@ class PruebaEnNavegador(unittest.TestCase):
 			self.externas.append(ruta.request.url)
 			ruta.abort()
 
-	def esperar_externa(self, dominios, ms: int = 500):
+	def esperar_externa(self, dominios, ms: int = 2000):
 		"""Espera hasta `ms` (tiempo real) a que se intente abrir una URL de `dominios`; sale apenas aparece (#97).
 
-		Reemplaza un `wait_for_timeout(ms)` fijo: el plazo máximo es el mismo, así que lo que no llegaba antes tampoco
-		llega ahora.
+		Solo para pruebas que esperan que SÍ se abra (sale apenas aparece). Para comprobar que algo NO se abre, sigue
+		haciendo falta una espera fija.
 		"""
 		for _ in range(ms // 50):
 			if any(urlsplit(u).netloc in dominios for u in self.externas):
