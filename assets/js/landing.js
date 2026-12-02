@@ -235,8 +235,14 @@
     });
 
     function validar(){
-      var ok=true;
-      function marca(id,msg){var f=document.getElementById(id).closest('.field');f.classList.toggle('bad',!!msg);f.querySelector('.err').textContent=msg||'';if(msg)ok=false;}
+      var ok=true,fallos=0;
+      /* H-94: aria-invalid y aria-describedby (solo mientras haya mensaje, nunca hacia un .err vacío) */
+      function marca(id,msg){
+        var c=document.getElementById(id),f=c.closest('.field'),e=f.querySelector('.err');
+        f.classList.toggle('bad',!!msg);e.textContent=msg||'';
+        if(msg){c.setAttribute('aria-invalid','true');c.setAttribute('aria-describedby',e.id);ok=false;fallos++;}
+        else{c.removeAttribute('aria-invalid');c.removeAttribute('aria-describedby');}
+      }
       var v=function(id){return document.getElementById(id).value.trim();};
       marca('f-nombre',v('f-nombre')?'':'Escribe tu nombre');
       marca('f-empresa',v('f-empresa')?'':'Escribe el nombre de tu empresa');
@@ -244,6 +250,9 @@
       marca('f-tel',/^\+?\d{9,13}$/.test(tel)?'':'Escribe un número de 9 a 13 dígitos');
       marca('f-correo',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('f-correo'))?'':'Revisa el correo: falta la @ o el dominio');
       marca('f-consent',document.getElementById('f-consent').checked?'':'Necesitamos tu autorización para poder atenderte');
+      /* H-94: la región viva se vacía y se reescribe en cada validación para que se vuelva a anunciar */
+      var aviso=document.getElementById('f-aviso');
+      if(aviso){aviso.textContent='';if(fallos)aviso.textContent=fallos===1?'Hay 1 campo por corregir.':'Hay '+fallos+' campos por corregir.';}
       return ok;
     }
     // Resultado del envío al CRM (lead.js responde con univia:lead-resultado).
