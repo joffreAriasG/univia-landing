@@ -51,7 +51,8 @@ class TestCompartirComoIconos(unittest.TestCase):
 				texto = sitio.leer(p)
 				compartir = re.search(r'<div class="share">(.*?)</div>', texto, re.S).group(1)
 				self.assertNotRegex(compartir, r">\s*WhatsApp\s*</a>", "El botón de compartir dice «WhatsApp»")
-				for id_, etiqueta in (("sh-wa", "Compartir por WhatsApp"), ("sh-li", "Compartir en LinkedIn"), ("sh-copy", "Copiar enlace")):
+				# H-82b: el de WhatsApp abre otra pestaña y lo avisa en su nombre (obligatorio)
+				for id_, etiqueta in (("sh-wa", r"Compartir por WhatsApp \(se abre en una pestaña nueva\)"), ("sh-li", "Compartir en LinkedIn"), ("sh-copy", "Copiar enlace")):
 					self.assertRegex(compartir, rf'id="{id_}"[^>]*aria-label="{etiqueta}"')
 
 
