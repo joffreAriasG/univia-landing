@@ -119,6 +119,15 @@ class TestHorarioOcupadoYCambiar(PruebaDeCaminos):
 		self.assertTrue(self.pagina.is_visible("#copy-msg"))
 		self.assertEqual(self.botones_desactivados(), 0, "Los botones siguen desactivados")
 		self.assertEqual(len(self.leads()), 2)
+		# mismo respaldo completo que el criterio 9 (revisor): enlace a WhatsApp con el mensaje y sin texto técnico
+		enlace = self.pagina.locator("#result-wa")
+		self.assertTrue(enlace.is_visible(), "Falta el enlace a WhatsApp")
+		url = urlsplit(enlace.get_attribute("href"))
+		self.assertEqual((url.netloc, url.path), ("wa.me", f"/{numero_de_contacto()}"))
+		self.assertEqual(parse_qs(url.query)["text"][0], self.pagina.text_content("#result-msg"))
+		pantalla = self.pagina.inner_text("body")
+		for tecnico in TECNICOS:
+			self.assertNotIn(tecnico, pantalla, f"Error técnico a la vista: {tecnico}")
 
 
 class TestErpSinHorarios(PruebaDeCaminos):
