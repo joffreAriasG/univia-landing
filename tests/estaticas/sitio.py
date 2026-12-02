@@ -12,6 +12,10 @@ RAIZ = Path(__file__).resolve().parents[2]
 EXCLUIDAS = {"dist", ".git", "tests", "node_modules", ".venv"}
 JSON_LD = re.compile(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
 
+# [H-100] Número oficial de WhatsApp de Univia Tech, escrito UNA sola vez en las pruebas (criterio 7).
+# Cambiar aquí y en `CONTACTO` de assets/js/landing.js a la vez. Las demás pruebas leen el número con `contacto()`.
+NUMERO_OFICIAL = "593999813244"
+
 
 @cache
 def paginas() -> tuple[Path, ...]:

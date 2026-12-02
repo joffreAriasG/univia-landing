@@ -113,7 +113,7 @@ class TestCelular(PruebaDeFormulario):
 		self.assertEqual(self.foco(), "f-tel")
 
 	def test_celulares_de_9_a_13_digitos_tras_limpiar_si_pasan(self):
-		for escrito in ("0999999999", "+593 99 981 3244", "099-999-9999", "(02) 2345678"):
+		for escrito in ("0999999999", "+593 99 111 2222", "099-999-9999", "(02) 2345678"):
 			with self.subTest(celular=escrito):
 				self.pagina = self.contexto.new_page()
 				self.abrir_formulario()
