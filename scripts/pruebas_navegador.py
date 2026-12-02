@@ -66,7 +66,7 @@ TIEMPOS = {
 	"test_planes_tarjeta_v4": 3,
 	"test_planes_usuarios": 1,
 	"test_validacion_y_bots": 18,
-	"test_whatsapp": 2,
+	"test_whatsapp": 5,  # H-100: + número de CONTACTO en 3 páginas con landing.js y las 8 del blog
 	"test_whatsapp_blog": 5,
 }
 POR_DEFECTO = 5  # s; pruebas cortas (las unidades sin tiempo en la tabla, p. ej. un módulo nuevo)

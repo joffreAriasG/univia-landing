@@ -113,7 +113,8 @@ class TestNumeroDeContacto(PruebaWhatsApp):
 				datos = self.pagina.evaluate(
 					"""() => ({
 						flotante: [...document.querySelectorAll('.wa-float')].map(a => a.getAttribute('href')),
-						banda: [...document.querySelectorAll('.cta-band a[href*="wa.me"]')].map(a => a.getAttribute('href')),
+						banda: [...document.querySelectorAll('.cta-band a[href*="wa.me"], .cta-band a[href*="whatsapp"]')]
+							.map(a => a.getAttribute('href')),
 					})"""
 				)
 				self.assertTrue(datos["flotante"], f"{camino}: no hay .wa-float")
