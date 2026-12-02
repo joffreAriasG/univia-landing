@@ -4,6 +4,7 @@ Sin navegador: revisa la tabla `AFECTA` de `--cambios` (que todo módulo de prue
 CSS y JS del sitio tenga su entrada) y que `verificar.yml` fije la versión de Playwright en un solo lugar.
 """
 
+import fnmatch
 import importlib.util
 import re
 import unittest
@@ -91,6 +92,74 @@ class TestTablaAfecta(unittest.TestCase):
 		self.assertIn("test_agenda_aviso", suyos)
 		self.assertIn("test_pestana_nueva", suyos)  # importa PruebaDeAgenda
 		self.assertEqual(pn.afectados("tests/navegador/test_planes.py", MODULOS)[0], {"test_planes"})
+
+	def test_un_modulo_de_prueba_borrado_corre_sus_importadores_o_todo(self):
+		sin_el = MODULOS - {"test_whatsapp"}
+		suyos, _ = pn.afectados("tests/navegador/test_whatsapp.py", sin_el)
+		self.assertIn("test_whatsapp_blog", suyos)
+		self.assertEqual(pn.afectados("tests/navegador/test_planes.py", MODULOS - {"test_planes"})[0], pn.TODO)
+
+	def test_el_flujo_de_la_ci_corre_todo_y_el_resto_de_github_nada(self):
+		self.assertEqual(pn.afectados(".github/workflows/verificar.yml", MODULOS)[0], pn.TODO)
+		self.assertEqual(pn.afectados(".github/dependabot.yml", MODULOS)[0], pn.NINGUNO)
+
+
+class TestImportsEntrePruebas(unittest.TestCase):
+	def test_formas_reconocidas(self):
+		texto = """from tests.navegador.test_a import X
+from tests.navegador import test_b, test_c as c, servidor
+import tests.navegador.test_d
+import tests.navegador.test_e as e
+from tests.navegador.servidor import PruebaEnNavegador
+"""
+		self.assertEqual(pn.modulos_importados(texto), {"test_a", "test_b", "test_c", "test_d", "test_e"})
+
+	def test_ningun_modulo_importa_otro_de_una_forma_no_reconocida(self):
+		"""Si aparece otra forma de import (p. ej. entre paréntesis en varias líneas), amplía `modulos_importados`."""
+		base = re.compile(r"\s*from tests\.navegador\.(servidor|erp_simulado) import [\w ,]+")
+		for modulo in sorted(MODULOS):
+			for linea in pn.IMPORT_NAVEGADOR.findall(fuente(modulo)):
+				with self.subTest(modulo=modulo, linea=linea.strip()):
+					self.assertTrue(base.fullmatch(linea) or pn.modulos_importados(linea), "forma de import no reconocida")
+
+
+class TestAssetsSegunLosHtml(unittest.TestCase):
+	"""Deriva de los <script src> y <link href> reales qué páginas cargan cada JS/CSS del sitio y exige que su entrada
+	en AFECTA cubra cada una de esas páginas con los módulos que la revisan entera (PAGINA_ENTERA que la abren; si
+	ninguno la abre, todos los que la abren)."""
+
+	ASSET = re.compile(r'(?:src|href)="((?:\.\./)*(?:assets/(?:js|css)/[\w.-]+|seguimiento\.js))(?:\?[^"]*)?"')
+
+	@staticmethod
+	def abren(pagina: str) -> frozenset:
+		for patron, conjunto in (("index.html", pn.ABREN_INICIO), ("planes/*", pn.ABREN_PLANES),
+		                         ("plataforma/*", pn.ABREN_PLATAFORMA), ("blog/index.html", pn.ABREN_BLOG),
+		                         ("blog/*", pn.ABREN_ARTICULOS), ("politica-de-datos/*", pn.ABREN_POLITICA)):
+			if fnmatch.fnmatchcase(pagina, patron):
+				return conjunto
+		raise AssertionError(f"Página sin familia en esta prueba: {pagina}")
+
+	def test_cada_asset_cubre_las_paginas_que_lo_cargan(self):
+		paginas = [p.relative_to(sitio.RAIZ).as_posix() for p in sitio.paginas()]
+		self.assertEqual(len(paginas), 12)
+		revisados = 0
+		for pagina in paginas:
+			abren = self.abren(pagina)
+			requeridos = (abren & pn.PAGINA_ENTERA) or abren
+			for ruta in self.ASSET.findall((sitio.RAIZ / pagina).read_text(encoding="utf-8")):
+				asset = ruta.replace("../", "")
+				suyos, _ = pn.afectados(asset, MODULOS)
+				revisados += 1
+				if suyos == pn.TODO:
+					continue
+				with self.subTest(asset=asset, pagina=pagina):
+					self.assertEqual(sorted(requeridos - suyos), [], f"{asset} se carga en {pagina}")
+		self.assertGreater(revisados, 40)
+
+	def test_seguimiento_cubre_las_12_paginas(self):
+		suyos, _ = pn.afectados("seguimiento.js", MODULOS)
+		for conjunto in (pn.ABREN_LANDING, pn.ABREN_BLOG, pn.ABREN_ARTICULOS, pn.ABREN_POLITICA):
+			self.assertLessEqual(conjunto, suyos)
 
 
 class TestTiempos(unittest.TestCase):

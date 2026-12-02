@@ -153,6 +153,7 @@ AFECTA = (  # (patrones, módulos, por qué); vale la primera entrada que coinci
 	(("tests/navegador/servidor.py", "tests/navegador/erp_simulado.py", "tests/navegador/__init__.py",
 	  "tests/__init__.py", "tests/estaticas/__init__.py", "tests/estaticas/sitio.py", "scripts/pruebas_navegador.py"),
 	 TODO, "base de todas las pruebas en navegador"),
+	((".github/workflows/verificar.yml",), TODO, "fija la versión de Playwright y el entorno de la CI"),
 	(("index.html",), ABREN_INICIO, "página de inicio"),
 	(("planes/*",), ABREN_PLANES, "página de planes"),
 	(("plataforma/*",), ABREN_PLATAFORMA, "página de plataforma"),
@@ -162,8 +163,9 @@ AFECTA = (  # (patrones, módulos, por qué); vale la primera entrada que coinci
 	(("assets/js/landing.js", "assets/css/landing.css"), ABREN_LANDING, "inicio, planes y plataforma"),
 	(("assets/js/agenda.js",), PRUEBAN_AGENDA | PAGINA_ENTERA, "agenda de la demo"),
 	(("assets/js/wa-flotante.js",), PRUEBAN_FLOTANTE | PAGINA_ENTERA, "botón flotante de WhatsApp"),
-	(("assets/js/origen.js",), PRUEBAN_ORIGEN, "origen del lead (UTM)"),
-	(("seguimiento.js",), PRUEBAN_COOKIES | PAGINA_ENTERA, "aviso de cookies y medición"),
+	(("assets/js/origen.js",), PRUEBAN_ORIGEN | PAGINA_ENTERA, "origen del lead (UTM)"),
+	(("seguimiento.js",), ABREN_LANDING | ABREN_BLOG | ABREN_ARTICULOS | ABREN_POLITICA,
+	 "aviso de cookies fijo (.ck-aviso) en las 12 páginas"),
 	(("assets/js/menu.js", "assets/css/politica.css"), ABREN_POLITICA, "solo la política de datos"),
 	(("assets/js/blog.js", "assets/css/blog-indice.css"), ABREN_BLOG, "índice del blog"),
 	(("assets/js/articulo.js", "assets/css/articulo.css"), ABREN_ARTICULOS, "artículos del blog"),
@@ -171,15 +173,31 @@ AFECTA = (  # (patrones, módulos, por qué); vale la primera entrada que coinci
 	(("*.md", "CNAME", ".nojekyll", ".gitignore", ".gitattributes", ".github/*", ".claude/*", "scripts/*",
 	  "tests/estaticas/*"), NINGUNO, "el navegador no lo carga"),
 )
-IMPORTA = re.compile(r"^\s*(?:from tests\.navegador\.(test_\w+) import|from tests\.navegador import (test_\w+))", re.M)
+# Formas de importar otro módulo de prueba que se reconocen (una prueba estática falla si aparece otra):
+#   from tests.navegador.test_x import ... · from tests.navegador import test_x, test_y as z · import tests.navegador.test_x
+IMPORT_NAVEGADOR = re.compile(r"^\s*(?:from|import)\s+tests\.navegador\b.*$", re.M)
+
+
+def modulos_importados(texto: str) -> set[str]:
+	"""Módulos `test_*` de tests/navegador que importa `texto` (solo las formas de arriba)."""
+	salida = set()
+	for linea in IMPORT_NAVEGADOR.findall(texto):
+		linea = linea.split("#")[0].strip()
+		if m := re.fullmatch(r"from tests\.navegador\.(test_\w+) import .+", linea):
+			salida.add(m.group(1))
+		elif m := re.fullmatch(r"from tests\.navegador import \(?([\w ,]+?)\)?", linea):
+			salida |= {n.split()[0] for n in m.group(1).split(",") if n.strip().startswith("test_")}
+		elif m := re.fullmatch(r"import tests\.navegador\.(test_\w+)(?: as \w+)?", linea):
+			salida.add(m.group(1))
+	return salida
 
 
 def importadores() -> dict[str, set[str]]:
 	"""{módulo: módulos de tests/navegador que lo importan, directa o indirectamente}."""
 	directos: dict[str, set[str]] = {}
 	for archivo in CARPETA.glob("test_*.py"):
-		for m in IMPORTA.finditer(archivo.read_text(encoding="utf-8")):
-			directos.setdefault(m.group(1) or m.group(2), set()).add(archivo.stem)
+		for importado in modulos_importados(archivo.read_text(encoding="utf-8")):
+			directos.setdefault(importado, set()).add(archivo.stem)
 	cierre = {}
 	for modulo in directos:
 		vistos, pendientes = set(), [modulo]
@@ -197,9 +215,11 @@ def afectados(archivo: str, modulos: set[str]) -> tuple[frozenset, str]:
 	ruta = archivo.replace("\\", "/")
 	if fnmatch.fnmatchcase(ruta, "tests/navegador/test_*.py"):
 		modulo = Path(ruta).stem
-		if modulo not in modulos:
-			return NINGUNO, "módulo de prueba borrado"
 		quienes = importadores().get(modulo, set())
+		if modulo not in modulos:  # borrado: corren los que lo importaban (y fallarán); si nadie, todo
+			if not quienes:
+				return TODO, "módulo de prueba borrado y nadie lo importa: se corre todo"
+			return frozenset(quienes), f"módulo de prueba borrado (lo importan: {', '.join(sorted(quienes))})"
 		return frozenset({modulo} | quienes), "módulo de prueba cambiado" + (f" (lo importan: {', '.join(sorted(quienes))})" if quienes else "")
 	for patrones, suyos, motivo in AFECTA:
 		if any(fnmatch.fnmatchcase(ruta, p) for p in patrones):

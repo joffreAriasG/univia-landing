@@ -45,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Instalar Playwright ${{ matrix.playwright }} (ADR 0007)
-        run: python3 -m pip install --quiet --disable-pip-version-check --root-user-action=ignore "playwright==${{ matrix.playwright }}"
+        run: python3 -m pip install --quiet --no-cache-dir --disable-pip-version-check --root-user-action=ignore "playwright==${{ matrix.playwright }}"
       - name: Pruebas en navegador (grupo ${{ matrix.grupo }} de 5)
         run: python3 scripts/pruebas_navegador.py --grupo ${{ matrix.grupo }}/5
 
