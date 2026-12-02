@@ -22,6 +22,7 @@ import importlib
 import os
 import subprocess
 import sys
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -87,7 +88,7 @@ def unidades() -> list[str]:
 			continue
 		cargador = unittest.defaultTestLoader
 		for nombre, clase in sorted(vars(importlib.import_module(f"{PAQUETE}.{modulo}")).items()):
-			if isinstance(clase, type) and issubclass(clase, unittest.TestCase) and clase.__module__.endswith(modulo):
+			if isinstance(clase, type) and issubclass(clase, unittest.TestCase) and clase.__module__ == f"{PAQUETE}.{modulo}":
 				salida += [f"{modulo}.{nombre}.{prueba}" for prueba in cargador.getTestCaseNames(clase)]
 	return salida
 
@@ -126,23 +127,47 @@ def correr_interno(lista: list[str]) -> int:
 	return 1 if algo_falla else 0
 
 
-def correr_grupo(numero: int, lista: list[str]) -> tuple[int, list[tuple], str, float]:
+def correr_grupo(numero: int, lista: list[str], tope: float, en_vivo: bool) -> tuple[int, list[tuple], str, float]:
+	"""Corre un grupo en su propio proceso. Si pasa de `tope` segundos, lo detiene y lo marca como ERROR.
+
+	`en_vivo`: imprime la salida a medida que llega (con un solo grupo); si no, se guarda y se muestra si algo falla.
+	"""
 	inicio = time.monotonic()
 	entorno = dict(os.environ, PYTHONUTF8="1", PYTHONUNBUFFERED="1")
-	proc = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--interno", *lista], cwd=RAIZ, env=entorno,
-	                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
-	filas = [tuple(l.split("\t")[1:]) for l in proc.stdout.splitlines() if l.startswith(MARCA + "\t")]
+	proc = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--interno", *lista], cwd=RAIZ, env=entorno,
+	                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+	vencio = threading.Event()
+
+	def detener():
+		vencio.set()
+		proc.kill()
+
+	reloj = threading.Timer(tope, detener)
+	reloj.start()
+	lineas = []
+	try:
+		for linea in proc.stdout:
+			lineas.append(linea)
+			if en_vivo and not linea.startswith(MARCA + "\t"):
+				print(linea, end="", flush=True)
+		proc.wait()
+	finally:
+		reloj.cancel()
+	texto = "".join(lineas)
+	filas = [tuple(l.split("\t")[1:]) for l in texto.splitlines() if l.startswith(MARCA + "\t")]
 	vistas = {f[0] for f in filas}
-	filas += [(u, "ERROR", "0.0", f"el proceso terminó con código {proc.returncode} sin correrla") for u in lista if u not in vistas]
-	if proc.returncode and all(f[1] == "OK" for f in filas):  # p. ej. se cayó al cerrar Chromium
-		filas.append(("(grupo)", "ERROR", "0.0", f"el proceso terminó con código {proc.returncode}"))
-	return numero, filas, proc.stdout, time.monotonic() - inicio
+	motivo = f"venció el plazo de {tope:.0f} s" if vencio.is_set() else f"el proceso terminó con código {proc.returncode}"
+	filas += [(u, "ERROR", "0.0", f"{motivo} sin correrla") for u in lista if u not in vistas]
+	if (vencio.is_set() or proc.returncode) and all(f[1] == "OK" for f in filas):  # p. ej. se cayó al cerrar Chromium
+		filas.append(("(grupo)", "ERROR", "0.0", motivo))
+	return numero, filas, texto, time.monotonic() - inicio
 
 
 def main() -> int:
 	ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
 	ap.add_argument("--procesos", type=int, default=min(4, os.cpu_count() or 1), help="grupos que corren a la vez (por defecto, hasta 4)")
 	ap.add_argument("--grupo", help="i/N: corre solo el grupo i de N (1 ≤ i ≤ N)")
+	ap.add_argument("--tope", type=float, default=540, help="segundos máximos por grupo antes de detenerlo (por defecto, 540)")
 	ap.add_argument("--listar", action="store_true", help="muestra los grupos y sale")
 	ap.add_argument("--interno", nargs="+", help=argparse.SUPPRESS)
 	args = ap.parse_args()
@@ -155,9 +180,16 @@ def main() -> int:
 		i, n = (int(x) for x in args.grupo.split("/"))
 		if not 1 <= i <= n:
 			ap.error("--grupo debe ser i/N con 1 ≤ i ≤ N")
-		grupos = {i: repartir(todas, n)[i - 1]}
 	else:
-		grupos = dict(enumerate(repartir(todas, max(1, args.procesos)), start=1))
+		i, n = None, max(1, args.procesos)
+	if n > len(todas):
+		ap.error(f"hay {len(todas)} unidades de prueba: no alcanzan para {n} grupos")
+	repartidos = repartir(todas, n)
+	grupos = {i: repartidos[i - 1]} if i else dict(enumerate(repartidos, start=1))
+	vacios = [numero for numero, lista in grupos.items() if not lista]
+	if vacios:  # un grupo vacío en la CI pasaría en verde sin probar nada
+		print(f"Grupos sin pruebas: {vacios}. Usa menos grupos.")
+		return 1
 
 	for numero, lista in grupos.items():
 		estimado = sum(TIEMPOS.get(u, POR_DEFECTO) for u in lista)
@@ -169,7 +201,8 @@ def main() -> int:
 	inicio = time.monotonic()
 	filas, fallaron = [], []
 	with concurrent.futures.ThreadPoolExecutor(max_workers=len(grupos)) as ejecutor:
-		trabajos = [ejecutor.submit(correr_grupo, n, l) for n, l in grupos.items() if l]
+		en_vivo = len(grupos) == 1
+		trabajos = [ejecutor.submit(correr_grupo, numero, lista, args.tope, en_vivo) for numero, lista in grupos.items()]
 		for trabajo in concurrent.futures.as_completed(trabajos):
 			numero, suyas, texto, segundos = trabajo.result()
 			print(f"Grupo {numero} terminó en {segundos:.0f} s", flush=True)
@@ -178,7 +211,8 @@ def main() -> int:
 				fallaron.append((numero, texto))
 
 	for numero, texto in sorted(fallaron):
-		print(f"\n===== Salida del grupo {numero} =====\n{texto.rstrip()}")
+		if len(grupos) > 1:  # con un solo grupo, la salida ya salió en vivo
+			print(f"\n===== Salida del grupo {numero} =====\n{texto.rstrip()}")
 	print("\nResumen por módulo:")
 	for numero, unidad, estado, segundos, detalle in sorted(filas, key=lambda f: f[1]):
 		print(f"  {estado:<6} {float(segundos):6.1f} s  g{numero}  {unidad}  ({detalle})")
