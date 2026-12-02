@@ -14,7 +14,7 @@ class PruebaWhatsApp(PruebaEnNavegador):
 		"""Toca el enlace y devuelve el texto con el que se abre WhatsApp (la petición a wa.me se bloquea y se anota)."""
 		self.pagina.wait_for_selector(selector)
 		self.pagina.locator(selector).first.click()
-		self.pagina.wait_for_timeout(500)
+		self.esperar_externa(("wa.me", "api.whatsapp.com"))
 		hacia_wa = [u for u in self.externas if urlsplit(u).netloc in ("wa.me", "api.whatsapp.com")]
 		self.assertTrue(hacia_wa, f"No se abrió WhatsApp al tocar {selector}. Externas: {self.externas}")
 		return parse_qs(urlsplit(hacia_wa[-1]).query).get("text", [""])[0]

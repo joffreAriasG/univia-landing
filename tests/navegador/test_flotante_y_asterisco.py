@@ -33,6 +33,9 @@ ESTADO = """([m, grande]) => new Promise(listo => requestAnimationFrame(() => re
 	listo({visible: !f.classList.contains('away'), chicos, grandes});
 })))"""
 
+# #97: el desplazamiento y la medida del paso van en una sola llamada (antes eran dos idas y vueltas por paso).
+DESPLAZAR_Y_MEDIR = f"""([y, m, grande]) => {{ window.scrollTo({{top: y, behavior: 'instant'}}); return ({ESTADO})([m, grande]); }}"""
+
 
 class _Recorrido(PruebaEnNavegador):
 	def recorrer(self, camino):
@@ -41,8 +44,7 @@ class _Recorrido(PruebaEnNavegador):
 		alto = self.pagina.evaluate("document.documentElement.scrollHeight")
 		pasos = []
 		for y in range(0, alto, PASO):
-			self.pagina.evaluate(f"window.scrollTo({{top: {y}, behavior: 'instant'}})")
-			e = self.pagina.evaluate(ESTADO, [MARGEN, GRANDE])
+			e = self.pagina.evaluate(DESPLAZAR_Y_MEDIR, [y, MARGEN, GRANDE])
 			if e is None:
 				self.fail(f"{camino} no tiene WhatsApp flotante")
 			e["y"] = y
