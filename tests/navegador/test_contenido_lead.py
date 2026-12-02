@@ -73,6 +73,7 @@ class TestCodigoDelLead(PruebaDeContenido):
 		_, lead = self.enviar_demo()
 		codigo = lead["codigo"]
 		self.assertRegex(codigo, CODIGO)
+		self.pagina.wait_for_function("() => document.getElementById('result-text').textContent.includes('reservada')", timeout=5000)
 		self.assertIn(codigo, self.pagina.inner_text("#result-text"), "La confirmación no muestra el código")
 		mensaje = self.pagina.text_content("#result-msg")
 		self.assertIn(f"Solicitud {codigo}", mensaje, "El mensaje listo para WhatsApp lleva otro código")
@@ -89,7 +90,7 @@ class TestAlfabetoDelCodigo(PruebaDeContenido):
 		self.erp()
 		# `crypto.getRandomValues` determinista: cada código recorre 4 posiciones consecutivas del alfabeto
 		self.pagina.add_init_script(
-			"(() => { let c = 0; const g = crypto.getRandomValues.bind(crypto);"
+			"(() => { let c = 0;"
 			" crypto.getRandomValues = a => { for (let i = 0; i < a.length; i++) a[i] = c++; return a; }; })()"
 		)
 		self.abrir_con_agenda()
