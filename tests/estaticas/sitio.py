@@ -93,10 +93,17 @@ def usd(n: float) -> str:
 	return "$" + f"{int(entero):,}".replace(",", ".") + "," + decimales
 
 
-@cache
-def contacto() -> dict[str, str]:
-	"""`CONTACTO` de `landing.js`: whatsapp, whatsappVisible y correo."""
-	m = re.search(r"var CONTACTO=\{(.*?)\};", landing_js())
+def analizar_contacto(texto_landing_js: str) -> dict[str, str]:
+	"""[H-106] El analizador ÚNICO de `var CONTACTO={...}`: lo usan las pruebas (`contacto()`) y
+	`scripts/sincronizar_contacto.py` (criterio 7), así ambos leen el mismo número del texto de `landing.js` que se les dé.
+	"""
+	m = re.search(r"var CONTACTO=\{(.*?)\};", texto_landing_js)
 	if not m:
 		raise AssertionError("No se encontró `var CONTACTO={...}` en assets/js/landing.js")
 	return dict(re.findall(r"(\w+):'([^']*)'", m.group(1)))
+
+
+@cache
+def contacto() -> dict[str, str]:
+	"""`CONTACTO` de `landing.js`: whatsapp, whatsappVisible y correo."""
+	return analizar_contacto(landing_js())
