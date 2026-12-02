@@ -341,7 +341,8 @@
       document.getElementById('result-msg').hidden=false;document.getElementById('result-acciones').hidden=false;
       res.hidden=false;
       try{document.dispatchEvent(new CustomEvent('univia:lead',{detail:ultimoLead}));}catch(x){}
-      if(!PRUEBA){var w=window.open(url,'_blank','noopener');if(!w){var a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();}}
+      /* #91: abre WhatsApp con un solo enlace; window.open con 'noopener' siempre devuelve null y abría una segunda pestaña */
+      if(!PRUEBA){var a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();}
     });
 
     /* Preguntas del inicio (revisión de diseño 2026-12-01, univia-landing#62): en el celular se ven las primeras
