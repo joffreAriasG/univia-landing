@@ -126,7 +126,7 @@ CAPACITACION_INCLUIDA = [
 	r"horas? de capacitaci[oó]n incluidas?",
 	r"\bh de capacitaci[oó]n",
 	r"incluy\w*\s+(?:horas de\s+)?capacitaci[oó]n",
-	r"capacitaci[oó]n:\s*\d",
+	r"\bcapacitaci[oó]n:\s*\d",  # \b: no confunde horasCapacitacion de PLANES (H-84, OK de Joffre)
 	r"\b4 (?:horas )?en Start, 8 en Smart, 14 en Next",
 	r"horas de capacitaci[oó]n para tu equipo",
 	r"\bcapacitacion\s*:",  # el campo de PLANES (JS)

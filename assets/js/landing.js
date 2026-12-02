@@ -9,14 +9,14 @@
 
     /* ===== Planes: cifras de la Presentación Univia Tech 2026 ===== */
     var PLANES=[
-      {id:'start', nombre:'Univia Start', para:'Micro y pequeñas empresas que quieren orden desde ya.', mensual:79.99, activacion:280, horasActivacion:8, dto:5, usuarios:5,
+      {id:'start', nombre:'Univia Start', para:'Micro y pequeñas empresas que quieren orden desde ya.', mensual:79.99, activacion:280, horasActivacion:8, horasCapacitacion:4, dto:5, usuarios:5,
        modulos:['Contabilidad','Facturación electrónica','Anexo Transaccional ATS','Formularios 103 y 104','Plan de cuentas NIIF/SRI','Conciliación bancaria','Comisiones de vendedores y liquidación de tarjetas','Compras','Ventas','Inventario (stock)']},
-      {id:'smart', nombre:'Univia Smart', para:'Pymes que ya crecieron y necesitan decidir con datos.', mensual:149.99, activacion:840, horasActivacion:24, dto:10, usuarios:10, destacado:true,
+      {id:'smart', nombre:'Univia Smart', para:'Pymes que ya crecieron y necesitan decidir con datos.', mensual:149.99, activacion:840, horasActivacion:24, horasCapacitacion:8, dto:10, usuarios:10, destacado:true,
        hereda:'Todo Univia Start', modulos:['Gestión de activos fijos','Gestión de clientes (CRM)','WhatsApp integrado al CRM','Tableros de BI']},
-      {id:'next', nombre:'Univia Next', para:'Empresas en expansión (retail, comercio electrónico) con operación más compleja.', mensual:274.99, activacion:2170, horasActivacion:62, dto:12, usuarios:25,
+      {id:'next', nombre:'Univia Next', para:'Empresas en expansión (retail, comercio electrónico) con operación más compleja.', mensual:274.99, activacion:2170, horasActivacion:62, horasCapacitacion:14, dto:12, usuarios:25,
        hereda:'Todo Univia Smart', modulos:['Punto de venta en línea y sin conexión','Integración con plataformas de pago','Portal de clientes y proveedores','Manufactura y calidad del producto','Subcontratación','Tickets de soporte'],
        pronto:['RR. HH.: reclutamiento, asistencia, turnos y evaluaciones','Nómina']},
-      {id:'one', nombre:'Univia One', para:'Empresas grandes que necesitan más usuarios, más horas de acompañamiento y todos los módulos.', mensual:499.99, activacion:3500, horasActivacion:100, dto:15, usuarios:50,
+      {id:'one', nombre:'Univia One', para:'Empresas grandes que necesitan más usuarios, más horas de acompañamiento y todos los módulos.', mensual:499.99, activacion:3500, horasActivacion:100, horasCapacitacion:20, dto:15, usuarios:50,
        hereda:'Todo Univia Next', modulos:['Proyectos','Integraciones por API REST','Webhooks y datos en tiempo real']}
     ];
 
@@ -99,12 +99,13 @@
         ['Costo de implementación',function(){return usd(implementacion);}],
         ['Activación (pago único, + IVA)',function(p){return usd(p.activacion);},true],
         ['Horas de activación',function(p){return p.horasActivacion+' horas';}],
+        ['De esas horas, capacitación',function(p){return p.horasCapacitacion+' de '+p.horasActivacion+' horas';},false,'sub'],
         ['Descuento por pago anual',function(p){return p.dto+' %';}],
         ['Total anual con descuento (+ IVA)',function(p){return usd(anual(p));}]
       ];
       var tb=document.getElementById('plan-table');if(!tb)return;tb.textContent='';
       rows.forEach(function(r){
-        var tr=el('tr');var th=el('th',null,r[0]);th.scope='row';tr.appendChild(th);
+        var tr=el('tr');if(r[3])tr.className=r[3];var th=el('th',null,r[0]);th.scope='row';tr.appendChild(th);
         if(r[2]){var ast=el('a','ast','*');ast.href='#nota-activacion';ast.setAttribute('aria-label','Ver la nota sobre la activación');th.appendChild(ast);}
         PLANES.forEach(function(p){tr.appendChild(el('td',null,r[1](p)));});
         tb.appendChild(tr);
