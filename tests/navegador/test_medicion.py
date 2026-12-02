@@ -45,6 +45,7 @@ EVENTOS_JS = """() => ({
 class PruebaDeMedicion(PruebaEnNavegador):
 	def setUp(self):
 		super().setUp()
+		self.pagina.clock.install()  # #97: los 3 s del filtro anti-bot se saltan con el reloj, sin dormir
 		original = (RAIZ / "seguimiento.js").read_text(encoding="utf-8")
 		con_ids = original
 		for clave, valor in IDS.items():
@@ -75,7 +76,7 @@ class PruebaDeMedicion(PruebaEnNavegador):
 		p.fill("#f-tel", "0999999999")
 		p.fill("#f-correo", "prueba@example.com")
 		p.check("#f-consent")
-		p.wait_for_timeout(3100)  # el formulario ignora envíos en los primeros 3 s (protección contra bots)
+		p.clock.fast_forward(3100)  # el formulario ignora envíos en los primeros 3 s (protección contra bots)
 		p.click("button[data-via='formulario']")
 		p.wait_for_function("() => (window.__leads || []).length > 0", timeout=5000)
 		p.wait_for_timeout(300)

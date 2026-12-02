@@ -5,10 +5,17 @@ Escenario: whatsapp.feature «WhatsApp desde el blog» (repo privado univia-land
 
 import unittest
 
+try:
+	from playwright.sync_api import TimeoutError as TiempoAgotado
+except ImportError:  # pragma: no cover  (sin Playwright, servidor.py salta estas pruebas)
+	TiempoAgotado = TimeoutError
+
 from tests.estaticas import sitio
 from tests.navegador.test_whatsapp import PruebaWhatsApp
 
 FLOTANTE = ".wa-float"
+# #97: el flotante ya terminó de esconderse (la misma opacidad que mide `medir_flotante`).
+SE_ESCONDIO = "() => { const f = document.querySelector('.wa-float'); return !f || +getComputedStyle(f).opacity <= .5; }"
 
 
 def paginas_del_blog() -> list[str]:
@@ -17,6 +24,13 @@ def paginas_del_blog() -> list[str]:
 
 class TestFlotanteEnBlogMovil(PruebaWhatsApp):
 	ancho, alto = 375, 812
+
+	def esperar_flotante(self, condicion: str, ms: int = 3000):
+		"""Espera por condición hasta `ms` (#97); si vence, sigue y la aserción de la prueba decide."""
+		try:
+			self.pagina.wait_for_function(condicion, timeout=ms)
+		except TiempoAgotado:
+			pass
 
 	def medir_flotante(self) -> dict | None:
 		return self.pagina.evaluate(
@@ -56,7 +70,7 @@ class TestFlotanteEnBlogMovil(PruebaWhatsApp):
 		self.abrir("/blog/que-es-el-ats/")
 		self.assertEqual(self.pagina.locator(FLOTANTE).count(), 1, "La página no tiene el botón flotante de WhatsApp")
 		self.pagina.locator(".cta-band").scroll_into_view_if_needed()
-		self.pagina.wait_for_timeout(600)
+		self.esperar_flotante(SE_ESCONDIO)
 		f = self.medir_flotante()
 		self.assertFalse(f["visible"], "El botón flotante sigue a la vista junto a la banda final")
 

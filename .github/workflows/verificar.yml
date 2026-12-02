@@ -1,6 +1,9 @@
 # Revisa el sitio en cada pull request y en cada cambio a main.
 # Falla si verificar_sitio.py encuentra errores (enlaces rotos, archivos que faltan,
 # restos de claude.ai, formulario sin lead.js). Los avisos no la detienen.
+#
+# #97: las pruebas en navegador se reparten en 4 jobs paralelos (scripts/pruebas_navegador.py --grupo i/4).
+# El job final `verificar` junta todo y conserva el nombre del check que pide la protección de rama.
 name: Verificar sitio
 
 on:
@@ -12,7 +15,7 @@ permissions:
   contents: read
 
 jobs:
-  verificar:
+  sitio:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -23,9 +26,40 @@ jobs:
         run: python3 -m unittest discover -s tests -t . -v
       - name: Pruebas de los hooks de Claude Code
         run: python3 -m unittest discover -s .claude/hooks -p "test_*.py"
+
+  navegador:
+    name: navegador (${{ matrix.grupo }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        grupo: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
       - name: Instalar Playwright (ADR 0007)
+        id: pw
         run: |
           python3 -m pip install --quiet playwright
-          python3 -m playwright install --with-deps --only-shell chromium
-      - name: Pruebas en navegador
-        run: python3 -m unittest discover -s tests/navegador -t . -v
+          echo "version=$(python3 -c 'from importlib.metadata import version; print(version("playwright"))')" >> "$GITHUB_OUTPUT"
+      - name: Caché de Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Instalar Chromium y dependencias
+        run: python3 -m playwright install --with-deps --only-shell chromium
+      - name: Pruebas en navegador (grupo ${{ matrix.grupo }} de 4)
+        run: python3 scripts/pruebas_navegador.py --grupo ${{ matrix.grupo }}/4
+
+  verificar:
+    needs: [sitio, navegador]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Todo en verde
+        run: |
+          echo "sitio: ${{ needs.sitio.result }} · navegador: ${{ needs.navegador.result }}"
+          test "${{ needs.sitio.result }}" = success
+          test "${{ needs.navegador.result }}" = success

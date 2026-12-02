@@ -89,7 +89,7 @@ class PruebaDeAgenda(PruebaEnNavegador):
 		enlaces = self.pagina.locator("#agenda a[href*='wa.me/']")
 		self.assertEqual(enlaces.count(), 1, "La agenda sin lead.js debe tener un único enlace a WhatsApp")
 		enlaces.first.click()
-		self.pagina.wait_for_timeout(500)
+		self.esperar_externa(("wa.me", "api.whatsapp.com"))
 		hacia_wa = [u for u in self.externas if urlsplit(u).netloc in ("wa.me", "api.whatsapp.com")]
 		self.assertTrue(hacia_wa, f"No se abrió WhatsApp. Externas: {self.externas}")
 		self.ultimo_wa = hacia_wa[-1]
