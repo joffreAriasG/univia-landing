@@ -89,21 +89,19 @@ class TestSinJS(PruebaEnNavegador):
 			for i in range(cuantos):
 				with self.subTest(pagina=camino, enlace=i + 1):
 					self.externas.clear()
-					paginas_antes = len(self.contexto.pages)
 					try:
-						enlaces.nth(i).click(timeout=3000)
+						with self.contexto.expect_page(timeout=3000) as nueva:
+							enlaces.nth(i).click(timeout=3000)
 					except TiempoAgotado:
-						self.fail(f"{camino}: no se pudo tocar el .js-wa n.º {i + 1}")
+						self.fail(f"{camino}: el .js-wa n.º {i + 1} no abrió una pestaña nueva (o no se pudo tocar)")
+					self.addCleanup(nueva.value.close)
 					self.esperar_externa(("wa.me", "api.whatsapp.com"))
 					hacia = self.hacia_wa()
 					self.assertTrue(hacia, f"{camino}: el .js-wa n.º {i + 1} no abrió WhatsApp. Externas: {self.externas}")
 					url = urlsplit(hacia[-1])
 					self.assertEqual((url.netloc, url.path), ("wa.me", f"/{numero}"), f"{camino}: abrió {hacia[-1]!r}")
 					self.assertEqual(parse_qs(url.query).get("text", [""])[0], texto, f"{camino}: saludo distinto")
-					self.assertGreater(len(self.contexto.pages), paginas_antes, f"{camino}: no abrió una pestaña nueva")
 					self.assertTrue(self.pagina.url.startswith(self.base + camino), f"{camino}: la página se fue a {self.pagina.url}")
-					for extra in self.contexto.pages[paginas_antes:]:
-						extra.close()
 
 
 class TestConJS(PruebaEnNavegador):
