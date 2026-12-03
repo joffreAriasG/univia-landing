@@ -1,0 +1,137 @@
+"""Sincroniza el número de WhatsApp de las páginas con `CONTACTO` de assets/js/landing.js (H-106 · RN-1 · ADR 0003).
+
+Para cambiar el número de WhatsApp del sitio, en 3 pasos (nada se edita a mano en el HTML):
+1. Cambia `CONTACTO` (`whatsapp` y `whatsappVisible`) al inicio de `assets/js/landing.js`.
+2. Sube el `?v=` de `landing.js` en las páginas que lo cargan (inicio, planes y plataforma).
+3. Corre `python scripts/sincronizar_contacto.py`: reescribe los enlaces `wa.me` y el pie del blog, el teléfono de la
+   política de datos y el `telephone` del JSON-LD. Si lo olvidas, las pruebas de H-100 (`test_whatsapp.py`) y la CI
+   quedan en rojo nombrando cada página.
+(Si el número cambia, cambia también `NUMERO_OFICIAL` en `tests/estaticas/sitio.py`.)
+
+Opciones: `--raiz <carpeta>` (por omisión, la raíz de este repo) y `--comprobar` (no escribe; sale con 1 y lista
+página y número si hay desfase, con 0 si no). Sale con 2, sin escribir, si no puede leer `CONTACTO` o si
+`whatsappVisible` no es el mismo número que `whatsapp`.
+
+Solo toca lo que ven las reglas de H-100 (`NUMERO_WA`, `TELEFONO` y `telephone` del JSON-LD) en las páginas
+(`index.html`), nunca `assets/`, `tests/`, `dist/` ni `_site/`. Lee `CONTACTO` con `sitio.analizar_contacto()`, el
+mismo analizador de las pruebas. No se publica: `scripts` está en `FUERA` de `build_produccion.py`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO))
+
+from tests.estaticas import sitio  # noqa: E402  (analizador único de CONTACTO, criterio 7)
+from tests.estaticas.test_whatsapp import NUMERO_WA, TELEFONO  # noqa: E402  (las reglas de H-100)
+
+EXCLUIDAS = sitio.EXCLUIDAS | {"_site", "assets"}
+TELEPHONE = re.compile(r'("telephone"\s*:\s*")([^"]*)(")')
+
+
+def paginas(raiz: Path) -> list[Path]:
+	return [p for p in sorted(raiz.rglob("index.html")) if not EXCLUIDAS.intersection(p.relative_to(raiz).parts)]
+
+
+def ruta(pagina: Path, raiz: Path) -> str:
+	carpeta = pagina.parent.relative_to(raiz).as_posix()
+	return "/" if carpeta == "." else f"/{carpeta}/"
+
+
+def sincronizar_texto(html: str, numero: str, visible: str) -> tuple[str, list[str]]:
+	"""Devuelve el HTML con el número de CONTACTO y los números distintos que encontró."""
+	hallados: list[str] = []
+
+	def wa(m: re.Match) -> str:
+		if m.group(1) == numero:
+			return m.group(0)
+		hallados.append(m.group(1))
+		inicio, fin = m.span(1)
+		return m.group(0)[: inicio - m.start()] + numero + m.group(0)[fin - m.start():]
+
+	def telefono(m: re.Match) -> str:
+		if m.group(0) == visible:
+			return m.group(0)
+		hallados.append(m.group(0))
+		return visible
+
+	def telephone(m: re.Match) -> str:
+		if m.group(2) == "+" + numero:
+			return m.group(0)
+		hallados.append(m.group(2))
+		return m.group(1) + "+" + numero + m.group(3)
+
+	html = NUMERO_WA.sub(wa, html)
+	# Fuera del JSON-LD: teléfonos a la vista. Dentro: solo el valor de `telephone`.
+	salida, previo = [], 0
+	for bloque in sitio.JSON_LD.finditer(html):
+		inicio, fin = bloque.span(1)
+		salida += [
+			TELEFONO.sub(telefono, html[previo:bloque.start()]),
+			html[bloque.start():inicio],
+			TELEPHONE.sub(telephone, bloque.group(1)),
+			html[fin:bloque.end()],
+		]
+		previo = bloque.end()
+	salida.append(TELEFONO.sub(telefono, html[previo:]))
+	return "".join(salida), hallados
+
+
+def main(argv: list[str] | None = None) -> int:
+	opciones = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+	opciones.add_argument("--raiz", type=Path, default=REPO, help="raíz del sitio (por omisión, este repo)")
+	opciones.add_argument("--comprobar", action="store_true", help="no escribe: sale con 1 si hay desfase")
+	args = opciones.parse_args(argv)
+	raiz = args.raiz.resolve()
+	if not raiz.is_dir():
+		print(f"La carpeta no existe: {raiz}", file=sys.stderr)
+		return 2
+
+	try:
+		contacto = sitio.analizar_contacto((raiz / "assets" / "js" / "landing.js").read_text(encoding="utf-8"))
+		numero, visible = contacto["whatsapp"], contacto["whatsappVisible"]
+	except (OSError, AssertionError, KeyError) as error:
+		print(f"No se pudo leer CONTACTO de assets/js/landing.js: {error}", file=sys.stderr)
+		return 2
+	if not numero.isdigit() or re.sub(r"\D", "", visible) != numero:
+		print(f"CONTACTO.whatsappVisible ({visible!r}) no es el mismo número que whatsapp ({numero!r})", file=sys.stderr)
+		return 2
+
+	# Primero se leen y validan TODAS las páginas; si una falla, no se escribe ninguna.
+	textos = {}
+	for pagina in paginas(raiz):
+		try:
+			textos[pagina] = pagina.read_bytes().decode("utf-8")
+		except UnicodeDecodeError as error:
+			print(f"{ruta(pagina, raiz)}: la página no es UTF-8 ({error}); no se escribió nada", file=sys.stderr)
+			return 2
+	desfases, cambios = [], {}
+	for pagina, original in textos.items():
+		nuevo, hallados = sincronizar_texto(original, numero, visible)
+		if nuevo != original:
+			desfases.append(f"{ruta(pagina, raiz)}: {', '.join(dict.fromkeys(hallados))}")
+			cambios[pagina] = nuevo
+	if not args.comprobar:
+		for pagina, nuevo in cambios.items():
+			pagina.write_bytes(nuevo.encode("utf-8"))
+
+	if args.comprobar:
+		if desfases:
+			print(f"Números distintos de CONTACTO ({numero} / {visible}):")
+			print("\n".join(desfases))
+			return 1
+		print("Sin desfase: todas las páginas usan el número de CONTACTO.")
+		return 0
+	for linea in desfases:
+		print(f"actualizada {linea} -> {numero}")
+	print(f"{len(desfases)} página(s) actualizada(s).")
+	return 0
+
+
+if __name__ == "__main__":
+	sys.exit(main())

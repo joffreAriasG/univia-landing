@@ -31,12 +31,20 @@ Para commits, usa el correo noreply de GitHub en vez del personal.
 | `assets/js/` | `agenda.js` (calendario de la demo), `landing.js` (planes, menú, videos, formulario), `articulo.js`, `blog.js` |
 | `media/` | Videos, portadas y logo (`logo-mask.png`, usado por todos los CSS) |
 | `scripts/verificar_sitio.py` | Revisión antes de publicar (también corre en cada PR) |
+| `scripts/sincronizar_contacto.py` | Copia el número de WhatsApp de `CONTACTO` a las páginas (H-106) |
 
 Cada página es un `index.html` con su contenido y sus datos estructurados (JSON-LD); estilos y scripts comunes
 viven en `assets/`, así que una funcionalidad nueva se programa una sola vez. Las rutas son relativas
 (`../assets/...`), por eso el sitio también funciona abierto desde una carpeta local o en otro hosting.
 
 Datos de contacto y planes: al inicio de `assets/js/landing.js` (`CONTACTO`, `PLANES`).
+
+**Cambiar el número de WhatsApp (H-106):** nada se edita a mano en el HTML.
+1. Cambia `CONTACTO` (`whatsapp` y `whatsappVisible`) en `assets/js/landing.js` (y `NUMERO_OFICIAL` en `tests/estaticas/sitio.py`).
+2. Sube el `?v=` de `landing.js` en las 3 páginas que lo cargan: inicio, planes y plataforma.
+3. Corre `python scripts/sincronizar_contacto.py`: reescribe los enlaces y pies del blog, la política de datos y el
+   `telephone` del JSON-LD. `--comprobar` solo revisa (sale con 1 si algo no coincide). Si lo olvidas, la CI queda en rojo.
+
 Horarios y feriados de la demo: al inicio de `assets/js/agenda.js` (`HORAS`, `DIAS`, `BLOQUEADOS`).
 
 ## Cookies y medición
