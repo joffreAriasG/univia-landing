@@ -14,7 +14,7 @@ página y número si hay desfase, con 0 si no). Sale con 2, sin escribir, si no 
 `whatsappVisible` no es el mismo número que `whatsapp`.
 
 Solo toca lo que ven las reglas de H-100 (`NUMERO_WA`, `TELEFONO` y `telephone` del JSON-LD) en las páginas
-(`index.html`), nunca `assets/`, `tests/`, `dist/` ni `_site/`. Lee `CONTACTO` con `sitio.analizar_contacto()`, el
+(`index.html`), nunca `assets/` ni las carpetas de `sitio.EXCLUIDAS` (`.claude/`, `_site/`, `dist/`…). Lee `CONTACTO` con `sitio.analizar_contacto()`, el
 mismo analizador de las pruebas. No se publica: `scripts` está en `FUERA` de `build_produccion.py`.
 """
 
@@ -31,7 +31,7 @@ sys.path.insert(0, str(REPO))
 from tests.estaticas import sitio  # noqa: E402  (analizador único de CONTACTO, criterio 7)
 from tests.estaticas.test_whatsapp import NUMERO_WA, TELEFONO  # noqa: E402  (las reglas de H-100)
 
-EXCLUIDAS = sitio.EXCLUIDAS | {"_site", "assets"}
+EXCLUIDAS = sitio.EXCLUIDAS | {"assets"}
 TELEPHONE = re.compile(r'("telephone"\s*:\s*")([^"]*)(")')
 
 

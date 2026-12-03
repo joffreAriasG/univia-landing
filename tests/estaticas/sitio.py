@@ -9,7 +9,9 @@ from functools import cache
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
-EXCLUIDAS = {"dist", ".git", "tests", "node_modules", ".venv"}
+# [H-109] Lista ÚNICA de carpetas que no son páginas del sitio (la usan las pruebas, `sincronizar_contacto.py` y
+# `verificar_sitio.py`). Alineada con las carpetas de `FUERA` de `scripts/build_produccion.py`, más las cachés.
+EXCLUIDAS = {"dist", "_site", ".git", ".github", ".claude", "scripts", "tests", "node_modules", ".venv", "__pycache__"}
 JSON_LD = re.compile(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
 
 # [H-100] Número oficial de WhatsApp de Univia Tech, escrito UNA sola vez en las pruebas (criterio 7).
