@@ -7,6 +7,10 @@ from pathlib import Path
 from urllib.parse import urlsplit, unquote
 
 RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ))
+
+from tests.estaticas import sitio  # noqa: E402  (lista única de carpetas que no son del sitio, H-109)
+
 OPCIONALES = {"seguimiento.js"}  # del sitio original; si falta, la página funciona igual
 EXTERNOS = ("http://", "https://", "mailto:", "tel:", "data:", "javascript:", "#")
 REF = re.compile(r'(?:href|src|poster)="([^"]+)"|url\(["\']?([^"\')]+)["\']?\)')
@@ -51,7 +55,7 @@ def revisar(archivo: Path):
 
 
 for f in sorted(RAIZ.glob("**/index.html")) + sorted(RAIZ.glob("assets/**/*.css")):
-    if not {".git", "dist", ".venv"} & set(f.parts):  # dist/: versión de producción (build_produccion.py)
+    if not sitio.EXCLUIDAS & set(f.relative_to(RAIZ).parts):  # relativas: el repo puede vivir bajo dist/ o .claude/
         revisar(f)
 
 for a in sorted(set(avisos)):

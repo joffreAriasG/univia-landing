@@ -1,5 +1,6 @@
 dist/
 .claude/settings.local.json
+.claude/worktrees/
 __pycache__/
 .venv/
 _site/
