@@ -1,11 +1,12 @@
-"""Sincroniza el número de WhatsApp de las páginas con `CONTACTO` de assets/js/landing.js (H-106 · RN-1 · ADR 0003).
+"""Sincroniza el número de WhatsApp de las páginas con `CONTACTO` de assets/js/landing.js (H-106, H-108 · RN-1 · ADR 0003).
 
 Para cambiar el número de WhatsApp del sitio, en 3 pasos (nada se edita a mano en el HTML):
 1. Cambia `CONTACTO` (`whatsapp` y `whatsappVisible`) al inicio de `assets/js/landing.js`.
 2. Sube el `?v=` de `landing.js` en las páginas que lo cargan (inicio, planes y plataforma).
-3. Corre `python scripts/sincronizar_contacto.py`: reescribe los enlaces `wa.me` y el pie del blog, el teléfono de la
-   política de datos y el `telephone` del JSON-LD. Si lo olvidas, las pruebas de H-100 (`test_whatsapp.py`) y la CI
-   quedan en rojo nombrando cada página.
+3. Corre `python scripts/sincronizar_contacto.py`: reescribe las 41 copias del número en 12 páginas (inicio, planes,
+   plataforma, blog y política de datos): 23 enlaces `wa.me`, 16 teléfonos a la vista (tarjeta de contacto, pies y
+   política de datos) y 2 `telephone` del JSON-LD. No reescribe el saludo de los enlaces. Si lo olvidas, las pruebas
+   de H-100 (`test_whatsapp.py`) y la CI quedan en rojo nombrando cada página.
 (Si el número cambia, cambia también `NUMERO_OFICIAL` en `tests/estaticas/sitio.py`.)
 
 Opciones: `--raiz <carpeta>` (por omisión, la raíz de este repo) y `--comprobar` (no escribe; sale con 1 y lista

@@ -15,6 +15,9 @@ Interfaz del script (la fijan estas pruebas):
 	- Si no puede leer `CONTACTO` o `whatsappVisible` no es el mismo número que `whatsapp`: sale con 2 sin escribir.
 	- Lee `CONTACTO` con `sitio.analizar_contacto()` (el mismo analizador que las pruebas, criterio 7).
 
+[H-108] Desde H-108 inicio, planes y plataforma también traen el número en el HTML (7 `.js-wa`, `#wa-val` y
+`#foot-contact`): el script los ve en las 12 páginas sin lógica nueva (41 copias: 23 wa.me, 16 a la vista, 2 telephone).
+
 Todo corre sobre una COPIA temporal del repo (sin `.git`, `media/`, `dist/`, `_site/`): nunca toca el repo.
 El número nuevo de la mutación se arma en tiempo de ejecución (no queda escrito en las pruebas).
 """
@@ -41,10 +44,10 @@ NO_COPIAR = shutil.ignore_patterns(".git", "media", "dist", "_site", ".venv", "n
 _DIGITO = next(d for d in "0123" if "593" + d * 9 not in {sitio.NUMERO_OFICIAL, sitio.contacto()["whatsapp"]})
 NUEVO = "593" + _DIGITO * 9
 NUEVO_VISIBLE = "+593 " + " ".join((_DIGITO * 2, _DIGITO * 3, _DIGITO * 4))
-# Las 10 páginas con el número escrito a mano (H-106 «Qué hace hoy el código»).
+# [H-108] Las 12 páginas llevan el número escrito en el HTML (H-106: 10; H-108 suma planes y plataforma y, en el
+# inicio, los .js-wa, #wa-val y #foot-contact). Ya no hay páginas «sin número».
 BLOG = [sitio.ruta(p) for p in sitio.paginas() if sitio.ruta(p).startswith("/blog/")]
-CON_NUMERO = sorted(BLOG + ["/politica-de-datos/", "/"])
-SIN_NUMERO = ["/planes/", "/plataforma/"]
+CON_NUMERO = sorted(BLOG + ["/politica-de-datos/", "/", "/planes/", "/plataforma/"])
 SCRIPT_TAG = re.compile(r"<script\b[^>]*>")
 
 
@@ -161,11 +164,11 @@ class TestInterfaz(CopiaDelSitio):
 
 
 class TestReescribe(CopiaDelSitio):
-	# H-106 criterios 2 y 4 · las 28 copias cambian y NADA más cambia en todo el sitio
+	# H-106 criterios 2 y 4 · H-108 criterio 5 · las 41 copias cambian y NADA más cambia en todo el sitio
 	def test_2_reescribe_solo_las_copias_del_numero(self):
 		self.cambiar_contacto()
 		antes = foto(self.copia)
-		# Lo esperado: exactamente estas tres sustituciones en las 10 páginas; el resto del árbol, byte a byte igual.
+		# Lo esperado: exactamente estas tres sustituciones en las 12 páginas; el resto del árbol, byte a byte igual.
 		sustituciones = (
 			(f"wa.me/{self.viejo}?", f"wa.me/{NUEVO}?"),
 			(self.viejo_visible, NUEVO_VISIBLE),
@@ -179,8 +182,9 @@ class TestReescribe(CopiaDelSitio):
 				conteo[viejo] += texto.count(viejo)
 				texto = texto.replace(viejo, nuevo)
 			esperado[clave] = texto.encode("utf-8")
-		# Hoy: 16 wa.me del blog, 8 pies + 2 de la política, 2 JSON-LD = 28 (la historia dice «30»; el conteo real es 28).
-		self.assertEqual(list(conteo.values()), [16, 10, 2], "El sitio de partida no tiene las copias que describe H-106")
+		# [H-108] 16 wa.me del blog + 7 .js-wa = 23; 8 pies + 2 de la política + 3 #wa-val + 3 #foot-contact = 16;
+		# 2 JSON-LD. Total 41 (H-106 eran 28: [16, 10, 2]).
+		self.assertEqual(list(conteo.values()), [23, 16, 2], "El sitio de partida no tiene las copias que describe H-108")
 
 		self.sincronizar()
 
@@ -190,7 +194,7 @@ class TestReescribe(CopiaDelSitio):
 			k for k in antes
 			if despues[k][0] != esperado.get(k, antes[k][0])
 		]
-		self.assertEqual(distintos, [], "Archivos con cambios distintos de las 28 copias del número")
+		self.assertEqual(distintos, [], "Archivos con cambios distintos de las 41 copias del número")
 
 	# H-106 criterio 2 · los pies conservan el correo y el «·»
 	def test_2_pies_usan_whatsapp_visible_y_conservan_el_correo(self):
@@ -228,7 +232,7 @@ class TestReescribe(CopiaDelSitio):
 	# H-106 criterio 6 · sin scripts ni peticiones nuevas: las mismas etiquetas <script> en las 12 páginas
 	def test_6_mismas_etiquetas_script(self):
 		self.cambiar_contacto()
-		antes = {r: SCRIPT_TAG.findall(self.leer(r)) for r in CON_NUMERO + SIN_NUMERO}
+		antes = {r: SCRIPT_TAG.findall(self.leer(r)) for r in CON_NUMERO}
 		self.sincronizar()
 		for ruta, etiquetas in antes.items():
 			with self.subTest(pagina=ruta):
@@ -244,7 +248,7 @@ class TestMutacion(CopiaDelSitio):
 		self.assertEqual(proceso.returncode, 0, f"H-100 en rojo tras sincronizar:\n{proceso.stderr[-3000:]}")
 		self.assertNotIn(self.viejo, "".join(self.leer(r) for r in CON_NUMERO), "Quedó el número viejo")
 
-	# H-106 criterio 8 · control: sin correr el script, H-100 queda en rojo nombrando cada una de las 10 páginas
+	# H-106 criterio 8 · H-108 M6 · control: sin correr el script, H-100 queda en rojo nombrando cada una de las 12 páginas
 	# (pasa hoy: confirma que la regla que vigila al script ve cada página)
 	def test_8_sin_el_script_h100_queda_en_rojo_nombrando_cada_pagina(self):
 		self.cambiar_contacto()
@@ -258,7 +262,7 @@ class TestMutacion(CopiaDelSitio):
 	def test_8_reglas_de_h100_solo_ven_el_numero_nuevo(self):
 		self.cambiar_contacto()
 		self.sincronizar()
-		for ruta in CON_NUMERO + SIN_NUMERO:
+		for ruta in CON_NUMERO:
 			html = self.leer(ruta)
 			with self.subTest(pagina=ruta):
 				self.assertTrue(all(n == NUEVO for n in NUMERO_WA.findall(html)), NUMERO_WA.findall(html))
@@ -338,24 +342,25 @@ class TestLimites(CopiaDelSitio):
 	def test_4_no_toca_sh_wa_ni_placeholder(self):
 		self.cambiar_contacto()
 		def contar():
-			html = "".join(self.leer(r) for r in CON_NUMERO + SIN_NUMERO)
+			html = "".join(self.leer(r) for r in CON_NUMERO)
 			return html.count('id="sh-wa" href="#"'), html.count('placeholder="09XXXXXXXX"')
 		antes = contar()
 		self.assertTrue(all(antes), f"La copia no tiene #sh-wa o placeholder que vigilar: {antes}")
 		self.sincronizar()
 		self.assertEqual(contar(), antes)
 
-	# H-106 criterio 4 · no agrega números donde no había (inicio, planes y plataforma los pinta landing.js)
-	def test_4_no_agrega_numeros_donde_no_habia(self):
+	# H-106 criterio 4 · H-108 criterio 7 · no agrega números fuera de las copias esperadas: en cada una de las 12
+	# páginas, el mismo conteo de enlaces wa.me, teléfonos a la vista y `telephone` antes y después de sincronizar
+	def test_4_no_agrega_numeros_fuera_de_las_copias_esperadas(self):
 		self.cambiar_contacto()
-		antes = {r: self.leer(r) for r in SIN_NUMERO}
-		inicio = self.leer("/")
+		def contar(ruta):
+			html = self.leer(ruta)
+			return len(NUMERO_WA.findall(html)), len(TELEFONO.findall(sin_json_ld(html))), html.count('"telephone":')
+		antes = {r: contar(r) for r in CON_NUMERO}
 		self.sincronizar()
-		for ruta, html in antes.items():
+		for ruta, conteo in antes.items():
 			with self.subTest(pagina=ruta):
-				self.assertEqual(self.leer(ruta), html)
-		self.assertEqual(len(NUMERO_WA.findall(self.leer("/"))), len(NUMERO_WA.findall(inicio)))
-		self.assertEqual(len(TELEFONO.findall(self.leer("/"))), len(TELEFONO.findall(inicio)))
+				self.assertEqual(contar(ruta), conteo)
 
 
 class TestAnalizadorCompartido(CopiaDelSitio):
