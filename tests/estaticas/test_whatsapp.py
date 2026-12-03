@@ -45,6 +45,8 @@ def paginas_del_blog():
 
 
 class TestNumeroUnico(unittest.TestCase):
+	maxDiff = None  # H-108 M6: el rojo nombra cada página
+
 	# RN-1 · ADR 0003 · H-36 criterio 4 · H-100 criterio 3
 	def test_todo_enlace_de_whatsapp_usa_el_numero_de_contacto(self):
 		numero = sitio.contacto()["whatsapp"]
@@ -89,6 +91,8 @@ class TestNumeroUnico(unittest.TestCase):
 
 
 class TestNumeroVisible(unittest.TestCase):
+	maxDiff = None  # H-108 M6: el rojo nombra cada página
+
 	# H-100 criterio 2 · whatsapp.feature «el número visible es el mismo»
 	def test_whatsapp_visible_es_el_mismo_numero(self):
 		c = sitio.contacto()
@@ -126,6 +130,8 @@ class TestNumeroVisible(unittest.TestCase):
 
 
 class TestNumeroOficial(unittest.TestCase):
+	maxDiff = None  # H-108 M6: el rojo nombra cada página
+
 	# H-100 criterio 7 · whatsapp.feature «el número de contacto es el oficial»
 	def test_contacto_es_el_numero_oficial(self):
 		self.assertEqual(
@@ -150,6 +156,8 @@ class TestNumeroOficial(unittest.TestCase):
 
 
 class TestCompartirSinNumero(unittest.TestCase):
+	maxDiff = None  # H-108 M6: el rojo nombra cada página
+
 	# H-100 criterio 8 · borde de H-36: «compartir por WhatsApp» no lleva número (no manda el artículo a nuestro chat)
 	def test_sh_wa_sin_numero(self):
 		articulo_js = (sitio.RAIZ / "assets" / "js" / "articulo.js").read_text(encoding="utf-8")
