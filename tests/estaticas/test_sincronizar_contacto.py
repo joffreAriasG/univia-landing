@@ -36,9 +36,11 @@ NOMBRE = "sincronizar_contacto.py"
 SCRIPT = sitio.RAIZ / "scripts" / NOMBRE
 # Lo que no se copia al sitio temporal: historia de git, videos pesados y salidas del build.
 NO_COPIAR = shutil.ignore_patterns(".git", "media", "dist", "_site", ".venv", "node_modules", "__pycache__", ".claude")
-# Número de la mutación (criterio 8): «593» y nueve ceros, armado aquí para no escribirlo literal (la copia lo vuelve oficial).
-NUEVO = "593" + "0" * 9
-NUEVO_VISIBLE = "+593 " + " ".join(("0" * 2, "0" * 3, "0" * 4))
+# Número de la mutación (criterio 8): «593» y nueve dígitos iguales, armado aquí para no escribirlo literal. Siempre
+# distinto de NUMERO_OFICIAL y de CONTACTO (QA: si el repo ya usa «593» y nueve ceros, la mutación usa nueve unos).
+_DIGITO = next(d for d in "0123" if "593" + d * 9 not in {sitio.NUMERO_OFICIAL, sitio.contacto()["whatsapp"]})
+NUEVO = "593" + _DIGITO * 9
+NUEVO_VISIBLE = "+593 " + " ".join((_DIGITO * 2, _DIGITO * 3, _DIGITO * 4))
 # Las 10 páginas con el número escrito a mano (H-106 «Qué hace hoy el código»).
 BLOG = [sitio.ruta(p) for p in sitio.paginas() if sitio.ruta(p).startswith("/blog/")]
 CON_NUMERO = sorted(BLOG + ["/politica-de-datos/", "/"])
@@ -143,6 +145,19 @@ class TestInterfaz(CopiaDelSitio):
 		self.assertEqual(proceso.returncode, 0, proceso.stderr)
 		for opcion in ("--raiz", "--comprobar"):
 			self.assertIn(opcion, proceso.stdout)
+		# QA: la ayuda muestra los 3 pasos del docstring
+		for paso in ("1. ", "2. ", "3. ", "CONTACTO", "?v="):
+			self.assertIn(paso, proceso.stdout, f"--help no muestra {paso!r}")
+
+	def test_1_raiz_inexistente_sale_con_2(self):
+		script = self.copia / "scripts" / NOMBRE
+		self.assertTrue(script.exists(), f"No existe scripts/{NOMBRE} (H-106)")
+		proceso = subprocess.run(
+			[sys.executable, str(script), "--raiz", str(self.tmp / "no-existe")],
+			cwd=self.tmp, env=self.entorno(), capture_output=True, text=True, encoding="utf-8",
+		)
+		self.assertEqual(proceso.returncode, 2, proceso.stdout + proceso.stderr)
+		self.assertIn("no existe", proceso.stdout + proceso.stderr)
 
 
 class TestReescribe(CopiaDelSitio):
@@ -363,6 +378,17 @@ class TestAnalizadorCompartido(CopiaDelSitio):
 		self.assertEqual(proceso.returncode, 2, proceso.stdout + proceso.stderr)
 		self.assertIn("CONTACTO", proceso.stdout + proceso.stderr)
 		self.assertEqual(foto(self.copia), antes)
+
+	# QA: si una página no es UTF-8, sale con 2 nombrándola y no escribe NINGUNA (valida todas antes de escribir)
+	def test_7_pagina_no_utf8_sale_con_2_sin_escribir(self):
+		self.cambiar_contacto()
+		planes = archivo(self.copia, "/planes/")
+		planes.write_bytes(planes.read_bytes() + bytes([0xFF, 0xFE]))
+		antes = foto(self.copia)
+		proceso = self.correr()
+		self.assertEqual(proceso.returncode, 2, proceso.stdout + proceso.stderr)
+		self.assertIn("/planes/", proceso.stdout + proceso.stderr)
+		self.assertEqual(foto(self.copia), antes, "El script escribió páginas antes de fallar")
 
 	def test_7_visible_de_otro_numero_sale_con_2_sin_escribir(self):
 		self.cambiar_contacto(visible=self.viejo_visible, oficial=False)

@@ -83,11 +83,14 @@ def sincronizar_texto(html: str, numero: str, visible: str) -> tuple[str, list[s
 
 
 def main(argv: list[str] | None = None) -> int:
-	opciones = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+	opciones = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 	opciones.add_argument("--raiz", type=Path, default=REPO, help="raíz del sitio (por omisión, este repo)")
 	opciones.add_argument("--comprobar", action="store_true", help="no escribe: sale con 1 si hay desfase")
 	args = opciones.parse_args(argv)
 	raiz = args.raiz.resolve()
+	if not raiz.is_dir():
+		print(f"La carpeta no existe: {raiz}", file=sys.stderr)
+		return 2
 
 	try:
 		contacto = sitio.analizar_contacto((raiz / "assets" / "js" / "landing.js").read_text(encoding="utf-8"))
@@ -99,14 +102,22 @@ def main(argv: list[str] | None = None) -> int:
 		print(f"CONTACTO.whatsappVisible ({visible!r}) no es el mismo número que whatsapp ({numero!r})", file=sys.stderr)
 		return 2
 
-	desfases = []
+	# Primero se leen y validan TODAS las páginas; si una falla, no se escribe ninguna.
+	textos = {}
 	for pagina in paginas(raiz):
-		original = pagina.read_bytes().decode("utf-8")
+		try:
+			textos[pagina] = pagina.read_bytes().decode("utf-8")
+		except UnicodeDecodeError as error:
+			print(f"{ruta(pagina, raiz)}: la página no es UTF-8 ({error}); no se escribió nada", file=sys.stderr)
+			return 2
+	desfases, cambios = [], {}
+	for pagina, original in textos.items():
 		nuevo, hallados = sincronizar_texto(original, numero, visible)
-		if nuevo == original:
-			continue
-		desfases.append(f"{ruta(pagina, raiz)}: {', '.join(dict.fromkeys(hallados))}")
-		if not args.comprobar:
+		if nuevo != original:
+			desfases.append(f"{ruta(pagina, raiz)}: {', '.join(dict.fromkeys(hallados))}")
+			cambios[pagina] = nuevo
+	if not args.comprobar:
+		for pagina, nuevo in cambios.items():
 			pagina.write_bytes(nuevo.encode("utf-8"))
 
 	if args.comprobar:

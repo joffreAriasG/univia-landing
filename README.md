@@ -41,9 +41,10 @@ Datos de contacto y planes: al inicio de `assets/js/landing.js` (`CONTACTO`, `PL
 
 **Cambiar el número de WhatsApp (H-106):** nada se edita a mano en el HTML.
 1. Cambia `CONTACTO` (`whatsapp` y `whatsappVisible`) en `assets/js/landing.js` (y `NUMERO_OFICIAL` en `tests/estaticas/sitio.py`).
-2. Sube el `?v=` de `landing.js` en las páginas que lo cargan.
+2. Sube el `?v=` de `landing.js` en las 3 páginas que lo cargan: inicio, planes y plataforma.
 3. Corre `python scripts/sincronizar_contacto.py`: reescribe los enlaces y pies del blog, la política de datos y el
    `telephone` del JSON-LD. `--comprobar` solo revisa (sale con 1 si algo no coincide). Si lo olvidas, la CI queda en rojo.
+
 Horarios y feriados de la demo: al inicio de `assets/js/agenda.js` (`HORAS`, `DIAS`, `BLOQUEADOS`).
 
 ## Cookies y medición
