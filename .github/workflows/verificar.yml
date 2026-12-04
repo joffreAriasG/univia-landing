@@ -50,7 +50,7 @@ jobs:
       - name: Bajar la imagen de Playwright ${{ matrix.playwright }}
         id: imagen
         continue-on-error: true
-        run: python3 scripts/bajar_imagen.py --imagen "$IMAGEN" --intentos 3 --tope 1
+        run: python3 scripts/bajar_imagen.py --imagen "$IMAGEN" --intentos 3 --tope 90
       # --ipc=host: lo que pide Playwright para Chromium en Docker (/dev/shm de 64 MB se queda corto). --init: que
       # python no sea el PID 1 y no queden procesos zombis de Chromium.
       - name: Pruebas en navegador (grupo ${{ matrix.grupo }} de 5)
