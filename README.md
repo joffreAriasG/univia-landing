@@ -32,6 +32,7 @@ Para commits, usa el correo noreply de GitHub en vez del personal.
 | `media/` | Videos, portadas y logo (`logo-mask.png`, usado por todos los CSS) |
 | `scripts/verificar_sitio.py` | Revisión antes de publicar (también corre en cada PR) |
 | `scripts/sincronizar_contacto.py` | Copia el número de WhatsApp de `CONTACTO` a las páginas (H-106) |
+| `scripts/bajar_imagen.py` | En la CI, baja la imagen de Playwright con tope y reintentos (H-112) |
 
 Cada página es un `index.html` con su contenido y sus datos estructurados (JSON-LD); estilos y scripts comunes
 viven en `assets/`, así que una funcionalidad nueva se programa una sola vez. Las rutas son relativas

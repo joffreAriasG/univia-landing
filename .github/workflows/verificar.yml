@@ -32,11 +32,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # #104: imagen oficial de Playwright (Ubuntu 24.04 con Chromium, sus dependencias y fuentes ya instaladas): sin apt
-    # en cada corrida, que tardaba de 8 s a 6,5 min según el espejo. La imagen trae los navegadores pero no el paquete de
-    # Python, y los dos deben ser de la misma versión: se fija UNA vez, en `matrix.playwright`.
-    container:
-      image: mcr.microsoft.com/playwright/python:v${{ matrix.playwright }}-noble
-      options: --ipc=host  # lo que pide Playwright para Chromium en Docker (/dev/shm de 64 MB se queda corto)
+    # en cada corrida. La imagen trae los navegadores pero no el paquete de Python, y los dos deben ser de la misma
+    # versión: se fija UNA vez, en `matrix.playwright`.
+    # H-112: sin `container:`, que no admite tope ni reintento. La imagen la baja un paso propio
+    # (scripts/bajar_imagen.py: 90 s por intento, 3 intentos); si no puede, las mismas pruebas corren con Playwright
+    # instalado en el runner (respaldo).
+    env:
+      IMAGEN: mcr.microsoft.com/playwright/python:v${{ matrix.playwright }}-noble
     strategy:
       fail-fast: false
       matrix:
@@ -44,10 +46,32 @@ jobs:
         grupo: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
-      - name: Instalar Playwright ${{ matrix.playwright }} (ADR 0007)
-        run: python3 -m pip install --quiet --no-cache-dir --disable-pip-version-check --root-user-action=ignore "playwright==${{ matrix.playwright }}"
+      # Único paso que puede fallar sin tumbar el job: según su resultado corre la imagen o el respaldo.
+      - name: Bajar la imagen de Playwright ${{ matrix.playwright }}
+        id: imagen
+        continue-on-error: true
+        run: python3 scripts/bajar_imagen.py --imagen "$IMAGEN" --intentos 3 --tope 90
+      # --ipc=host: lo que pide Playwright para Chromium en Docker (/dev/shm de 64 MB se queda corto). --init: que
+      # python no sea el PID 1 y no queden procesos zombis de Chromium.
       - name: Pruebas en navegador (grupo ${{ matrix.grupo }} de 5)
-        run: python3 scripts/pruebas_navegador.py --grupo ${{ matrix.grupo }}/5
+        if: steps.imagen.outcome == 'success'
+        run: >
+          docker run --rm --init --ipc=host -v "$GITHUB_WORKSPACE:/w" -w /w "$IMAGEN" bash -c
+          'python3 -m pip install --quiet --no-cache-dir --disable-pip-version-check --root-user-action=ignore
+          "playwright==${{ matrix.playwright }}"
+          && python3 scripts/pruebas_navegador.py --grupo ${{ matrix.grupo }}/5'
+      # Respaldo. Venv porque el Python del runner rechaza instalar global (PEP 668). El tope cubre solo la instalación.
+      - name: Respaldo, instalar Playwright ${{ matrix.playwright }} en el runner
+        if: steps.imagen.outcome == 'failure'
+        timeout-minutes: 7
+        run: |
+          echo "respaldo: sin imagen, se instala Playwright en el runner"
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install --quiet --disable-pip-version-check "playwright==${{ matrix.playwright }}"
+          "$RUNNER_TEMP/venv/bin/python" -m playwright install --with-deps chromium
+      - name: Respaldo, pruebas en navegador (grupo ${{ matrix.grupo }} de 5)
+        if: steps.imagen.outcome == 'failure'
+        run: $RUNNER_TEMP/venv/bin/python scripts/pruebas_navegador.py --grupo ${{ matrix.grupo }}/5
 
   verificar:
     needs: [sitio, navegador]
