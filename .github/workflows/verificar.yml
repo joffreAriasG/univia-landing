@@ -45,7 +45,10 @@ jobs:
         playwright: ["1.65.3"]  # versión exacta; al subirla, cambia también la de tu .venv local
         grupo: [1, 2, 3, 4, 5]
     steps:
+      # Sin token en .git/config: el workspace se monta dentro del contenedor (revisor, advertencia 3).
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       # Único paso que puede fallar sin tumbar el job: según su resultado corre la imagen o el respaldo.
       - name: Bajar la imagen de Playwright ${{ matrix.playwright }}
         id: imagen
@@ -66,6 +69,8 @@ jobs:
         timeout-minutes: 7
         run: |
           echo "respaldo: sin imagen, se instala Playwright en el runner"
+          # Si bajar_imagen.py se cayó antes de escribir el resumen, lo deja dicho aquí (revisor, advertencia 2).
+          grep -qs "respaldo" "$GITHUB_STEP_SUMMARY" || echo "Playwright por la vía: respaldo" >> "$GITHUB_STEP_SUMMARY"
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/python" -m pip install --quiet --disable-pip-version-check "playwright==${{ matrix.playwright }}"
           "$RUNNER_TEMP/venv/bin/python" -m playwright install --with-deps chromium

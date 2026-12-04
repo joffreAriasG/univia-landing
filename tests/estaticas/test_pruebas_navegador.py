@@ -243,6 +243,22 @@ class TestBajadaDeLaImagen(unittest.TestCase):
 		self.assertRegex(paso, r"(\s-w|--workdir)[ =]")
 		self.assertNotRegex(paso, r"\s(-u|--user)[ =]", "como root, igual que con container:")
 
+	def test_con_la_imagen_una_instalacion_fallida_no_deja_verde_sin_pruebas(self):
+		# Revisor de H-112, advertencia 1: si pip falla, las pruebas se saltan (SkipTest) y el runner da OK.
+		# El `&&` corta antes; un `;`, `||` o `|| true` dejaría el job en verde sin haber probado nada.
+		comando = self.paso("docker run", self.IMAGEN_OK).split("bash -c", 1)[1]
+		self.assertRegex(comando, r'"playwright==\$\{\{ matrix\.playwright \}\}"\s*&&\s*python3 scripts/pruebas_navegador\.py')
+		self.assertNotIn("||", comando)
+		self.assertNotIn(";", comando)
+
+	def test_el_respaldo_escribe_respaldo_en_el_resumen(self):
+		# Revisor de H-112, advertencia 2: si el script de bajada se cae, solo el paso de respaldo lo deja dicho.
+		self.assertRegex(self.paso("--with-deps", self.SIN_IMAGEN), r'respaldo.*>>\s*"\$GITHUB_STEP_SUMMARY"')
+
+	def test_el_checkout_del_navegador_no_guarda_el_token(self):
+		# Revisor de H-112, advertencia 3: el workspace se monta en Docker; sin token en .git/config.
+		self.assertRegex(_job_navegador(), r"uses: actions/checkout@v4\s+with:\s+persist-credentials: false")
+
 	def test_el_respaldo_instala_en_un_venv_con_tope_de_7_min(self):
 		paso = self.paso("--with-deps", self.SIN_IMAGEN)
 		self.assertRegex(paso, r"(?m)^\s+timeout-minutes: 7$")
