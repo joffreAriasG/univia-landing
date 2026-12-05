@@ -6,8 +6,14 @@ CSS y JS del sitio tenga su entrada) y que `verificar.yml` fije la versión de P
 
 import fnmatch
 import importlib.util
+import os
 import re
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 from tests.estaticas import sitio
 
@@ -251,9 +257,21 @@ class TestBajadaDeLaImagen(unittest.TestCase):
 		self.assertNotIn("||", comando)
 		self.assertNotIn(";", comando)
 
-	def test_el_respaldo_escribe_respaldo_en_el_resumen(self):
-		# Revisor de H-112, advertencia 2: si el script de bajada se cae, solo el paso de respaldo lo deja dicho.
-		self.assertRegex(self.paso("--with-deps", self.SIN_IMAGEN), r'respaldo.*>>\s*"\$GITHUB_STEP_SUMMARY"')
+	def test_el_respaldo_escribe_en_el_resumen_solo_si_el_script_no_lo_hizo(self):
+		# H-114, criterio 2: GITHUB_STEP_SUMMARY es un archivo por paso, así que un `grep` nunca ve lo que escribió el
+		# script en el suyo. Lo que sí cruza de paso es su salida `via`: vacía = se cayó antes de escribirla.
+		job = _job_navegador().replace("\\\n", " ")
+		self.assertNotRegex(job, r"grep[^\n]*GITHUB_STEP_SUMMARY")
+		escribe = re.compile(r'echo "Playwright por la vía: respaldo"\s*>>\s*"?\$\{?GITHUB_STEP_SUMMARY\}?"?')
+		self.assertEqual(job.count("Playwright por la vía: respaldo"), 1, "una sola escritura en el job")
+		paso = self.paso("Playwright por la vía: respaldo", self.SIN_IMAGEN)
+		linea = next(l.strip() for l in paso.splitlines() if "Playwright por la vía: respaldo" in l)
+		self.assertRegex(linea, escribe)
+		# Se acepta la condición en la propia línea ([ -z … ] && · [ -n … ] ||) o en el `if:` del paso.
+		via = r'"\$\{\{ steps\.imagen\.outputs\.via \}\}"'
+		en_la_linea = re.match(rf"(\[ -z {via} \] &&|\[ -n {via} \] \|\|)\s*echo ", linea)
+		en_el_if = re.search(r"(?m)^\s*if: steps\.imagen\.outcome == 'failure' && steps\.imagen\.outputs\.via == ''$", paso)
+		self.assertTrue(en_la_linea or en_el_if, f"falta condicionar a steps.imagen.outputs.via vacío: {linea}")
 
 	def test_el_checkout_del_navegador_no_guarda_el_token(self):
 		# Revisor de H-112, advertencia 3: el workspace se monta en Docker; sin token en .git/config.
@@ -278,6 +296,88 @@ class TestBajadaDeLaImagen(unittest.TestCase):
 	def test_el_tope_del_job_queda_como_red_final(self):
 		self.assertRegex(_job_navegador(), r"(?m)^    timeout-minutes: 15$")
 		self.paso("scripts/bajar_imagen.py")  # 15 min nunca es el tope de la bajada: la tiene el script
+
+
+MOTIVO = "falta el navegador de mentira"
+# Módulos de navegador de mentira (sin Playwright). El primero se salta como lo hace servidor.py: en `setUpClass`.
+SALTA_LA_CLASE = f"""import unittest
+
+
+class Prueba(unittest.TestCase):
+	@classmethod
+	def setUpClass(cls):
+		raise unittest.SkipTest("{MOTIVO}")
+
+	def test_algo(self):
+		pass
+"""
+SALTA_UNA_PRUEBA = f"""import unittest
+
+
+class Prueba(unittest.TestCase):
+	def test_pasa(self):
+		pass
+
+	def test_se_salta(self):
+		raise unittest.SkipTest("{MOTIVO}")
+"""
+SIN_SALTOS = """import unittest
+
+
+class Prueba(unittest.TestCase):
+	def test_pasa(self):
+		pass
+"""
+
+
+class TestSaltadasEnLaCI(unittest.TestCase):
+	"""H-114, criterio 3: con `--grupo` (la CI) una prueba saltada es una falla; en local siguen como hoy.
+
+	Corre una copia del runner en un árbol temporal que solo tiene el módulo de mentira.
+	"""
+
+	def correr(self, modulo: str, *args: str) -> tuple[int, str]:
+		temporal = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+		self.addCleanup(temporal.cleanup)
+		raiz = Path(temporal.name)
+		(raiz / "scripts").mkdir()
+		shutil.copy(RUNNER, raiz / "scripts" / RUNNER.name)
+		navegador = raiz / "tests" / "navegador"
+		navegador.mkdir(parents=True)
+		for archivo, texto in ((raiz / "tests" / "__init__.py", ""), (navegador / "__init__.py", ""),
+		                       (navegador / "test_de_mentira.py", modulo)):
+			archivo.write_text(texto, encoding="utf-8")
+		proc = subprocess.run(
+			[sys.executable, str(raiz / "scripts" / RUNNER.name), *args], cwd=raiz, capture_output=True, text=True,
+			encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONUTF8="1"), timeout=60,
+		)
+		salida = proc.stdout + proc.stderr
+		self.assertIn("test_de_mentira", salida, "el runner no llegó a correr el módulo de mentira")
+		return proc.returncode, salida
+
+	def assert_falla_por_saltada(self, modulo: str):
+		codigo, salida = self.correr(modulo, "--grupo", "1/1")
+		self.assertEqual(codigo, 1, salida)
+		self.assertIn(f"saltada en la CI: {MOTIVO}", salida)
+
+	def test_en_la_ci_una_prueba_saltada_es_una_falla(self):
+		self.assert_falla_por_saltada(SALTA_UNA_PRUEBA)
+
+	def test_en_la_ci_una_clase_saltada_en_setupclass_es_una_falla(self):
+		self.assert_falla_por_saltada(SALTA_LA_CLASE)
+
+	def test_en_local_los_saltos_siguen_en_verde(self):
+		for modulo in (SALTA_UNA_PRUEBA, SALTA_LA_CLASE):
+			with self.subTest(modulo=modulo):
+				codigo, salida = self.correr(modulo, "--procesos", "1")
+				self.assertEqual(codigo, 0, salida)
+				self.assertIn("1 saltadas", salida)
+				self.assertNotIn("saltada en la CI", salida)
+
+	def test_en_la_ci_sin_saltos_sigue_en_verde(self):
+		codigo, salida = self.correr(SIN_SALTOS, "--grupo", "1/1")
+		self.assertEqual(codigo, 0, salida)
+		self.assertNotIn("saltada", salida)
 
 
 if __name__ == "__main__":
