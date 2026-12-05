@@ -6,6 +6,7 @@ Interfaz de `scripts/bajar_imagen.py`:
   Salida 0 = imagen bajada; salida 3 = fallaron todos los intentos (corre el respaldo).
   Una línea por intento: `intento 1/3: 1.0 s -> bien|tope|error`.
   Si existe GITHUB_STEP_SUMMARY, agrega al final de ese archivo la vía usada: `imagen (intento n)` o `respaldo`.
+  H-114: si existe GITHUB_OUTPUT, agrega `via=imagen` o `via=respaldo`.
 """
 
 import os
@@ -50,11 +51,14 @@ class PruebaDeBajada(unittest.TestCase):
 		self.falso.write_text(PULL_FALSO, encoding="utf-8")
 		self.resumen = self.carpeta / "resumen.md"
 
-	def bajar(self, plan: str, *, tope: int = 10, con_resumen: bool = True, comando: list[str] | None = None):
+	def bajar(self, plan: str, *, tope: int = 10, con_resumen: bool = True, comando: list[str] | None = None,
+	          con_salida: Path | None = None):
 		entorno = {k: v for k, v in os.environ.items() if not k.startswith("GITHUB_")}
 		entorno["PYTHONIOENCODING"] = "utf-8"
 		if con_resumen:
 			entorno["GITHUB_STEP_SUMMARY"] = str(self.resumen)
+		if con_salida:
+			entorno["GITHUB_OUTPUT"] = str(con_salida)
 		comando = comando or [sys.executable, str(self.falso), str(self.carpeta), plan]
 		inicio = time.monotonic()
 		proc = subprocess.run(
@@ -75,6 +79,38 @@ class PruebaDeBajada(unittest.TestCase):
 	def via(self) -> str:
 		self.assertTrue(self.resumen.exists(), "no escribió en GITHUB_STEP_SUMMARY\n" + self.salida)
 		return self.resumen.read_text(encoding="utf-8").strip().splitlines()[-1]
+
+
+class TestSalidaDelPaso(PruebaDeBajada):
+	"""H-114 (criterio 1): además del resumen, deja `via=imagen|respaldo` en GITHUB_OUTPUT para el flujo."""
+
+	def setUp(self):
+		super().setUp()
+		self.salidas = self.carpeta / "github_output.txt"
+
+	def lineas_de_salida(self) -> list[str]:
+		self.assertTrue(self.salidas.exists(), "no escribió en GITHUB_OUTPUT\n" + self.salida)
+		return self.salidas.read_text(encoding="utf-8").splitlines()
+
+	def test_con_la_imagen_escribe_via_imagen(self):
+		self.assertEqual(self.bajar("fallo,ok", con_salida=self.salidas), 0, self.salida)
+		self.assertEqual(self.lineas_de_salida(), ["via=imagen"])
+		self.assertIn("imagen (intento 2)", self.via())  # el resumen sigue como en H-112
+
+	def test_sin_la_imagen_escribe_via_respaldo(self):
+		self.assertEqual(self.bajar("fallo,fallo,fallo", con_salida=self.salidas), RESPALDO, self.salida)
+		self.assertEqual(self.lineas_de_salida(), ["via=respaldo"])
+		self.assertIn("respaldo", self.via())
+
+	def test_la_salida_se_agrega_sin_borrar_lo_que_habia(self):
+		self.salidas.write_text("previa=1\n", encoding="utf-8")
+		self.assertEqual(self.bajar("ok", con_salida=self.salidas), 0, self.salida)
+		self.assertEqual(self.lineas_de_salida(), ["previa=1", "via=imagen"])
+
+	def test_sin_github_output_tambien_funciona(self):
+		self.assertEqual(self.bajar("ok"), 0, self.salida)
+		self.assertNotIn("Traceback", self.salida)
+		self.assertFalse(self.salidas.exists())
 
 
 class TestBajarImagen(PruebaDeBajada):

@@ -10,6 +10,8 @@ argumento.
 
 Por cada intento imprime `intento n/N: s.s s -> bien|tope|error`. Al vencer el tope mata al cliente del pull. Si existe
 `GITHUB_STEP_SUMMARY`, agrega la vía usada: `imagen (intento n)` o `respaldo`.
+H-114: si existe `GITHUB_OUTPUT`, agrega `via=imagen` o `via=respaldo` (cada paso tiene su propio resumen, pero la
+salida sí la ven los pasos siguientes).
 
 Sale con 0 si bajó la imagen, con 3 si fallaron todos los intentos y con 2 si los argumentos no sirven. No se publica:
 `scripts` está en `FUERA` de `build_produccion.py`.
@@ -65,6 +67,9 @@ def main() -> int:
 	if resumen := os.environ.get("GITHUB_STEP_SUMMARY"):
 		with open(resumen, "a", encoding="utf-8") as archivo:
 			archivo.write(f"Playwright por la vía: {via}\n")
+	if salida := os.environ.get("GITHUB_OUTPUT"):
+		with open(salida, "a", encoding="utf-8") as archivo:
+			archivo.write(f"via={'imagen' if intento else 'respaldo'}\n")
 	return 0 if intento else SIN_IMAGEN
 
 
