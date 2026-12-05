@@ -18,6 +18,9 @@ de Python con un solo Chromium y un solo servidor (servidor.py). Las pruebas son
 `--cambios [ref]` (#104, para trabajar en local; la CI siempre corre todo): junta `git diff --name-only ref...HEAD`
 con lo que no tiene commit (incluso archivos nuevos) y elige los módulos con la tabla `AFECTA` (ver allí la regla).
 
+Con `--grupo` (la CI) una prueba saltada cuenta como falla (`saltada en la CI: <motivo>`): si falta Playwright, las
+pruebas se saltan con SkipTest y el runner daría verde sin probar nada (H-114). Sin `--grupo`, los saltos siguen como hoy.
+
 Imprime un resumen por módulo (OK, FAILED o ERROR y segundos) y sale con código 1 si algo falla.
 """
 
@@ -291,8 +294,11 @@ def repartir(lista: list[str], n: int) -> list[list[str]]:
 	return grupos
 
 
-def correr_interno(lista: list[str]) -> int:
-	"""Corre las unidades en este proceso (un Chromium para todas) e imprime una línea `MARCA` por unidad."""
+def correr_interno(lista: list[str], estricto: bool = False) -> int:
+	"""Corre las unidades en este proceso (un Chromium para todas) e imprime una línea `MARCA` por unidad.
+
+	`estricto` (modo CI, H-114): toda prueba saltada, incluida una clase saltada en `setUpClass`, es una falla.
+	"""
 	sys.path.insert(0, str(RAIZ))
 	os.chdir(RAIZ)
 	algo_falla = False
@@ -301,9 +307,12 @@ def correr_interno(lista: list[str]) -> int:
 		try:
 			suite = unittest.defaultTestLoader.loadTestsFromName(f"{PAQUETE}.{unidad}")
 			resultado = unittest.TextTestRunner(stream=sys.stdout, verbosity=1).run(suite)
+			if estricto:
+				for prueba, motivo in resultado.skipped:
+					print(f"FALLA: {prueba}: saltada en la CI: {motivo}", flush=True)
 			if resultado.errors:
 				estado = "ERROR"
-			elif resultado.failures or resultado.unexpectedSuccesses:
+			elif resultado.failures or resultado.unexpectedSuccesses or (estricto and resultado.skipped):
 				estado = "FAILED"
 			else:
 				estado = "OK"
@@ -315,14 +324,14 @@ def correr_interno(lista: list[str]) -> int:
 	return 1 if algo_falla else 0
 
 
-def correr_grupo(numero: int, lista: list[str], tope: float, en_vivo: bool) -> tuple[int, list[tuple], str, float]:
+def correr_grupo(numero: int, lista: list[str], tope: float, en_vivo: bool, estricto: bool = False) -> tuple[int, list[tuple], str, float]:
 	"""Corre un grupo en su propio proceso. Si pasa de `tope` segundos, lo detiene y lo marca como ERROR.
 
 	`en_vivo`: imprime la salida a medida que llega (con un solo grupo); si no, se guarda y se muestra si algo falla.
 	"""
 	inicio = time.monotonic()
 	entorno = dict(os.environ, PYTHONUTF8="1", PYTHONUNBUFFERED="1")
-	proc = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--interno", *lista], cwd=RAIZ, env=entorno,
+	proc = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), *(["--estricto"] if estricto else []), "--interno", *lista], cwd=RAIZ, env=entorno,
 	                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
 	vencio = threading.Event()
 
@@ -359,10 +368,11 @@ def main() -> int:
 	ap.add_argument("--listar", action="store_true", help="muestra los grupos (y cuántas pruebas hay) y sale")
 	ap.add_argument("--cambios", nargs="?", const="origin/main", metavar="REF",
 	                help="solo los módulos afectados por lo que cambió desde REF (por defecto, origin/main) y lo que no tiene commit")
+	ap.add_argument("--estricto", action="store_true", help=argparse.SUPPRESS)  # lo pasa --grupo al proceso de cada grupo
 	ap.add_argument("--interno", nargs="+", help=argparse.SUPPRESS)
 	args = ap.parse_args()
 	if args.interno:
-		return correr_interno(args.interno)
+		return correr_interno(args.interno, args.estricto)
 
 	sys.path.insert(0, str(RAIZ))
 	todas = unidades()
@@ -406,7 +416,7 @@ def main() -> int:
 	filas, fallaron = [], []
 	with concurrent.futures.ThreadPoolExecutor(max_workers=len(grupos)) as ejecutor:
 		en_vivo = len(grupos) == 1
-		trabajos = [ejecutor.submit(correr_grupo, numero, lista, args.tope, en_vivo) for numero, lista in grupos.items()]
+		trabajos = [ejecutor.submit(correr_grupo, numero, lista, args.tope, en_vivo, bool(args.grupo)) for numero, lista in grupos.items()]
 		for trabajo in concurrent.futures.as_completed(trabajos):
 			numero, suyas, texto, segundos = trabajo.result()
 			print(f"Grupo {numero} terminó en {segundos:.0f} s", flush=True)
