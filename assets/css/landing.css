@@ -136,6 +136,7 @@ section.block{padding-block:88px}
 .sec-head h2{font-size:clamp(1.75rem,3.2vw,2.5rem);font-weight:500;letter-spacing:-.02em;margin-top:12px}
 .sec-head p{color:var(--muted);margin-top:14px;font-size:1.06rem}
 @media (max-width:600px){section.block{padding-block:56px}.sec-head{margin-bottom:28px}.band .wrap{padding-block:52px}}
+@media (max-width:480px){section.block{padding-block:48px}}
 
 /* Qué hacemos */
 .pillars{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink)}
@@ -438,6 +439,7 @@ form.lead{padding:28px;border:1px solid var(--line);border-radius:18px;backgroun
 #result-acciones{display:flex;flex-wrap:wrap;gap:8px}
 .result pre{margin:0;white-space:pre-wrap;font:400 .85rem var(--f-body);color:var(--muted);max-height:180px;overflow:auto}
 @media (max-width:900px){.contact{grid-template-columns:1fr}.contact > div:first-child{display:contents}.contact .direct{order:2;margin-top:0}}
+@media (max-width:480px){.contact{gap:24px}}
 @media (max-width:560px){form.lead{grid-template-columns:1fr;padding:20px}}
 
 /* Botón flotante de WhatsApp */

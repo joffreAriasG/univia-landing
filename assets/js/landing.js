@@ -324,7 +324,7 @@
       e.preventDefault();
       if(espera)return; // ya hay un envío esperando respuesta
       if(!validar()){var bad=form.querySelector('.bad input, .bad select');if(bad)bad.focus();return;}
-      if(form.elements.sitio_web.value||Date.now()-cargada<3000){txtRes().textContent='Recibimos tu solicitud.';document.getElementById('result').hidden=false;return;}
+      if(form.elements.sitio_web.value||Date.now()-cargada<3000){txtRes().textContent='Recibimos tu solicitud.';document.getElementById('result').hidden=false;document.getElementById('result').classList.remove('falla');document.getElementById('result-msg').hidden=true;document.getElementById('result-acciones').hidden=true;document.getElementById('copy-msg').onclick=null;return;}
       var g=function(k){return form.elements[k].value.trim();};
       var cita=window.__agenda?window.__agenda.valor():null;
       var codigo=nuevoCodigo();

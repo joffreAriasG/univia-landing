@@ -6,6 +6,7 @@ Revisión: specs/diseno/paginas-2026-12-01.md (repo privado univia-landing-specs
 import unittest
 
 from tests.estaticas import sitio
+from tests.navegador.erp_simulado import PruebaConErpSimulado
 from tests.navegador.servidor import PruebaEnNavegador
 
 
@@ -39,11 +40,19 @@ class TestInicioMovil(PruebaEnNavegador):
 		self.assertIn(fondo, ("rgba(0, 0, 0, 0)", "transparent"), "La oferta sigue siendo una tarjeta oscura")
 
 	# #62 · hallazgo 4 · el calendario empieza antes de 7.000 px
+	# [H-118 criterio 1] Ampliada (cambio a una prueba aprobada, autorizado en la parada 1 de H-118): antes solo medía a
+	# 375 y sin holgura (pasaba por 28 px). Ahora mide a 360 y 375, en mensual, con 40 y 80 px de holgura. Motivo: a 360 px
+	# (Android común) el calendario ya empezaba en 7.028 y nadie lo vigilaba.
 	def test_calendario_antes_de_7000(self):
-		p = self.abrir("/")
-		p.wait_for_function("document.querySelectorAll('#plans .plan').length === 4")
-		y = p.evaluate("document.getElementById('agenda').getBoundingClientRect().top + scrollY")
-		self.assertLess(y, 7000, f"El calendario empieza a {y:.0f} px")
+		for ancho, alto, holgura in ((360, 800, 40), (375, 812, 80)):
+			with self.subTest(ancho=ancho):
+				self.pagina = self.contexto.new_page()
+				self.pagina.set_viewport_size({"width": ancho, "height": alto})
+				p = self.abrir("/")
+				p.wait_for_function("document.querySelectorAll('#plans .plan').length === 4")
+				p.evaluate("document.fonts.ready.then(() => true)")
+				y = p.evaluate("document.getElementById('agenda').getBoundingClientRect().top + scrollY")
+				self.assertLess(y, 7000 - holgura, f"A {ancho} px el calendario empieza a {y:.0f} px (tope {7000 - holgura}: 7.000 menos {holgura} de holgura)")
 
 	# #62 · hallazgo 4 · 6 o 7 preguntas visibles y «Ver todas» muestra el resto
 	def test_preguntas_resumidas(self):
@@ -202,6 +211,70 @@ class TestToqueMovil(PruebaEnNavegador):
 				self.assertTrue(medidas, "No se encontraron elementos")
 				chicos = [m for m in medidas if min(m) < 44]
 				self.assertEqual(chicos, [], f"Miden menos de 44 px: {chicos}")
+
+
+PAGINAS_CON_CONTACTO = ("/", "/planes/", "/plataforma/")
+
+
+class TestContactoEnCelular(PruebaEnNavegador):
+	"""H-118 criterio 7 · menos aire en `.contact` en ≤ 480 px y el párrafo de contacto en 2 renglones."""
+
+	ALTO = 800
+
+	def medir(self, camino: str, ancho: int):
+		self.pagina = self.contexto.new_page()
+		self.pagina.set_viewport_size({"width": ancho, "height": self.ALTO})
+		p = self.abrir(camino)
+		p.evaluate("document.fonts.ready.then(() => true)")
+		return p
+
+	def test_gap_de_24_px_hasta_480(self):
+		for camino in PAGINAS_CON_CONTACTO:
+			for ancho in (360, 375, 480):
+				with self.subTest(pagina=camino, ancho=ancho):
+					gap = self.medir(camino, ancho).evaluate(
+						"(() => { const s = getComputedStyle(document.querySelector('.contact')); return [s.rowGap, s.columnGap]; })()")
+					self.assertEqual(gap, ["24px", "24px"], f"`.contact` tiene gap {gap} a {ancho} px")
+
+	def test_gap_sin_cambio_desde_481(self):
+		for camino in PAGINAS_CON_CONTACTO:
+			for ancho in (481, 768, 1440):
+				with self.subTest(pagina=camino, ancho=ancho):
+					gap = self.medir(camino, ancho).evaluate(
+						"(() => { const s = getComputedStyle(document.querySelector('.contact')); return [s.rowGap, s.columnGap]; })()")
+					self.assertEqual(gap, ["48px", "48px"], f"`.contact` cambió su gap a {ancho} px: {gap}")
+
+	def test_parrafo_de_contacto_en_2_renglones(self):
+		for camino in PAGINAS_CON_CONTACTO:
+			for ancho in (360, 375):
+				with self.subTest(pagina=camino, ancho=ancho):
+					renglones = self.medir(camino, ancho).evaluate(
+						"""() => { const p = document.querySelector('#contacto .sec-head p'), r = document.createRange();
+							r.selectNodeContents(p);
+							return new Set([...r.getClientRects()].filter(x => x.width > 0).map(x => Math.round(x.top))).size; }""")
+					self.assertEqual(renglones, 2, f"El párrafo de contacto ocupa {renglones} renglones a {ancho} px")
+
+
+class TestAgendaEnElFormulario(PruebaConErpSimulado):
+	"""H-118 criterio 2 (regresión) · el calendario conserva su posición dentro del formulario y sus días miden 44 px o más."""
+
+	def test_margenes_de_la_agenda_y_dias_de_44_px(self):
+		for ancho, margen in ((375, 21), (768, 29), (1440, 29)):
+			for camino in PAGINAS_CON_CONTACTO:
+				with self.subTest(pagina=camino, ancho=ancho):
+					self.pagina = self.contexto.new_page()
+					self.pagina.set_viewport_size({"width": ancho, "height": 900})
+					self.erp()
+					self.abrir_con_agenda(camino + "?prueba=1")
+					m = self.pagina.evaluate(
+						"""() => { const f = document.getElementById('lead').getBoundingClientRect(),
+							a = document.getElementById('agenda').getBoundingClientRect(),
+							d = [...document.querySelectorAll('#agenda .ag-dia')].map(e => e.getBoundingClientRect());
+							return {izq: a.left - f.left, der: f.right - a.right, arriba: a.top - f.top,
+								dia_min: Math.min(...d.map(x => Math.min(x.width, x.height)))}; }""")
+					for lado in ("izq", "der", "arriba"):
+						self.assertAlmostEqual(m[lado], margen, delta=0.5, msg=f"Margen {lado} de la agenda: {m[lado]} px (esperado {margen})")
+					self.assertGreaterEqual(m["dia_min"], 44, "Hay días de la agenda de menos de 44 px")
 
 
 if __name__ == "__main__":
