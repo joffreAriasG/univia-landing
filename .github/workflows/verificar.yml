@@ -71,9 +71,10 @@ jobs:
           echo "respaldo: sin imagen, se instala Playwright en el runner"
           # El resumen es un archivo por paso: lo que escribió bajar_imagen.py no se ve aquí. Su salida `via` sí cruza;
           # vacía = el script se cayó antes de escribirla, y lo dejamos dicho.
-          [ -z "${{ steps.imagen.outputs.via }}" ] && echo "Playwright por la vía: respaldo" >> "$GITHUB_STEP_SUMMARY"
+          [ -n "${{ steps.imagen.outputs.via }}" ] || echo "Playwright por la vía: respaldo" >> "$GITHUB_STEP_SUMMARY"
           python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/python" -m pip install --quiet --disable-pip-version-check "playwright==${{ matrix.playwright }}"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install --quiet --disable-pip-version-check \
+            "playwright==${{ matrix.playwright }}"
           "$RUNNER_TEMP/venv/bin/python" -m playwright install --with-deps chromium
       - name: Respaldo, pruebas en navegador (grupo ${{ matrix.grupo }} de 5)
         if: steps.imagen.outcome == 'failure'
