@@ -44,7 +44,9 @@ class TestBloqueEmpresas(unittest.TestCase):
 		self.assertIsNotNone(bloque, "Falta el bloque id=\"empresas\"")
 		self.assertIn('href="#agenda"', bloque.group(1))
 		self.assertIn("<h3>Univia One, para empresas grandes.</h3>", bloque.group(1), "No es el título del redactor")
-		for prohibido in ("consolida", "ilimitad", "varias empresas", "servidor dedicado", *SECTORES):
+		# [H-116] «salud» y «educación» salen de lo prohibido: #empresas nombra los módulos por industria de One (superada
+		# H-68B criterio 2); «agricultura» y lo demás siguen prohibidos.
+		for prohibido in ("consolida", "ilimitad", "varias empresas", "servidor dedicado", "agricultura"):
 			self.assertNotIn(prohibido, bloque.group(1).lower())
 
 

@@ -123,7 +123,7 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background
 .row > *{min-width:0}
 .row .n{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .row .amt{font-variant-numeric:tabular-nums;font-weight:600}
-.pill{font:600 .7rem var(--f-body);padding:.25em .6em;border-radius:999px;background:var(--accent);color:#262626;white-space:nowrap}
+.pill{font:600 .7rem var(--f-body);padding:.25em .6em;border-radius:999px;background:var(--accent);color:#262626}
 .pill.wait{background:color-mix(in srgb, var(--muted) 18%, transparent);color:var(--muted)}
 .ats{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-radius:10px;background:var(--bg);font-size:.85rem}
 .ats b{font-weight:600}
@@ -232,32 +232,40 @@ section.block{padding-block:88px}
 .plan .pronto-titulo{margin:4px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:.85rem;font-weight:600}
 .plan ul.pronto{border-top:0;padding-top:0;margin-top:-8px;color:var(--muted)}
 .plan ul.pronto li::before{background:transparent;border:1.5px solid var(--muted)}
+.plan .pronto-cierre{margin:-8px 0 0;font-size:.82rem;line-height:1.4;color:var(--muted)}
+.table-wrap{position:relative}
+#plan-table td.no{color:var(--muted)}
+#plan-table .ind-et{display:inline-block;margin-bottom:4px;padding:1px 8px;border:1px dashed var(--muted);border-radius:999px;font-size:.75rem;color:var(--muted)}
+#plan-table .ind-lista{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.perfil li.pronto{color:var(--muted)}
 .plan .btn{margin-top:auto;width:100%}
 @media (max-width:1000px){.plans{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.plans{grid-template-columns:1fr}.plan .for,.price small{min-height:0}}
 /* H-50 · H-TAR · H-DIS: landing.js llena #plans después de pintar; se reserva su alto por tramos (el mínimo real de cada tramo
-   en /planes/ menos 4 px, medido cada 1 px de 300 a 1920 el 2026-12-01 con H-78 y H-79 puestas, una sola vez) para que lo de abajo
+   en /planes/ menos 4 px, medido cada 1 px de 300 a 1500 el 2026-12-05 con H-78, H-79 y H-116 puestas) para que lo de abajo
    salte como mucho unos 35 px y nunca quede hueco. El inicio comparte estos valores desde 762 px; debajo, #planes #plans los anula.
    Si cambian las tarjetas, volver a medir y ajustar con tests/navegador/test_planes_sin_saltos.py y test_planes_tarjeta_v4.py */
 #plans{min-height:976px}
 @media (max-width:1439px){#plans{min-height:1021px}}
-@media (max-width:1018px){#plans{min-height:1066px}}
+@media (max-width:1062px){#plans{min-height:1055px}}
+@media (max-width:1001px){#plans{min-height:1091px}}
 @media (max-width:1000px){#plans{min-height:1627px}}
 @media (max-width:892px){#plans{min-height:1674px}}
 @media (max-width:707px){#plans{min-height:1721px}}
 @media (max-width:672px){#plans{min-height:1768px}}
 @media (max-width:644px){#plans{min-height:1810px}}
 @media (max-width:622px){#plans{min-height:1855px}}
-@media (max-width:560px){#plans{min-height:2872px}}
-@media (max-width:472px){#plans{min-height:2919px}}
-@media (max-width:454px){#plans{min-height:2966px}}
-@media (max-width:363px){#plans{min-height:3013px}}
-@media (max-width:351px){#plans{min-height:3060px}}
-@media (max-width:341px){#plans{min-height:3105px}}
-@media (max-width:337px){#plans{min-height:3149px}}
-@media (max-width:330px){#plans{min-height:3191px}}
-@media (max-width:323px){#plans{min-height:3238px}}
-@media (max-width:318px){#plans{min-height:3284px}}
+@media (max-width:560px){#plans{min-height:3068px}}
+@media (max-width:486px){#plans{min-height:3115px}}
+@media (max-width:457px){#plans{min-height:3162px}}
+@media (max-width:363px){#plans{min-height:3209px}}
+@media (max-width:351px){#plans{min-height:3256px}}
+@media (max-width:347px){#plans{min-height:3298px}}
+@media (max-width:341px){#plans{min-height:3343px}}
+@media (max-width:332px){#plans{min-height:3385px}}
+@media (max-width:324px){#plans{min-height:3429px}}
+@media (max-width:319px){#plans{min-height:3475px}}
+@media (max-width:316px){#plans{min-height:3522px}}
 
 .table-wrap{margin-top:40px;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
 table{width:100%;border-collapse:collapse;min-width:720px;font-size:.94rem}
@@ -355,7 +363,7 @@ form.lead{padding:28px;border:1px solid var(--line);border-radius:18px;backgroun
 .mod ul{list-style:none;margin:0;padding:0}
 .mod li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:.95rem}
 .mod i{font-style:normal;flex:none;font-size:.75rem;color:var(--muted);align-self:center}
-.mod i.pronto{border:1px dashed var(--muted);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.mod i.pronto{border:1px dashed var(--muted);border-radius:999px;padding:1px 8px}
 .mod li:has(i.pronto){color:var(--muted)}
 .mod.mod-pronto{background:var(--bg)}
 .mod .mod-nota{margin:-6px 0 10px;font-size:.85rem;color:var(--muted)}
@@ -485,7 +493,7 @@ main:focus{outline:none}
 @media (max-width:700px) and (orientation:portrait){.page-intro .vid-square{display:block}.page-intro .vid-vertical{display:none}}
 /* H-CTA: los botones de los bloques de plataforma caben en una línea en el celular */
 .perfil .btn{text-align:center}
-@media (max-width:480px){.perfil .btn{padding-inline:.9em;font-size:.95rem;white-space:nowrap}}
+@media (max-width:480px){.perfil .btn{padding-inline:.9em;font-size:.95rem}}
 @media (max-width:360px){.perfil .btn{white-space:normal;text-wrap:balance}}
 
 /* H-82b: texto solo para lectores de pantalla (aviso «se abre en una pestaña nueva») */
