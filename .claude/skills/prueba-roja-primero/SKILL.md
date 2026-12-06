@@ -49,7 +49,8 @@ su equipo (`.claude/agents/`) y los documentos en el repo privado `../univia-lan
    1440 px). Si alguno lo rechaza, vuelve al agente que indique.
 
 7. **PR.** Rama y PR con `Closes #N`. En el cuerpo: los criterios, la ruta de la prueba aprobada, «la prueba no cambió
-   desde su aprobación», la revisión del `disenador` (si el cambio es visible) y el veredicto del `qa`. **Nunca fusionar**: fusionar publica (RN-7), solo con OK de Joffre.
+   desde su aprobación», la revisión del `disenador` (si el cambio es visible) y el veredicto del `qa`. Fusionar publica (RN-7): sigue la regla de
+   fusión del CLAUDE.md (sin preguntar solo con todo OK; #15, configuración y precios, siempre con OK de Joffre).
 
 ## Reglas
 - El `disenador`, el `revisor` y el `qa` no se saltan por prisa, igual que las paradas: sin ellos no se pide el OK

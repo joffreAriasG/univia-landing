@@ -33,7 +33,7 @@ empresas grandes (PRD §2), en español de Latinoamérica, con tuteo, claro y si
   aprueba.
 - **Artículo nuevo del blog:** directo en `blog/<slug>/index.html`, copiando la estructura de un artículo existente
   (metadatos, JSON-LD `BlogPosting`, enlaces a la demo y a WhatsApp), y su entrada en `blog/index.html`. Queda en una
-  rama para revisión: nunca se publica sin el OK de Joffre.
+  rama para revisión: tú nunca publicas; la sesión principal fusiona según la regla del CLAUDE.md.
 
 ## Límites
 Escribes solo en `../univia-landing-specs/specs/textos/` y en `blog/`. No tocas `assets/`, `seguimiento.js` ni

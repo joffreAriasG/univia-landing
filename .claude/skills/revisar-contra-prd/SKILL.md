@@ -1,6 +1,6 @@
 ---
 name: revisar-contra-prd
-description: Revisa un pedido contra el PRD del sitio de Univia Tech antes de tocar páginas, textos, precios, formularios, medición o diseño. Úsala SIEMPRE que el usuario pida agregar, cambiar o quitar una página, sección, texto comercial, precio, plan, llamado a la acción, formulario, integración o script de medición (por ejemplo "agrega testimonios", "pon un chat", "publica los límites por plan", "cambia el precio de Smart"), aunque no la nombre. No aplica a preguntas, lecturas de código ni a corregir un enlace roto.
+description: Revisa un pedido contra el PRD del sitio de Univia Tech antes de tocar páginas, textos, precios, formularios, medición o diseño. Úsala SIEMPRE que el usuario pida agregar, cambiar o quitar una página, sección, texto comercial, precio, plan, llamado a la acción, formulario, integración o script de medición (por ejemplo "agrega testimonios", "pon un chat", "publica los límites por plan", "cambia el precio de Smart"), aunque no la nombre. Para precios o contacto usa cambiar-precio-o-contacto, que empieza por esta. No aplica a preguntas, lecturas de código ni a corregir un enlace roto.
 ---
 
 # Revisión contra el PRD
