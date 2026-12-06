@@ -123,7 +123,7 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background
 .row > *{min-width:0}
 .row .n{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .row .amt{font-variant-numeric:tabular-nums;font-weight:600}
-.pill{font:600 .7rem var(--f-body);padding:.25em .6em;border-radius:999px;background:var(--accent);color:#262626;white-space:nowrap}
+.pill{font:600 .7rem var(--f-body);padding:.25em .6em;border-radius:999px;background:var(--accent);color:#262626}
 .pill.wait{background:color-mix(in srgb, var(--muted) 18%, transparent);color:var(--muted)}
 .ats{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-radius:10px;background:var(--bg);font-size:.85rem}
 .ats b{font-weight:600}
@@ -235,10 +235,9 @@ section.block{padding-block:88px}
 .plan .pronto-cierre{margin:-8px 0 0;font-size:.82rem;line-height:1.4;color:var(--muted)}
 .table-wrap{position:relative}
 #plan-table td.no{color:var(--muted)}
-#plan-table .ind-et{display:inline-block;margin-bottom:4px;padding:1px 8px;border:1px dashed var(--muted);border-radius:999px;font-size:.75rem;color:var(--muted);white-space:nowrap}
+#plan-table .ind-et{display:inline-block;margin-bottom:4px;padding:1px 8px;border:1px dashed var(--muted);border-radius:999px;font-size:.75rem;color:var(--muted)}
 #plan-table .ind-lista{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .perfil li.pronto{color:var(--muted)}
-@media (min-width:761px) and (max-width:1023px){#plan-table .ind-lista{max-width:9em}}
 .plan .btn{margin-top:auto;width:100%}
 @media (max-width:1000px){.plans{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.plans{grid-template-columns:1fr}.plan .for,.price small{min-height:0}}
@@ -364,7 +363,7 @@ form.lead{padding:28px;border:1px solid var(--line);border-radius:18px;backgroun
 .mod ul{list-style:none;margin:0;padding:0}
 .mod li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:.95rem}
 .mod i{font-style:normal;flex:none;font-size:.75rem;color:var(--muted);align-self:center}
-.mod i.pronto{border:1px dashed var(--muted);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.mod i.pronto{border:1px dashed var(--muted);border-radius:999px;padding:1px 8px}
 .mod li:has(i.pronto){color:var(--muted)}
 .mod.mod-pronto{background:var(--bg)}
 .mod .mod-nota{margin:-6px 0 10px;font-size:.85rem;color:var(--muted)}
@@ -494,7 +493,7 @@ main:focus{outline:none}
 @media (max-width:700px) and (orientation:portrait){.page-intro .vid-square{display:block}.page-intro .vid-vertical{display:none}}
 /* H-CTA: los botones de los bloques de plataforma caben en una línea en el celular */
 .perfil .btn{text-align:center}
-@media (max-width:480px){.perfil .btn{padding-inline:.9em;font-size:.95rem;white-space:nowrap}}
+@media (max-width:480px){.perfil .btn{padding-inline:.9em;font-size:.95rem}}
 @media (max-width:360px){.perfil .btn{white-space:normal;text-wrap:balance}}
 
 /* H-82b: texto solo para lectores de pantalla (aviso «se abre en una pestaña nueva») */
