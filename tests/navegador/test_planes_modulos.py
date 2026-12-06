@@ -35,7 +35,10 @@ FILA = """() => { const tr = [...document.querySelectorAll('#plan-table tr')]; c
 		celdas: celdas.map(td => td.innerText.replaceAll('\\n', ' ').trim()),
 		raya: celdas.map(td => { const s = td.querySelector('[aria-hidden="true"]'); return s ? s.textContent.trim() : null; }),
 		lineasOne: [...celdas[3].querySelectorAll('li')].map(li => li.innerText.trim()),
-		anchoPagina: [document.documentElement.scrollWidth, document.documentElement.clientWidth]}; }"""
+		anchoPagina: [document.documentElement.scrollWidth, document.documentElement.clientWidth],
+		visible: getComputedStyle(ultima).display !== 'none' && ultima.getBoundingClientRect().height > 0,
+		altoFila: ultima.getBoundingClientRect().height,
+		anchoTabla: document.querySelector('#plan-table').scrollWidth}; }"""
 ALINEACION = """() => { const cs = [...document.querySelectorAll('#plans .plan')];
 	return {botones: cs.map(c => Math.round(c.querySelector('.btn').getBoundingClientRect().top)),
 		cortadas: cs.filter(c => c.scrollHeight > c.clientHeight + 1).length,
@@ -141,6 +144,8 @@ class TestFilaDeLaTabla(PruebaEnNavegador):
 		self.assertEqual(d["lineasOne"], INDUSTRIAS)
 		self.assertIn("Próximamente, sin costo extra", d["celdas"][3])
 		self.assertFalse(d["anchoPagina"][0] > d["anchoPagina"][1], "La página se desborda horizontalmente")
+		self.assertTrue(d["visible"], "La fila «Módulos por industria» está oculta")
+		return d
 
 	# H-116 criterio 3 · escritorio: la fila sale de PLANES (la lista de One es la de las tarjetas)
 	def test_fila_en_1440(self):
@@ -149,7 +154,15 @@ class TestFilaDeLaTabla(PruebaEnNavegador):
 	# H-116 criterio 3 + diseño · 375 px: el `.sr-only` de las celdas no ensancha la página
 	def test_fila_en_375(self):
 		self.pagina.set_viewport_size({"width": 375, "height": 812})
-		self.comprobar()
+		d = self.comprobar()
+		# Ampliación autorizada por Joffre (2026-12-05), hueco del QA: la fila nueva no ensancha la tabla.
+		self.assertLessEqual(d["anchoTabla"], 620, "La fila nueva ensancha la tabla a 375 px (diseño H-116: ≤ 620)")
+
+	# Ampliación autorizada por Joffre (2026-12-05) · diseño H-116, revisión después: fila ≤ 270 px a 768
+	def test_fila_en_768(self):
+		self.pagina.set_viewport_size({"width": 768, "height": 1024})
+		d = self.comprobar()
+		self.assertLessEqual(d["altoFila"], 270, "La fila «Módulos por industria» mide más de 270 px a 768")
 
 
 if __name__ == "__main__":
