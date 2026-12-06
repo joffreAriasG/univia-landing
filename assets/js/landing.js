@@ -16,8 +16,9 @@
       {id:'next', nombre:'Univia Next', para:'Empresas en expansión (retail, comercio electrónico) con operación más compleja.', mensual:274.99, activacion:2170, horasActivacion:62, horasCapacitacion:14, dto:12, usuarios:25,
        hereda:'Todo Univia Smart', modulos:['Punto de venta en línea y sin conexión','Integración con plataformas de pago','Portal de clientes y proveedores','Manufactura y calidad del producto','Subcontratación','Tickets de soporte'],
        pronto:['RR. HH.: reclutamiento, asistencia, turnos y evaluaciones','Nómina']},
-      {id:'one', nombre:'Univia One', para:'Empresas grandes que necesitan más usuarios, más horas de acompañamiento y todos los módulos.', mensual:499.99, activacion:3500, horasActivacion:100, horasCapacitacion:20, dto:15, usuarios:50,
-       hereda:'Todo Univia Next', modulos:['Proyectos','Integraciones por API REST','Webhooks y datos en tiempo real']}
+      {id:'one', nombre:'Univia One', para:'Empresas grandes con más usuarios, más acompañamiento y, próximamente, el módulo de su industria.', mensual:499.99, activacion:3500, horasActivacion:100, horasCapacitacion:20, dto:15, usuarios:50,
+       hereda:'Todo Univia Next', modulos:['Proyectos','Integraciones por API REST','Webhooks y datos en tiempo real'],
+       industrias:['Educación: colegios e institutos','Cursos en línea y academias','Salud: clínicas y consultorios','Restaurantes']}
     ];
 
     /* ===== Costo de implementación (H-78, RN-12): valor único, junto a PLANES (ADR 0003). Tarjetas, tabla y FAQ lo leen de aquí. ===== */
@@ -74,6 +75,13 @@
         [p.usuarios+' usuarios · 1 empresa (RUC)',p.horasActivacion+' h de activación']
           .forEach(function(d){dl.appendChild(el('li',null,d));});
         c.appendChild(dl);
+        if(p.industrias){
+          c.appendChild(el('p','pronto-titulo industrias-titulo','Próximamente, sin costo extra en One'));
+          var ui=el('ul','pronto industrias');
+          p.industrias.forEach(function(m){ui.appendChild(el('li',null,m));});
+          c.appendChild(ui);
+          c.appendChild(el('p','pronto-cierre','¿Tu sector es otro? Lo revisamos en la demo.'));
+        }
         var ul=el('ul');
         if(p.hereda)ul.appendChild(el('li','inherit',p.hereda));
         p.modulos.forEach(function(m){ul.appendChild(el('li',null,m));});
@@ -101,13 +109,14 @@
         ['Horas de activación',function(p){return p.horasActivacion+' horas';}],
         ['De esas horas, capacitación',function(p){return p.horasCapacitacion+' de '+p.horasActivacion+' horas';},false,'sub'],
         ['Descuento por pago anual',function(p){return p.dto+' %';}],
-        ['Total anual con descuento (+ IVA)',function(p){return usd(anual(p));}]
+        ['Total anual con descuento (+ IVA)',function(p){return usd(anual(p));}],
+        ['Módulos por industria',function(p){var td=el('td');if(!p.industrias){var r=el('span',null,'—');r.setAttribute('aria-hidden','true');td.className='no';td.appendChild(r);td.appendChild(el('span','sr-only','No incluye'));return td;}td.appendChild(el('span','ind-et','Próximamente, sin costo extra'));var u=el('ul','ind-lista');p.industrias.forEach(function(m){u.appendChild(el('li',null,m));});td.appendChild(u);return td;},false,'',true]
       ];
       var tb=document.getElementById('plan-table');if(!tb)return;tb.textContent='';
       rows.forEach(function(r){
         var tr=el('tr');if(r[3])tr.className=r[3];var th=el('th',null,r[0]);th.scope='row';tr.appendChild(th);
         if(r[2]){var ast=el('a','ast','*');ast.href='#nota-activacion';ast.setAttribute('aria-label','Ver la nota sobre la activación');th.appendChild(ast);}
-        PLANES.forEach(function(p){tr.appendChild(el('td',null,r[1](p)));});
+        PLANES.forEach(function(p){var v=r[1](p);tr.appendChild(typeof v==='string'?el('td',null,v):v);});
         tb.appendChild(tr);
       });
     }
