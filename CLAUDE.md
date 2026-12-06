@@ -26,8 +26,10 @@ Antes de construir algo nuevo usa la skill `revisar-contra-prd`. Para hacer un i
   («+30 %…») hasta que se decidan.
 - Precios **sin IVA** (se muestra «+ IVA») y descuentos anuales solo desde `PLANES`.
 - Analítica y píxeles solo con cookies aceptadas (LOPDP). Todo lead lleva su origen (página, canal, UTM).
-- **Fusionar a `main` publica.** Nada se fusiona sin el OK de Joffre. Hasta el lanzamiento: `noindex` y Cloudflare
-  Access.
+- **Fusionar a `main` publica.** La sesión principal fusiona sin preguntar solo si: paradas aprobadas por Joffre,
+  `disenador` (si el cambio se ve), `revisor` y `qa` OK, y checks en verde. Siempre con OK de Joffre: #15, cambios de
+  configuración (`.github/`, `.claude/`, `CLAUDE.md`, scripts de la CI) y cambios de precio. Si falta algo, se pide el
+  OK. Hasta el lanzamiento: `noindex` y Cloudflare Access.
 - Commits con el correo noreply de GitHub; archivos con LF (`core.autocrlf false`).
 
 ## Equipo de agentes (`.claude/agents/`)
@@ -61,5 +63,5 @@ repo privado; el `dev` los aplica cuando Joffre los aprueba.
 
 ## Flujo
 rama → PR (`Refs #N` si hay issue) → «Verificar sitio» en verde → revisión a tamaño real (móvil y escritorio) →
-fusionar **solo con OK de Joffre**. Todo cambio visible pasa por el `disenador` antes de la parada 1 y después del
+fusionar según la regla de arriba (sin preguntar solo con todo OK). Todo cambio visible pasa por el `disenador` antes de la parada 1 y después del
 cambio; el detalle está en la skill `prueba-roja-primero`.
