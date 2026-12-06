@@ -73,5 +73,30 @@ class TestTituloYSaltar(unittest.TestCase):
 				self.assertIn(f'id="{m.group(1)}"', texto, "El enlace salta a un id que no existe")
 
 
+class TestDetallesH118(unittest.TestCase):
+	"""H-118 criterios 3 y 7 · el aviso de resultado nace sin mensaje ni acciones, y el párrafo de contacto es el aprobado."""
+
+	PAGINAS = ("/", "/planes/", "/plataforma/")
+	PARRAFO = "Cuéntanos de tu empresa y te respondemos por donde prefieras."
+
+	def test_mensaje_y_acciones_del_resultado_nacen_ocultos(self):
+		for camino in self.PAGINAS:
+			with self.subTest(pagina=camino):
+				texto = pagina(camino)
+				for id_ in ("result-msg", "result-acciones"):
+					etiqueta = re.search(rf'<(?:pre|div)\s(?:[^>]*\s)?id="{id_}"[^>]*>', texto)
+					self.assertIsNotNone(etiqueta, f"Falta #{id_}")
+					self.assertRegex(etiqueta.group(0), r"\shidden(?=[\s>=])", f"#{id_} no trae `hidden` en el HTML")
+
+	def test_parrafo_de_contacto_aprobado_en_las_3_paginas(self):
+		for camino in self.PAGINAS:
+			with self.subTest(pagina=camino):
+				texto = pagina(camino)
+				cabecera = re.search(r'<section[^>]*id="contacto".*?<div class="sec-head"[^>]*>(.*?)</div>', texto, re.S)
+				self.assertIsNotNone(cabecera, "No se encontró el encabezado de #contacto")
+				self.assertIn(f"<p>{self.PARRAFO}</p>", cabecera.group(1))
+				self.assertNotIn("cómo se vería tu operación", texto)
+
+
 if __name__ == "__main__":
 	unittest.main()

@@ -83,6 +83,31 @@ class PruebaDeFormulario(PruebaConErpSimulado):
 		self.assertEqual(self.leads(), [], f"No debía llegar ningún lead. {motivo}")
 		self.assertEqual(self.externas, [], "No debía haber red externa")
 
+	def assertBloqueoSilencioso(self, leads: int = 0, con_mensaje_previo: bool = False):
+		"""El bot ve lo mismo que cualquiera: el aviso de siempre, sin errores ni respaldo.
+
+		[H-118 criterios 3 y 4] Cambio a una prueba aprobada (H-88), autorizado en la parada 1 de H-118: el ayudante sube
+		a la clase base para usarlo en los 4 casos de bloqueo (trampa o menos de 3 s, por formulario o por WhatsApp) y suma
+		que no se vean `#result-msg`, `#result-acciones`, «Copiar mensaje» ni «Enviar por WhatsApp» (antes quedaba a la
+		vista un «Copiar mensaje» que no copiaba nada). `leads` y `con_mensaje_previo` sirven al caso de un envío anterior
+		(un elemento oculto conserva su texto, así que ahí solo se exige que no se vea).
+		"""
+		self.assertEqual(len(self.leads()), leads, f"Debían haber llegado {leads} leads")
+		self.assertEqual(self.externas, [])
+		self.assertEqual(self.texto_resultado(), BLOQUEO)
+		self.assertTrue(self.resultado_visible(), "El aviso debe verse")
+		self.assertEqual(self.con_error(), [])
+		self.assertEqual(self.con_bad(), [])
+		self.assertEqual(self.pagina.evaluate("document.getElementById('result').classList.contains('falla')"), False)
+		if not con_mensaje_previo:
+			self.assertEqual(self.pagina.inner_text("#result-msg").strip(), "", "No debe mostrarse un mensaje de reserva")
+		for selector in ("#result-msg", "#result-acciones", "#copy-msg", "#result-wa"):
+			self.assertFalse(self.pagina.locator(selector).is_visible(), f"{selector} no debe verse en un bloqueo")
+		resultado = self.pagina.locator("#result")
+		for texto in ("Copiar mensaje", "Enviar por WhatsApp"):
+			self.assertEqual(resultado.get_by_text(texto).filter(visible=True).count(), 0, f"«{texto}» no debe verse en el aviso")
+		self.assertEqual(self.pagina.locator("#result pre:visible").count(), 0, "No debe verse un mensaje (<pre>) en el aviso")
+
 	def enviar_sin_esperar(self, via: str = "formulario"):
 		"""Pasados los 3 s, pulsa y deja correr un poco el reloj para que el ERP falso conteste (si hubiera lead)."""
 		self.pulsar_enviar(via)
@@ -213,18 +238,6 @@ class TestOpcionales(PruebaDeFormulario):
 
 
 class TestCampoTrampa(PruebaDeFormulario):
-	def assertBloqueoSilencioso(self):
-		"""El bot ve lo mismo que cualquiera: el aviso de siempre, sin errores ni respaldo."""
-		self.assertEqual(self.leads(), [], "No debía llegar ningún lead")
-		self.assertEqual(self.externas, [])
-		self.assertEqual(self.texto_resultado(), BLOQUEO)
-		self.assertTrue(self.resultado_visible(), "El aviso debe verse")
-		self.assertEqual(self.con_error(), [])
-		self.assertEqual(self.con_bad(), [])
-		self.assertEqual(self.pagina.evaluate("document.getElementById('result').classList.contains('falla')"), False)
-		self.assertEqual(self.pagina.inner_text("#result-msg").strip(), "", "No debe mostrarse un mensaje de reserva")
-		self.assertFalse(self.pagina.locator("#result-wa").is_visible())
-
 	# criterio 6 · «un bot no genera leads»
 	def test_campo_trampa_lleno_muestra_el_aviso_y_no_hay_lead(self):
 		self.abrir_formulario()
@@ -278,6 +291,7 @@ class TestFiltroDe3Segundos(PruebaDeFormulario):
 		self.assertTrue(self.resultado_visible())
 		self.assertEqual(self.con_error(), [])
 		self.assertEqual(self.botones_desactivados(), 0)
+		self.assertBloqueoSilencioso()  # [H-118 criterio 3] caso: menos de 3 s, por formulario
 
 	# criterio 7 (borde) · a 2 999 ms sigue bloqueado
 	def test_borde_a_2999_ms_sigue_bloqueado(self):
@@ -349,6 +363,7 @@ class TestSalidaPorWhatsApp(PruebaDeFormulario):
 		self.assertEqual(self.hacia_whatsapp(), [])
 		self.assertEqual(self.leads(), [])
 		self.assertEqual(self.texto_resultado(), BLOQUEO)
+		self.assertBloqueoSilencioso()  # [H-118 criterio 3] caso: trampa, por WhatsApp
 
 	def test_antes_de_3_segundos_no_abre_whatsapp_ni_emite_lead(self):
 		self.erp()
@@ -364,6 +379,78 @@ class TestSalidaPorWhatsApp(PruebaDeFormulario):
 		self.assertEqual(self.hacia_whatsapp(), [])
 		self.assertEqual(self.leads(), [])
 		self.assertEqual(self.texto_resultado(), BLOQUEO)
+		self.assertBloqueoSilencioso()  # [H-118 criterio 3] caso: menos de 3 s, por WhatsApp
+
+
+class TestBloqueoTrasUnEnvio(PruebaDeFormulario):
+	"""H-118 criterios 4 y 6 · el bloqueo no deja a la vista el mensaje de un envío anterior, y el respaldo sigue igual.
+
+	Con `?prueba=1`: el envío por WhatsApp no abre nada y deja el mensaje a la vista (`#result-msg` y «Copiar mensaje»).
+	"""
+
+	def leer_portapapeles(self) -> str:
+		return self.pagina.evaluate("navigator.clipboard.readText()").replace(chr(13) + chr(10), chr(10))  # Windows cambia LF por CR LF
+
+	def abrir_con_portapapeles(self):
+		self.contexto.grant_permissions(["clipboard-read", "clipboard-write"])
+		self.abrir_formulario()
+
+	# criterio 4 · «un bot no genera leads»: tras un envío por WhatsApp, un bloqueo no deja el mensaje anterior
+	def test_tras_un_envio_por_whatsapp_el_bloqueo_oculta_el_mensaje_anterior(self):
+		for via in ("wa", "formulario"):
+			with self.subTest(bloqueo_por=via):
+				self.pagina = self.contexto.new_page()
+				self.abrir_formulario()
+				self.llenar(nombre="Nombre Anterior")
+				self.pulsar_enviar("wa")
+				self.assertTrue(self.pagina.locator("#result-msg").is_visible(), "Control: el envío por WhatsApp muestra el mensaje")
+				self.assertTrue(self.pagina.locator("#copy-msg").is_visible(), "Control: el envío por WhatsApp muestra «Copiar mensaje»")
+				self.assertIn("Nombre Anterior", self.pagina.inner_text("#result-msg"))
+				self.llenar(nombre="Nombre Nuevo")
+				self.poner_trampa()
+				self.pulsar_enviar(via)
+				self.pagina.clock.run_for(200)
+				self.assertBloqueoSilencioso(leads=1, con_mensaje_previo=True)
+				self.assertNotIn("Nombre Anterior", self.pagina.inner_text("#result"), "El mensaje anterior sigue a la vista")
+
+	# criterio 6 · «el lead no llega al ERP»: tras un bloqueo, el respaldo vuelve a mostrar y copia el mensaje del envío actual
+	def test_el_respaldo_tras_un_bloqueo_muestra_y_copia_el_mensaje_actual(self):
+		self.abrir_con_portapapeles()
+		self.llenar(nombre="Nombre Bloqueado")
+		self.poner_trampa()
+		self.enviar_sin_esperar()
+		self.assertEqual(self.texto_resultado(), BLOQUEO)  # el bloqueo en sí se mide en los criterios 3 y 4; aquí solo el respaldo
+		self.pagina.evaluate("document.getElementById('f-web').value = ''")
+		self.llenar(nombre="Nombre Actual")
+		self.cambiar_erp(respuesta={"ok": False, "error": "sin respuesta"})
+		self.pulsar_enviar("formulario")
+		self.esperar(lambda: len(self.leads()) == 1, motivo="el lead no salió")
+		self.pagina.clock.run_for(200)
+		self.assertIn("No pudimos enviar tu solicitud", self.texto_resultado())
+		self.assertTrue(self.pagina.locator("#result-acciones").is_visible(), "Faltan las acciones del respaldo")
+		self.assertTrue(self.pagina.locator("#result-msg").is_visible(), "Falta el mensaje del respaldo")
+		self.assertTrue(self.pagina.locator("#copy-msg").is_visible(), "Falta «Copiar mensaje»")
+		self.assertTrue(self.pagina.locator("#result-wa").is_visible(), "Falta «Enviar por WhatsApp» del respaldo")
+		mensaje = self.pagina.inner_text("#result-msg")
+		self.assertIn("Nombre Actual", mensaje)
+		self.assertNotIn("Nombre Bloqueado", mensaje)
+		self.pagina.click("#copy-msg")
+		self.assertEqual(self.leer_portapapeles(), self.pagina.text_content("#result-msg"), "«Copiar mensaje» no copió el mensaje actual")
+
+	# criterio 6 · la salida por WhatsApp tras un bloqueo vuelve a mostrar y copiar el mensaje del envío actual
+	def test_la_salida_por_whatsapp_tras_un_bloqueo_muestra_y_copia_el_mensaje_actual(self):
+		self.abrir_con_portapapeles()
+		self.llenar(nombre="Nombre Bloqueado")
+		self.poner_trampa()
+		self.enviar_sin_esperar("wa")
+		self.assertEqual(self.texto_resultado(), BLOQUEO)
+		self.pagina.evaluate("document.getElementById('f-web').value = ''")
+		self.llenar(nombre="Nombre Actual")
+		self.pulsar_enviar("wa")
+		self.assertTrue(self.pagina.locator("#copy-msg").is_visible(), "Falta «Copiar mensaje»")
+		self.assertIn("Nombre Actual", self.pagina.inner_text("#result-msg"))
+		self.pagina.click("#copy-msg")
+		self.assertEqual(self.leer_portapapeles(), self.pagina.text_content("#result-msg"), "«Copiar mensaje» no copió el mensaje actual")
 
 
 if __name__ == "__main__":
