@@ -125,7 +125,8 @@ class TestTabla(PruebaEnNavegador):
 		etiquetas = [f[0].rstrip("*") for f in self.pagina.evaluate(FILAS)]
 		self.assertEqual(etiquetas, ["Usuarios incluidos", "Empresas (RUC) incluidas", "Mensualidad (+ IVA)",
 			"Costo de implementación", "Activación (pago único, + IVA)", "Horas de activación",
-			ETIQUETA_CAP, "Descuento por pago anual", "Total anual con descuento (+ IVA)"])
+			ETIQUETA_CAP, "Descuento por pago anual", "Total anual con descuento (+ IVA)",
+			"Módulos por industria"])  # [H-116] fila nueva, al final de la tabla (diseño h116: no parte el grupo de activación)
 
 	# H-84 criterios 2, 3 y 5 · RN-2 · RN-12 · la fila: etiqueta y celdas aprobadas, tomadas de PLANES, en mensual y anual
 	def test_fila_de_capacitacion_etiqueta_celdas_y_sin_dolares(self):

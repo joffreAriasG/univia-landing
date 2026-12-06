@@ -12,7 +12,8 @@ from tests.estaticas import sitio
 from tests.estaticas.test_activacion import CONDICIONES, NOTA, visible
 
 PRONTO = "Próximamente · Next"
-ONE = "Empresas grandes que necesitan más usuarios, más horas de acompañamiento y todos los módulos."
+# [H-116] Cambia el «para» de One (superada H-DIS criterio 7): nombra el módulo de su industria, «próximamente» (textos aprobados por Joffre)
+ONE = "Empresas grandes con más usuarios, más acompañamiento y, próximamente, el módulo de su industria."
 FAQ_HORAS = ("Todas las horas, también la individual, se usan durante 12 meses desde la compra; las no usadas no se "
 	"acumulan, no se reembolsan ni se transfieren.")
 

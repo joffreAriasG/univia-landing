@@ -21,10 +21,14 @@ MODULOS = {
 }
 PRONTO = {"start": [], "smart": [],
 	"next": ["RR. HH.: reclutamiento, asistencia, turnos y evaluaciones", "Nómina"], "one": []}
+# H-116 criterio 1 · decisión 1 de Joffre (2026-12-05): estas 4, en este orden, y solo One las declara
+INDUSTRIAS = {"start": [], "smart": [], "next": [], "one": ["Educación: colegios e institutos",
+	"Cursos en línea y academias", "Salud: clínicas y consultorios", "Restaurantes"]}
 
 PERSONAS = re.compile(r"n[oó]mina|reclutamiento|RR\.\s?HH\.|recursos humanos", re.I)
 PRONTO_TEXTO = re.compile(r"pr[oó]ximamente", re.I)
-RETIRADO = [r"power\s?bi", r"bot[oó]n de pagos?", r"tienda virtual", r"m[oó]dulos por industria",
+# [H-116] «módulos por industria» sale de RETIRADO: One los menciona como «Próximamente» (superada H-MOD, decisión de Joffre 2026-12-05)
+RETIRADO = [r"power\s?bi", r"bot[oó]n de pagos?", r"tienda virtual",
 	r"agente de (whatsapp|ia)", r"agenda de citas", r"alojamiento (compartido|dedicado)",
 	r"servidor (compartido|dedicado)"]
 
@@ -58,6 +62,10 @@ class ModulosEnPlanes(unittest.TestCase):
 	# H-MOD criterio 1 · RN-2
 	def test_proximamente_solo_en_next(self):
 		self.assertEqual(lista_en_planes("pronto"), PRONTO)
+
+	# H-116 criterio 1 · RN-1 · RN-2 (excepción para One) · ADR 0003
+	def test_industrias_solo_en_one(self):
+		self.assertEqual(lista_en_planes("industrias"), INDUSTRIAS)
 
 
 class PersonasSoloProximamente(unittest.TestCase):

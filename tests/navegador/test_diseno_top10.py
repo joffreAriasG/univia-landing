@@ -96,8 +96,38 @@ class TestPlataforma(PruebaEnNavegador):
 				self.assertEqual(b.count(), 1)
 				self.assertGreaterEqual(b.locator('a[href="#agenda"]').count(), 1)
 		texto = p.locator("#empresas").inner_text().lower()
-		for prohibido in ("consolida", "salud", "educación", "agricultura", "ilimitad"):
+		# [H-116] «salud» y «educación» salen de lo prohibido: #empresas nombra los módulos por industria de One (H-116 criterio 7)
+		for prohibido in ("consolida", "agricultura", "ilimitad", "varias empresas", "servidor dedicado"):
 			self.assertNotIn(prohibido, texto, "RN-2: el bloque de grupos promete lo que no se vende")
+
+
+class TestPlataformaPorIndustria(PruebaEnNavegador):
+	ancho, alto = 1440, 900
+
+	# H-116 criterio 7 · la tarjeta «Por industria» (la sexta) lleva las industrias de PLANES con «Próximamente · One»
+	def test_tarjeta_por_industria(self):
+		p = self.abrir("/plataforma/")
+		industrias = p.evaluate("window.__univia ? window.__univia.PLANES.find(x => x.id === 'one').industrias : null")
+		self.assertEqual(industrias, ["Educación: colegios e institutos", "Cursos en línea y academias",
+			"Salud: clínicas y consultorios", "Restaurantes"])
+		tarjetas = p.locator(".mods .mod")
+		self.assertEqual(tarjetas.count(), 6)
+		ultima = tarjetas.nth(5)
+		self.assertEqual(ultima.locator("h3").inner_text(), "Por industria")
+		self.assertIn("mod-pronto", ultima.get_attribute("class"))
+		items = ultima.locator("li").evaluate_all("l => l.map(e => e.textContent.trim())")
+		self.assertEqual(items, [f"{i} Próximamente · One" for i in industrias])
+
+	# H-116 criterio 7 · diseño: la rejilla de 6 queda completa (3 × 2 a 1440) y la línea de #empresas se ve en gris
+	def test_rejilla_y_linea_de_empresas(self):
+		p = self.abrir("/plataforma/")
+		filas = p.evaluate("[...new Set([...document.querySelectorAll('.mods .mod')].map(e => Math.round(e.getBoundingClientRect().top)))].length")
+		self.assertEqual(filas, 2, "La rejilla de módulos no es de 3 × 2 a 1440 px")
+		linea = p.locator("#empresas li.pronto")
+		self.assertEqual(linea.count(), 1)
+		self.assertTrue(linea.inner_text().startswith("Próximamente"))
+		self.assertNotEqual(linea.evaluate("e => getComputedStyle(e).color"),
+			p.locator("#empresas li").first.evaluate("e => getComputedStyle(e).color"), "La línea de industrias no va en gris")
 
 
 class TestArticulosMovil(PruebaEnNavegador):
