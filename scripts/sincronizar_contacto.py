@@ -1,4 +1,5 @@
-"""Sincroniza el número de WhatsApp de las páginas con `CONTACTO` de assets/js/landing.js (H-106, H-108 · RN-1 · ADR 0003).
+"""Sincroniza el número de WhatsApp y el correo de las páginas con `CONTACTO` de assets/js/landing.js
+(H-106, H-108, H-122 · RN-1 · ADR 0003).
 
 Para cambiar el número de WhatsApp del sitio, en 3 pasos (nada se edita a mano en el HTML):
 1. Cambia `CONTACTO` (`whatsapp` y `whatsappVisible`) al inicio de `assets/js/landing.js`.
@@ -9,11 +10,17 @@ Para cambiar el número de WhatsApp del sitio, en 3 pasos (nada se edita a mano 
    de H-100 (`test_whatsapp.py`) y la CI quedan en rojo nombrando cada página.
 (Si el número cambia, cambia también `NUMERO_OFICIAL` en `tests/estaticas/sitio.py`.)
 
-Opciones: `--raiz <carpeta>` (por omisión, la raíz de este repo) y `--comprobar` (no escribe; sale con 1 y lista
-página y número si hay desfase, con 0 si no). Sale con 2, sin escribir, si no puede leer `CONTACTO` o si
-`whatsappVisible` no es el mismo número que `whatsapp`.
+Para cambiar el correo (H-122) es igual: cambia `CONTACTO.correo` en `landing.js`, sube el `?v=` y corre el script. Reescribe
+las 26 copias del correo en las 12 páginas: el texto y el `mailto:` de los pies y de la política de datos, el `email` del
+JSON-LD, el texto del `FAQPage` y la tarjeta Correo de inicio, planes y plataforma (`#mail-val`, y el `mailto:` con el
+asunto de `landing.js` en `#mail-link`). Toda dirección que cumpla la regla `CORREO` (la misma de
+`tests/estaticas/test_correo.py`) pasa a ser `CONTACTO.correo`.
 
-Solo toca lo que ven las reglas de H-100 (`NUMERO_WA`, `TELEFONO` y `telephone` del JSON-LD) en las páginas
+Opciones: `--raiz <carpeta>` (por omisión, la raíz de este repo) y `--comprobar` (no escribe; sale con 1 y lista
+página y número o correo si hay desfase, con 0 si no). Sale con 2, sin escribir, si no puede leer `CONTACTO`, si
+`whatsappVisible` no es el mismo número que `whatsapp` o si `correo` falta o no tiene forma de correo.
+
+Solo toca lo que ven las reglas de H-100 (`NUMERO_WA`, `TELEFONO` y `telephone` del JSON-LD) y de H-122 (`CORREO`) en las páginas
 (`index.html`), nunca `assets/` ni las carpetas de `sitio.EXCLUIDAS` (`.claude/`, `_site/`, `dist/`…). Lee `CONTACTO` con `sitio.analizar_contacto()`, el
 mismo analizador de las pruebas. No se publica: `scripts` está en `FUERA` de `build_produccion.py`.
 """
@@ -24,15 +31,20 @@ import argparse
 import re
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
 from tests.estaticas import sitio  # noqa: E402  (analizador único de CONTACTO, criterio 7)
+from tests.estaticas.test_correo import ASUNTO, CORREO  # noqa: E402  (la regla de H-122: la misma que vigila las pruebas)
 from tests.estaticas.test_whatsapp import NUMERO_WA, TELEFONO  # noqa: E402  (las reglas de H-100)
 
 EXCLUIDAS = sitio.EXCLUIDAS | {"assets"}
 TELEPHONE = re.compile(r'("telephone"\s*:\s*")([^"]*)(")')
+SEGURAS = "-_.!~*'()"  # lo que encodeURIComponent no codifica
+MAIL_VAL = re.compile(r'(<(\w+)\b[^>]*\bid="mail-val"[^>]*>)(.*?)(</\2>)', re.S)
+MAIL_LINK = re.compile(r'(<\w+\b[^>]*\bid="mail-link"[^>]*\bhref=")([^"]*)(")')
 
 
 def paginas(raiz: Path) -> list[Path]:
@@ -42,6 +54,32 @@ def paginas(raiz: Path) -> list[Path]:
 def ruta(pagina: Path, raiz: Path) -> str:
 	carpeta = pagina.parent.relative_to(raiz).as_posix()
 	return "/" if carpeta == "." else f"/{carpeta}/"
+
+
+def sincronizar_correo(html: str, correo: str, asunto: str) -> tuple[str, list[str]]:
+	"""[H-122] Devuelve el HTML con el correo de CONTACTO y los correos distintos que encontró."""
+	hallados: list[str] = []
+	mailto = f"mailto:{correo}?subject={quote(asunto, safe=SEGURAS)}"
+
+	def direccion(m: re.Match) -> str:
+		if m.group(0) != correo:
+			hallados.append(m.group(0))
+		return correo
+
+	def val(m: re.Match) -> str:
+		if m.group(3) != correo:
+			hallados.append(m.group(3) or "(vacío)")
+		return m.group(1) + correo + m.group(4)
+
+	def enlace(m: re.Match) -> str:
+		if m.group(2) != mailto:
+			hallados.append(m.group(2))
+		return m.group(1) + mailto + m.group(3)
+
+	# #mail-val y #mail-link primero (su texto y su href); después cualquier otra dirección.
+	html = MAIL_VAL.sub(val, html)
+	html = MAIL_LINK.sub(enlace, html)
+	return CORREO.sub(direccion, html), hallados
 
 
 def sincronizar_texto(html: str, numero: str, visible: str) -> tuple[str, list[str]]:
@@ -96,12 +134,21 @@ def main(argv: list[str] | None = None) -> int:
 	try:
 		contacto = sitio.analizar_contacto((raiz / "assets" / "js" / "landing.js").read_text(encoding="utf-8"))
 		numero, visible = contacto["whatsapp"], contacto["whatsappVisible"]
+		correo = contacto["correo"]
+		asunto = ASUNTO.search((raiz / "assets" / "js" / "landing.js").read_text(encoding="utf-8"))
 	except (OSError, AssertionError, KeyError) as error:
 		print(f"No se pudo leer CONTACTO de assets/js/landing.js: {error}", file=sys.stderr)
 		return 2
 	if not numero.isdigit() or re.sub(r"\D", "", visible) != numero:
 		print(f"CONTACTO.whatsappVisible ({visible!r}) no es el mismo número que whatsapp ({numero!r})", file=sys.stderr)
 		return 2
+	if not CORREO.fullmatch(correo):
+		print(f"CONTACTO.correo ({correo!r}) no tiene forma de correo (falta la @ o el dominio)", file=sys.stderr)
+		return 2
+	if not asunto:
+		print("No se encontró el asunto del mailto de #mail-link (correo) en assets/js/landing.js", file=sys.stderr)
+		return 2
+	asunto = asunto.group(1)
 
 	# Primero se leen y validan TODAS las páginas; si una falla, no se escribe ninguna.
 	textos = {}
@@ -114,6 +161,8 @@ def main(argv: list[str] | None = None) -> int:
 	desfases, cambios = [], {}
 	for pagina, original in textos.items():
 		nuevo, hallados = sincronizar_texto(original, numero, visible)
+		nuevo, correos = sincronizar_correo(nuevo, correo, asunto)
+		hallados += correos
 		if nuevo != original:
 			desfases.append(f"{ruta(pagina, raiz)}: {', '.join(dict.fromkeys(hallados))}")
 			cambios[pagina] = nuevo
@@ -123,13 +172,13 @@ def main(argv: list[str] | None = None) -> int:
 
 	if args.comprobar:
 		if desfases:
-			print(f"Números distintos de CONTACTO ({numero} / {visible}):")
+			print(f"Números o correos distintos de CONTACTO ({numero} / {visible} / {correo}):")
 			print("\n".join(desfases))
 			return 1
-		print("Sin desfase: todas las páginas usan el número de CONTACTO.")
+		print("Sin desfase: todas las páginas usan el número y el correo de CONTACTO.")
 		return 0
 	for linea in desfases:
-		print(f"actualizada {linea} -> {numero}")
+		print(f"actualizada {linea} -> {numero} / {correo}")
 	print(f"{len(desfases)} página(s) actualizada(s).")
 	return 0
 

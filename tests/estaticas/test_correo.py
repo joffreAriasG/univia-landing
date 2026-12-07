@@ -6,7 +6,7 @@ Escenarios: specs/spec/escenarios/whatsapp.feature «el correo se cambia en un s
 Toda dirección de correo que aparece en las páginas (texto, `mailto:`, `email` del JSON-LD y texto del `FAQPage`) debe
 ser la de `CONTACTO.correo`. El correo se lee con `sitio.contacto()`, nunca se escribe aquí. La regla de qué es «un
 correo» (`CORREO`) es la misma que usa `scripts/sincronizar_contacto.py` (criterio 3), como `NUMERO_WA` en H-100.
-Las pruebas de la carpeta `tests/navegador/` no se tocan: `prueba@example.com` es dato de prueba del formulario.
+Las pruebas de la carpeta `tests/navegador/` no se tocan: el dato de prueba del formulario.
 """
 
 import html

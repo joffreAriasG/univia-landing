@@ -60,11 +60,14 @@ class TestSinJS(PruebaEnNavegador):
 	def hacia_wa(self) -> list[str]:
 		return [u for u in self.externas if urlsplit(u).netloc in ("wa.me", "api.whatsapp.com")]
 
-	# H-108 criterio 4 · control: de verdad no corre JS (landing.js no pinta #mail-val, que sigue fuera de H-108)
+	# H-108 criterio 4 · control: de verdad no corre JS (landing.js reescribe #bill-y)
 	def test_4_control_el_contexto_no_corre_js(self):
+		html = sitio.leer(sitio.RAIZ / "index.html")
+		esperado = re.search(r'id="bill-y"[^>]*>([^<]*)<', html).group(1)
+		self.assertEqual(esperado, "Pago anual (con descuento)")
 		self.abrir("/")
 		self.pagina.wait_for_timeout(300)
-		self.assertEqual(self.pagina.evaluate("document.getElementById('mail-val').textContent"), "")
+		self.assertEqual(self.pagina.evaluate("document.getElementById('bill-y').textContent"), esperado)
 
 	# H-108 criterio 4 · whatsapp.feature «WhatsApp sin JS…»: la tarjeta y el pie muestran el número
 	def test_4_tarjeta_y_pie_muestran_el_numero_sin_js(self):

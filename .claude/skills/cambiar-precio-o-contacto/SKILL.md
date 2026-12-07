@@ -1,6 +1,6 @@
 ---
 name: cambiar-precio-o-contacto
-description: Cambia en el sitio de Univia Tech un precio, descuento, activación, horas, bolsa de horas o un dato de contacto (WhatsApp o correo) siguiendo el método 30X con sus paradas, la fuente única de landing.js y el script de sincronización del contacto. Úsala cuando pidan "cambia el precio de Smart", "sube la activación", "baja el descuento anual", "cambia la bolsa de 10 horas", "cambia el número de WhatsApp", "cambia el correo de contacto" o "actualiza los precios con la presentación nueva". No aplica a solo comparar la web con Comercial (eso es revisar-oferta) ni a módulos o textos sin cifras (prueba-roja-primero).
+description: Cambia en el sitio de Univia Tech un precio, descuento, activación, horas, bolsa de horas o un dato de contacto (WhatsApp o correo) siguiendo el método 30X con sus paradas, la fuente única de landing.js y el script de sincronización del contacto (número y correo). Úsala cuando pidan "cambia el precio de Smart", "sube la activación", "baja el descuento anual", "cambia la bolsa de 10 horas", "cambia el número de WhatsApp", "cambia el correo de contacto" o "actualiza los precios con la presentación nueva". No aplica a solo comparar la web con Comercial (eso es revisar-oferta) ni a módulos o textos sin cifras (prueba-roja-primero).
 ---
 
 # Cambiar un precio o un contacto
@@ -47,12 +47,13 @@ skill ni en documentos del repo.
    vista y `telephone` del JSON-LD) en todas las páginas. `--comprobar` solo revisa (sale con 1 y lista página y
    número si hay desfase); `--raiz <carpeta>` para otra copia del sitio. Sale con 2 si `CONTACTO` no se puede leer.
 
-**Correo**
-- `CONTACTO.correo` en `landing.js`. El script **no** toca el correo y hoy ninguna prueba vigila todas sus copias
-  (la del pie, `test_whatsapp_sin_js`, solo mira el pie). **Prueba roja:** el `dev` escribe una prueba nueva que
-  exige `CONTACTO.correo` en cada copia: `email` del JSON-LD (inicio y blog), preguntas frecuentes del inicio,
-  pies y política de datos (texto y `mailto:`). Encuéntralas con `grep -rn "<correo anterior>" --include=*.html .`
-- Después, en verde, se cambian a mano en esos mismos lugares.
+**Correo** (nada se edita a mano en el HTML)
+1. `CONTACTO.correo` en `assets/js/landing.js`.
+2. `python scripts/sincronizar_contacto.py` reescribe las 26 copias del correo (texto y `mailto:` de pies y política
+   de datos, `email` del JSON-LD, texto del `FAQPage` y la tarjeta Correo de inicio, planes y plataforma).
+   `--comprobar` y `--raiz` funcionan igual que con el número; sale con 2 si `correo` falta o no tiene arroba.
+- **Prueba roja:** `tests/estaticas/test_correo.py` y `test_sincronizar_contacto.py` ya vigilan todas las copias; con
+  `CONTACTO.correo` cambiado y sin correr el script quedan en rojo nombrando cada página.
 
 **Siempre que cambie `landing.js` o `landing.css`**
 - Sube el `?v=` de `landing.js` (y de `landing.css`, si cambió) en las **3 páginas que los cargan**: `index.html`,

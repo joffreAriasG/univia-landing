@@ -31,7 +31,7 @@ Para commits, usa el correo noreply de GitHub en vez del personal.
 | `assets/js/` | `agenda.js` (calendario de la demo), `landing.js` (planes, menú, videos, formulario), `articulo.js`, `blog.js` |
 | `media/` | Videos, portadas y logo (`logo-mask.png`, usado por todos los CSS) |
 | `scripts/verificar_sitio.py` | Revisión antes de publicar (también corre en cada PR) |
-| `scripts/sincronizar_contacto.py` | Copia el número de WhatsApp de `CONTACTO` a las páginas (H-106) |
+| `scripts/sincronizar_contacto.py` | Copia el número de WhatsApp y el correo de `CONTACTO` a las páginas (H-106, H-122) |
 | `scripts/bajar_imagen.py` | En la CI, baja la imagen de Playwright con tope y reintentos (H-112) |
 
 Cada página es un `index.html` con su contenido y sus datos estructurados (JSON-LD); estilos y scripts comunes
@@ -49,7 +49,14 @@ Datos de contacto y planes: al inicio de `assets/js/landing.js` (`CONTACTO`, `PL
 
 Inicio, planes y plataforma traen el enlace y el contacto escritos en el HTML para funcionar sin JavaScript (H-108).
 El saludo de esos enlaces es el `saludo` de `landing.js`: si cambia, cámbialo también en el HTML (la prueba lo vigila).
-El correo del pie sigue escrito a mano.
+
+**Cambiar el correo de contacto (H-122):** igual que el número, nada se edita a mano en el HTML.
+1. Cambia `CONTACTO.correo` en `assets/js/landing.js`.
+2. Sube el `?v=` de `landing.js` en inicio, planes y plataforma.
+3. Corre `python scripts/sincronizar_contacto.py`: reescribe las 26 copias del correo en las 12 páginas (texto y
+   `mailto:` de los pies y de la política de datos, `email` del JSON-LD, texto del `FAQPage` y la tarjeta Correo de
+   inicio, planes y plataforma con su `mailto:` y asunto). `--comprobar` solo revisa; si olvidas el paso 3 la CI
+   queda en rojo (`tests/estaticas/test_correo.py`).
 
 Horarios y feriados de la demo: al inicio de `assets/js/agenda.js` (`HORAS`, `DIAS`, `BLOQUEADOS`).
 
