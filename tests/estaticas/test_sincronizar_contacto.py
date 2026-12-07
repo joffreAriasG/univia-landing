@@ -432,5 +432,182 @@ class TestPublicacion(CopiaDelSitio):
 					self.assertTrue(NUEVO in html or NUEVO_VISIBLE in html, f"{ruta} publicada sin el número nuevo")
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# [H-122] El correo sigue el mismo camino que el número (ADR 0003): el script reescribe las 26 copias de CONTACTO.correo
+# (20 escritas a mano + #mail-val y #mail-link de inicio, planes y plataforma). Interfaz sin cambios: `--raiz`, `--comprobar`
+# (0 / 1 / 2). El correo nuevo es dato de prueba (criterio 8) y no es el real.
+# ---------------------------------------------------------------------------------------------------------------------
+CORREO_NUEVO = "prueba@example.com"
+COPIAS_DEL_CORREO = 26
+
+
+class CopiaConCorreo(CopiaDelSitio):
+	def setUp(self):
+		super().setUp()
+		self.correo = sitio.contacto()["correo"]
+		self.assertNotEqual(self.correo, CORREO_NUEVO)
+
+	def cambiar_correo(self, nuevo: str = CORREO_NUEVO) -> None:
+		"""Cambia SOLO `CONTACTO.correo` en la copia de landing.js (el número queda igual)."""
+		landing = self.copia / "assets" / "js" / "landing.js"
+		texto, n = re.subn(r"(var CONTACTO=\{[^}]*?correo:')[^']*'", rf"\g<1>{nuevo}'", landing.read_text(encoding="utf-8"))
+		self.assertEqual(n, 1, "No se pudo cambiar CONTACTO.correo en la copia de landing.js")
+		landing.write_text(texto, encoding="utf-8", newline="\n")
+		self.assertEqual(sitio.analizar_contacto(texto)["correo"], nuevo)
+
+	def pruebas_correo(self) -> subprocess.CompletedProcess:
+		"""Las pruebas del correo y del sitio sin JS, SIN CAMBIOS, corridas dentro de la copia."""
+		return subprocess.run(
+			[sys.executable, "-X", "utf8", "-m", "unittest", "tests.estaticas.test_correo", "tests.estaticas.test_whatsapp_sin_js"],
+			cwd=self.copia, env=self.entorno(), capture_output=True, text=True, encoding="utf-8",
+		)
+
+	def copias(self, correo: str) -> int:
+		return sum(self.leer(r).count(correo) for r in CON_NUMERO)
+
+
+class TestReescribeElCorreo(CopiaConCorreo):
+	# H-122 criterio 4 · el sitio de partida tiene las 26 copias (20 a mano + 6 de #mail-val y #mail-link) en 12 páginas
+	def test_4_el_sitio_de_partida_tiene_26_copias_en_12_paginas(self):
+		self.assertEqual(len(CON_NUMERO), 12)
+		self.assertEqual(self.copias(self.correo), COPIAS_DEL_CORREO, "El sitio de partida no tiene las 26 copias que describe H-122")
+
+	# H-122 criterio 4 · whatsapp.feature «el correo se cambia en un solo lugar»: cambian las 26 copias y NADA más
+	def test_4_reescribe_solo_las_copias_del_correo(self):
+		self.cambiar_correo()
+		antes = foto(self.copia)
+		esperado = {}
+		for ruta in CON_NUMERO:
+			clave = archivo(self.copia, ruta).relative_to(self.copia).as_posix()
+			esperado[clave] = antes[clave][0].decode("utf-8").replace(self.correo, CORREO_NUEVO).encode("utf-8")
+
+		self.sincronizar()
+
+		despues = foto(self.copia)
+		self.assertEqual(sorted(despues), sorted(antes), "El script creó o borró archivos")
+		distintos = [k for k in antes if despues[k][0] != esperado.get(k, antes[k][0])]
+		self.assertEqual(distintos, [], "Archivos con cambios distintos de las copias del correo (o copias sin reescribir)")
+
+	# H-122 criterio 4 · el número, el saludo de wa.me, el ?subject= y el texto «·» no cambian
+	def test_4_no_toca_el_numero_el_saludo_ni_el_asunto(self):
+		self.cambiar_correo()
+		def conservado():
+			html = "".join(self.leer(r) for r in CON_NUMERO)
+			return (len(NUMERO_WA.findall(html)), html.count(self.viejo), html.count(self.viejo_visible),
+				html.count("?subject="), html.count(" · "), html.count("Correo para temas de datos"))
+		antes = conservado()
+		self.sincronizar()
+		self.assertEqual(conservado(), antes)
+		self.assertEqual(self.copias(self.correo), 0, "Quedó el correo viejo")
+		self.assertEqual(self.copias(CORREO_NUEVO), COPIAS_DEL_CORREO, "El correo nuevo no quedó en las 26 copias")
+
+	# H-122 criterio 7 · un cambio solo del correo no cambia el número
+	def test_7_cambiar_el_correo_no_cambia_el_numero(self):
+		self.cambiar_correo()
+		antes = (self.copias(self.viejo), self.copias(self.viejo_visible))
+		self.sincronizar()
+		self.assertGreater(self.copias(CORREO_NUEVO), 0, "El script no reescribió el correo")
+		self.assertEqual((self.copias(self.viejo), self.copias(self.viejo_visible)), antes, "Un cambio del correo tocó el número")
+
+	# H-122 criterio 7 · un cambio solo del número no cambia el correo (las pruebas de H-100, H-106 y H-108 siguen en verde)
+	def test_7_cambiar_el_numero_no_cambia_el_correo(self):
+		self.cambiar_contacto()
+		antes = self.copias(self.correo)
+		self.sincronizar()
+		self.assertEqual(self.copias(self.correo), antes, "Un cambio del número tocó el correo")
+
+
+class TestIdempotenteCorreo(CopiaConCorreo):
+	# H-122 criterio 6 · segunda corrida tras cambiar el correo: sin cambios (contenido ni mtime)
+	def test_6_segunda_corrida_no_cambia(self):
+		self.cambiar_correo()
+		self.sincronizar()
+		self.assertEqual(self.copias(CORREO_NUEVO), COPIAS_DEL_CORREO, "La primera corrida no dejó las 26 copias nuevas")
+		antes = foto(self.copia)
+		self.sincronizar()
+		self.assertEqual(foto(self.copia), antes, "La segunda corrida volvió a escribir archivos")
+
+	# H-122 criterio 6 · sitio sincronizado: --comprobar sale con 0 y no escribe
+	def test_6_comprobar_sale_0_con_el_sitio_sincronizado(self):
+		antes = foto(self.copia)
+		proceso = self.correr("--comprobar")
+		self.assertEqual(proceso.returncode, 0, proceso.stdout + proceso.stderr)
+		self.assertEqual(foto(self.copia), antes, "--comprobar escribió")
+
+	# H-122 criterio 6 · un correo distinto: --comprobar sale con 1, lista página y correo y no escribe
+	def test_6_comprobar_sale_1_y_lista_pagina_y_correo_sin_escribir(self):
+		self.cambiar_correo()
+		antes = foto(self.copia)
+		proceso = self.correr("--comprobar")
+		salida = proceso.stdout + proceso.stderr
+		self.assertEqual(proceso.returncode, 1, f"--comprobar con un correo distinto debe salir con 1:\n{salida}")
+		for ruta in CON_NUMERO:
+			with self.subTest(pagina=ruta):
+				self.assertIn(ruta, salida, f"--comprobar no nombra {ruta}")
+		self.assertIn(self.correo, salida, "--comprobar no dice qué correo encontró")
+		self.assertEqual(foto(self.copia), antes, "--comprobar escribió")
+
+	# H-122 criterio 6 · sale con 2, sin escribir, si CONTACTO.correo falta o no tiene forma de correo
+	def test_6_sin_correo_o_con_correo_invalido_sale_con_2_sin_escribir(self):
+		landing = self.copia / "assets" / "js" / "landing.js"
+		original = landing.read_text(encoding="utf-8")
+		casos = {
+			"sin correo": re.sub(r",\s*correo:'[^']*'", "", original, count=1),
+			"sin arroba": original.replace(f"correo:'{self.correo}'", "correo:'no-es-un-correo'"),
+			"vacío": original.replace(f"correo:'{self.correo}'", "correo:''"),
+		}
+		for nombre, texto in casos.items():
+			with self.subTest(caso=nombre):
+				self.assertNotEqual(texto, original, "El caso no cambió landing.js")
+				landing.write_text(texto, encoding="utf-8", newline="\n")
+				antes = foto(self.copia)
+				for args in ((), ("--comprobar",)):
+					proceso = self.correr(*args)
+					self.assertEqual(proceso.returncode, 2, f"{nombre} {args}: debe salir con 2\n{proceso.stdout}{proceso.stderr}")
+					self.assertIn("correo", (proceso.stdout + proceso.stderr).lower())
+				self.assertEqual(foto(self.copia), antes, "El script escribió con un CONTACTO.correo inválido")
+		landing.write_text(original, encoding="utf-8", newline="\n")
+
+
+class TestMutacionDelCorreo(CopiaConCorreo):
+	# H-122 criterio 8 · con el script, las pruebas del correo y del sitio sin JS pasan en la copia; 26 copias en 12 páginas
+	def test_8_con_el_script_las_pruebas_del_correo_pasan_en_la_copia(self):
+		self.cambiar_correo()
+		self.sincronizar()
+		cambiadas = [r for r in CON_NUMERO if CORREO_NUEVO in self.leer(r)]
+		self.assertEqual(len(cambiadas), 12, f"El correo nuevo no llegó a las 12 páginas: {cambiadas}")
+		self.assertEqual(self.copias(CORREO_NUEVO), COPIAS_DEL_CORREO)
+		self.assertEqual(self.copias(self.correo), 0, "Quedó el correo viejo")
+		proceso = self.pruebas_correo()
+		self.assertEqual(proceso.returncode, 0, f"test_correo en rojo tras sincronizar:\n{proceso.stderr[-3000:]}")
+
+	# H-122 criterio 8 · control: sin correr el script, test_correo queda en rojo nombrando cada una de las 12 páginas
+	# (pasa hoy: confirma que la regla que vigila al script ve cada página)
+	def test_8_sin_el_script_test_correo_queda_en_rojo_nombrando_cada_pagina(self):
+		self.cambiar_correo()
+		proceso = self.pruebas_correo()
+		self.assertNotEqual(proceso.returncode, 0, "test_correo quedó en verde con CONTACTO.correo cambiado y el HTML viejo")
+		for ruta in CON_NUMERO:
+			with self.subTest(pagina=ruta):
+				self.assertIn(f"{ruta}:", proceso.stderr, f"El rojo de test_correo no nombra {ruta}")
+
+	# H-122 criterio 9 · el build de la copia sincronizada no publica scripts/ y sale con el correo nuevo
+	def test_9_el_build_sale_con_el_correo_nuevo(self):
+		self.cambiar_correo()
+		self.sincronizar()
+		salida = self.tmp / "dist"
+		proceso = subprocess.run(
+			[sys.executable, str(self.copia / "scripts" / "build_produccion.py"), "--salida", str(salida)],
+			cwd=self.copia, env={k: v for k, v in self.entorno().items() if k != "LANZAMIENTO"},
+			capture_output=True, text=True, encoding="utf-8",
+		)
+		self.assertEqual(proceso.returncode, 0, proceso.stdout + proceso.stderr)
+		self.assertFalse((salida / "scripts").exists(), "El build publicó scripts/")
+		for ruta in CON_NUMERO:
+			html = archivo(salida, ruta).read_text(encoding="utf-8")
+			self.assertNotIn(self.correo, html, f"{ruta} publicada con el correo viejo")
+			self.assertIn(CORREO_NUEVO, html, f"{ruta} publicada sin el correo nuevo")
+
+
 if __name__ == "__main__":
 	unittest.main()
