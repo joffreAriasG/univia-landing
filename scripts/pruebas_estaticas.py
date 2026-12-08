@@ -166,14 +166,28 @@ def correr_interno(lista: list[str]) -> int:
 def correr_grupo(numero: int, lista: list[str], tope: float, en_vivo: bool) -> tuple[int, list[tuple], str, float]:
 	"""Corre un grupo en su propio proceso. Si pasa de `tope` segundos, lo detiene y lo marca como ERROR."""
 	inicio = time.monotonic()
-	entorno = dict(os.environ, PYTHONUTF8="1", PYTHONUNBUFFERED="1")
+	entorno = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1")
 	proc = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--interno", *lista], cwd=RAIZ, env=entorno,
-	                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+	                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", start_new_session=os.name != "nt")
 	vencio = threading.Event()
 
 	def detener():
 		vencio.set()
-		proc.kill()
+		if os.name == "nt":
+			try:
+				ok = subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True).returncode == 0
+			except OSError:
+				ok = False
+			if not ok:  # sin taskkill o si falla: al menos el hijo
+				try:
+					proc.kill()
+				except OSError:
+					pass
+		else:
+			try:
+				os.killpg(proc.pid, 9)
+			except OSError:
+				proc.kill()
 
 	reloj = threading.Timer(tope, detener)
 	reloj.start()
@@ -197,6 +211,8 @@ def correr_grupo(numero: int, lista: list[str], tope: float, en_vivo: bool) -> t
 
 
 def main() -> int:
+	for f in (sys.stdout, sys.stderr):
+		f.reconfigure(errors="replace", encoding="utf-8")
 	ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
 	ap.add_argument("--procesos", type=int, default=min(6, os.cpu_count() or 1), help="grupos que corren a la vez (por defecto, según los núcleos, hasta 6)")
 	ap.add_argument("--tope", type=float, default=540, help="segundos máximos por grupo antes de detenerlo (por defecto, 540)")
@@ -236,7 +252,7 @@ def main() -> int:
 	for numero, texto in sorted(fallaron):
 		if len(grupos) > 1:  # con un solo grupo, la salida ya salió en vivo
 			print(f"\n===== Salida del grupo {numero} =====\n{texto.rstrip()}")
-	print("\nResumen por módulo:")
+	print("\nResumen por unidad (módulo, clase o prueba):")
 	for numero, unidad, estado, segundos, detalle in sorted(filas, key=lambda f: f[1]):
 		print(f"  {unidad}  {estado}  {float(segundos):.1f} s  (g{numero}; {detalle})")
 	malos = [f for f in filas if f[2] != "OK"]

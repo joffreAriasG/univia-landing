@@ -15,6 +15,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests.estaticas import runners_h128 as h128
 from tests.estaticas import sitio
 
 RUNNER = sitio.RAIZ / "scripts" / "pruebas_navegador.py"
@@ -378,6 +379,87 @@ class TestSaltadasEnLaCI(unittest.TestCase):
 		codigo, salida = self.correr(SIN_SALTOS, "--grupo", "1/1")
 		self.assertEqual(codigo, 0, salida)
 		self.assertNotIn("saltada", salida)
+		# H-128, criterio 5 (sin corrida nueva) · el encabezado habla de unidades, no solo de módulos
+		self.assertIn("Resumen por unidad (m", salida, "el encabezado del resumen sigue diciendo «por módulo»")
+		self.assertNotIn("Resumen por módulo", salida)
+
+
+# RN: ninguna (herramienta de desarrollo) · H-128
+CP1252 = {"PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"}  # así se reproduce la consola de Windows, también en Linux
+
+
+class TestRunnerH128(unittest.TestCase):
+	"""H-128, criterios 1 a 5 · sin caerse con «→» y «≤», con tope que mata el árbol y sin quedarse leyendo el pipe.
+
+	Corre una copia del runner en un árbol temporal con módulos de mentira (sin Playwright), como `TestSaltadasEnLaCI`.
+	Son 5 corridas (4 de grupos y `--cambios`), una sola vez cada una, a la vez y con `--tope` de 1 s (si el equipo está muy cargado y el nieto no alcanza a arrancar, se repite con 3 y 6 s) (criterio 7).
+	"""
+
+	CORRIDAS = h128.Corridas(RUNNER, "navegador", {
+		"flecha_1": dict(args=["--procesos", "1"], modulos={"test_flecha": h128.FLECHA}, entorno=CP1252),
+		"flecha_2": dict(args=["--procesos", "2"], modulos={"test_flecha": h128.FLECHA, "test_bien": h128.BIEN}, entorno=CP1252),
+		"tope": dict(args=["--procesos", "2"], modulos={"test_nieto": h128.CON_NIETO, "test_bien": h128.BIEN}, topes=(1, 3, 6)),
+		"ayuda": dict(args=["--help"], modulos={"test_bien": h128.BIEN}, entorno=CP1252),
+		"cambios": dict(args=["--cambios", "HEAD", "--listar"], modulos={"test_bien": h128.BIEN}, entorno=CP1252, git=True),
+	})
+
+	@classmethod
+	def corrida(cls, nombre: str) -> h128.Corrida:
+		return cls.CORRIDAS[nombre]
+
+	def assert_resumen_completo(self, c: h128.Corrida):
+		self.assertFalse("UnicodeEncodeError" in c.salida, "el runner se cayó con «→»: " + c.texto)
+		self.assertEqual(c.codigo, 1, c.texto)
+		self.assertIn("Resumen por", c.salida, "no hay resumen: " + c.texto)
+		self.assertRegex(c.salida, r"FAILED\s+\S+ s\s+g\d+\s+test_flecha\s+\(1 pruebas\)", "la unidad no quedó en FAILED con 1 pruebas: " + c.texto)
+
+	# Criterio 1 · una prueba que falla con «→» no tumba el runner (consola cp1252 y pipe): una sola unidad (salida en vivo)
+	def test_una_prueba_con_flecha_deja_el_resumen_con_un_proceso(self):
+		self.assert_resumen_completo(self.corrida("flecha_1"))
+
+	# Criterio 1 · lo mismo con 2 procesos (pasa por «Salida del grupo»)
+	def test_una_prueba_con_flecha_deja_el_resumen_con_dos_procesos(self):
+		self.assert_resumen_completo(self.corrida("flecha_2"))
+
+	# Criterio 2 · --help (imprime «≤») sale con 0 aunque la consola sea cp1252
+	def test_la_ayuda_sale_con_0_en_cp1252(self):
+		c = self.corrida("ayuda")
+		self.assertFalse("UnicodeEncodeError" in c.salida, c.texto)
+		self.assertEqual(c.codigo, 0, c.texto)
+		self.assertIn("--cambios", c.salida)
+
+	# Criterio 2 · --cambios (imprime «→») sale con 0 y nombra el archivo cambiado, aunque la consola sea cp1252
+	def test_cambios_sale_con_0_en_cp1252(self):
+		c = self.corrida("cambios")
+		self.assertFalse("UnicodeEncodeError" in c.salida, c.texto)
+		self.assertEqual(c.codigo, 0, c.texto)
+		self.assertIn("index.html", c.salida)
+
+	# Criterio 3 · con el tope vencido el runner termina en <= tope + 3 s, la unidad queda en ERROR y el código es 1
+	def test_el_tope_termina_el_runner_en_tope_mas_3_s_con_la_unidad_en_error(self):
+		c = self.corrida("tope")
+		self.assertIsNotNone(c.codigo, f"el runner seguía vivo a los {c.segundos:.0f} s con --tope {c.tope:g}: el tope no mató al nieto, que tenía abierto el pipe")
+		self.assertLessEqual(c.segundos, c.tope + 3, f"el runner tardó {c.segundos:.1f} s con --tope {c.tope:g} (máximo tope + 3 s)")
+		self.assertEqual(c.codigo, 1, c.texto)
+		self.assertRegex(c.salida, r"ERROR\s+\S+ s\s+g\d+\s+test_nieto\s", c.texto)
+		self.assertIn("venció el plazo", c.salida)
+
+	# Criterio 3 · al terminar el runner, el nieto de la prueba (en la vida real, Chromium o el servidor) ya no vive
+	def test_el_tope_mata_tambien_al_nieto(self):
+		c = self.corrida("tope")
+		self.assertIsNotNone(c.pid_nieto, "el nieto no llegó a escribir su PID antes del tope: " + c.texto)
+		self.assertFalse(c.nieto_vivo, f"el nieto (PID {c.pid_nieto}) seguía vivo después del tope")
+
+	# Criterio 4 · lo que ya llegó del grupo entra en su salida, y no se espera al pipe más allá del margen
+	def test_con_el_tope_vencido_la_salida_del_grupo_trae_lo_que_ya_llego(self):
+		c = self.corrida("tope")
+		self.assertIsNotNone(c.codigo, f"el runner se quedó leyendo el pipe más de {c.segundos:.0f} s")
+		self.assertRegex(c.salida, r"===== Salida del grupo \d+ =====[\s\S]*LINEA_ANTES_DEL_TOPE", c.texto)
+
+	# Criterio 5 · el docstring (que es la ayuda del runner) habla de unidades, como el encabezado del resumen
+	def test_el_docstring_dice_resumen_por_unidad(self):
+		self.assertNotIn("resumen por módulo", pn.__doc__.lower(), "el docstring sigue diciendo «resumen por módulo»")
+		self.assertIn("resumen por unidad", pn.__doc__.lower())
 
 
 if __name__ == "__main__":

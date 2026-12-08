@@ -21,7 +21,7 @@ con lo que no tiene commit (incluso archivos nuevos) y elige los módulos con la
 Con `--grupo` (la CI) una prueba saltada cuenta como falla (`saltada en la CI: <motivo>`): si falta Playwright, las
 pruebas se saltan con SkipTest y el runner daría verde sin probar nada (H-114). Sin `--grupo`, los saltos siguen como hoy.
 
-Imprime un resumen por módulo (OK, FAILED o ERROR y segundos) y sale con código 1 si algo falla.
+Imprime un resumen por unidad (OK, FAILED o ERROR y segundos) y sale con código 1 si algo falla.
 """
 
 import argparse
@@ -330,14 +330,28 @@ def correr_grupo(numero: int, lista: list[str], tope: float, en_vivo: bool, estr
 	`en_vivo`: imprime la salida a medida que llega (con un solo grupo); si no, se guarda y se muestra si algo falla.
 	"""
 	inicio = time.monotonic()
-	entorno = dict(os.environ, PYTHONUTF8="1", PYTHONUNBUFFERED="1")
+	entorno = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1")
 	proc = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), *(["--estricto"] if estricto else []), "--interno", *lista], cwd=RAIZ, env=entorno,
-	                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+	                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", start_new_session=os.name != "nt")
 	vencio = threading.Event()
 
 	def detener():
 		vencio.set()
-		proc.kill()
+		if os.name == "nt":
+			try:
+				ok = subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True).returncode == 0
+			except OSError:
+				ok = False
+			if not ok:  # sin taskkill o si falla: al menos el hijo
+				try:
+					proc.kill()
+				except OSError:
+					pass
+		else:
+			try:
+				os.killpg(proc.pid, 9)
+			except OSError:
+				proc.kill()
 
 	reloj = threading.Timer(tope, detener)
 	reloj.start()
@@ -361,6 +375,8 @@ def correr_grupo(numero: int, lista: list[str], tope: float, en_vivo: bool, estr
 
 
 def main() -> int:
+	for f in (sys.stdout, sys.stderr):
+		f.reconfigure(errors="replace", encoding="utf-8")
 	ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
 	ap.add_argument("--procesos", type=int, default=min(4, os.cpu_count() or 1), help="grupos que corren a la vez (por defecto, hasta 4)")
 	ap.add_argument("--grupo", help="i/N: corre solo el grupo i de N (1 ≤ i ≤ N)")
@@ -427,7 +443,7 @@ def main() -> int:
 	for numero, texto in sorted(fallaron):
 		if len(grupos) > 1:  # con un solo grupo, la salida ya salió en vivo
 			print(f"\n===== Salida del grupo {numero} =====\n{texto.rstrip()}")
-	print("\nResumen por módulo:")
+	print("\nResumen por unidad (módulo o prueba):")
 	for numero, unidad, estado, segundos, detalle in sorted(filas, key=lambda f: f[1]):
 		print(f"  {estado:<6} {float(segundos):6.1f} s  g{numero}  {unidad}  ({detalle})")
 	malos = [f for f in filas if f[2] != "OK"]
