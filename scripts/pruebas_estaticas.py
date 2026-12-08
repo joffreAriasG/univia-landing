@@ -2,7 +2,7 @@
 
 Uso (desde la raíz del repo, con el mismo Python de siempre; no necesita Playwright):
 	python scripts/pruebas_estaticas.py                  # todos los grupos, uno por proceso, en paralelo
-	python scripts/pruebas_estaticas.py --procesos 6     # más (o menos) procesos
+	python scripts/pruebas_estaticas.py --procesos 4     # menos (o más) procesos; por defecto, según los núcleos, hasta 6
 	python scripts/pruebas_estaticas.py --listar         # muestra los grupos y los ids de las pruebas, sin correr nada
 
 Reparte las unidades en N grupos equilibrados por tiempo (tabla `TIEMPOS`, medida en local; lo que no está vale
@@ -198,7 +198,7 @@ def correr_grupo(numero: int, lista: list[str], tope: float, en_vivo: bool) -> t
 
 def main() -> int:
 	ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-	ap.add_argument("--procesos", type=int, default=min(4, os.cpu_count() or 1), help="grupos que corren a la vez (por defecto, hasta 4)")
+	ap.add_argument("--procesos", type=int, default=min(6, os.cpu_count() or 1), help="grupos que corren a la vez (por defecto, según los núcleos, hasta 6)")
 	ap.add_argument("--tope", type=float, default=540, help="segundos máximos por grupo antes de detenerlo (por defecto, 540)")
 	ap.add_argument("--listar", action="store_true", help="muestra los grupos y los ids de las pruebas, sin correr nada")
 	ap.add_argument("--interno", nargs="+", help=argparse.SUPPRESS)
