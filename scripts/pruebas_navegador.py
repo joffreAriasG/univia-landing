@@ -338,7 +338,15 @@ def correr_grupo(numero: int, lista: list[str], tope: float, en_vivo: bool, estr
 	def detener():
 		vencio.set()
 		if os.name == "nt":
-			subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+			try:
+				ok = subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True).returncode == 0
+			except OSError:
+				ok = False
+			if not ok:  # sin taskkill o si falla: al menos el hijo
+				try:
+					proc.kill()
+				except OSError:
+					pass
 		else:
 			try:
 				os.killpg(proc.pid, 9)

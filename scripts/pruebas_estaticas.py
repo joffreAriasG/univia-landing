@@ -174,7 +174,15 @@ def correr_grupo(numero: int, lista: list[str], tope: float, en_vivo: bool) -> t
 	def detener():
 		vencio.set()
 		if os.name == "nt":
-			subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+			try:
+				ok = subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True).returncode == 0
+			except OSError:
+				ok = False
+			if not ok:  # sin taskkill o si falla: al menos el hijo
+				try:
+					proc.kill()
+				except OSError:
+					pass
 		else:
 			try:
 				os.killpg(proc.pid, 9)
@@ -244,7 +252,7 @@ def main() -> int:
 	for numero, texto in sorted(fallaron):
 		if len(grupos) > 1:  # con un solo grupo, la salida ya salió en vivo
 			print(f"\n===== Salida del grupo {numero} =====\n{texto.rstrip()}")
-	print("\nResumen por unidad (módulo o prueba):")
+	print("\nResumen por unidad (módulo, clase o prueba):")
 	for numero, unidad, estado, segundos, detalle in sorted(filas, key=lambda f: f[1]):
 		print(f"  {unidad}  {estado}  {float(segundos):.1f} s  (g{numero}; {detalle})")
 	malos = [f for f in filas if f[2] != "OK"]
