@@ -51,6 +51,8 @@ repo privado; el `dev` los aplica cuando Joffre los aprueba.
 - Vista local: servidor estático en el puerto 8766 (`python -m http.server 8766`)
 - Build de producción: `python scripts/build_produccion.py`
 - Pruebas estáticas del sitio: `python -m unittest discover -s tests -t .`
+  - en paralelo (mismas pruebas, repartidas por tiempo): `python scripts/pruebas_estaticas.py --procesos N`
+    (`--listar` muestra los grupos; la CI sigue con `discover`)
 - Pruebas en navegador (Playwright, venv del sitio): `.venv/Scripts/python -m unittest discover -s tests/navegador -t .`
   - en paralelo: `.venv/Scripts/python scripts/pruebas_navegador.py`; solo lo afectado por tus cambios desde
     `origin/main`: `... --cambios` (regla en la tabla `AFECTA`; la CI corre todo, con Playwright fijado en `verificar.yml`)
