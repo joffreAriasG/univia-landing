@@ -609,5 +609,107 @@ class TestMutacionDelCorreo(CopiaConCorreo):
 			self.assertIn(CORREO_NUEVO, html, f"{ruta} publicada sin el correo nuevo")
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# [H-124] La regla CORREO no toma nombres de archivo con «@» y el script respeta EXCEPCIONES (por ruta). Datos de prueba
+# (logo@2x.png, otra@example.org) solo en la copia temporal; la lista real de EXCEPCIONES sigue vacía.
+# ---------------------------------------------------------------------------------------------------------------------
+IMAGEN_2X = '<img src="img/logo@2x.png" srcset="img/logo@2x.png 2x, img/hero@3x.JPG 3x">'
+OTRA = "otra@example.org"
+
+
+class CopiaConExcepciones(CopiaConCorreo):
+	def agregar(self, ruta: str, fragmento: str) -> None:
+		"""Escribe el fragmento justo antes de </body> de esa página de la copia."""
+		pagina = archivo(self.copia, ruta)
+		texto = pagina.read_text(encoding="utf-8")
+		self.assertIn("</body>", texto)
+		pagina.write_text(texto.replace("</body>", fragmento + "</body>", 1), encoding="utf-8", newline="\n")
+
+	def excepcion(self, ruta: str, direccion: str) -> None:
+		"""Declara la excepción SOLO en el test_correo.py de la copia (el del repo no se toca)."""
+		prueba = self.copia / "tests" / "estaticas" / "test_correo.py"
+		texto = prueba.read_text(encoding="utf-8")
+		nuevo, n = re.subn(r"^EXCEPCIONES: dict\[str, set\[str\]\] = \{\}$", f"EXCEPCIONES: dict[str, set[str]] = {{{ruta!r}: {{{direccion!r}}}}}", texto, count=1, flags=re.M)
+		self.assertEqual(n, 1, "No se pudo declarar la excepción en la copia de test_correo.py")
+		prueba.write_text(nuevo, encoding="utf-8", newline="\n")
+
+
+class TestNombresDeArchivoConArroba(CopiaConExcepciones):
+	# H-124 criterio 4 · una imagen @2x queda igual byte a byte; las 26 copias cambian y --comprobar sale con 0
+	def test_4_no_toca_nombres_de_archivo_con_arroba(self):
+		self.agregar("/planes/", IMAGEN_2X)
+		self.cambiar_correo()
+		self.sincronizar()
+		self.assertIn(IMAGEN_2X, self.leer("/planes/"), "El script reescribió o rompió la etiqueta con nombres de archivo @2x")
+		self.assertEqual(self.copias(CORREO_NUEVO), COPIAS_DEL_CORREO, "El correo nuevo no quedó en las 26 copias")
+		self.assertEqual(self.copias(self.correo), 0, "Quedó el correo viejo")
+		proceso = self.correr("--comprobar")
+		self.assertEqual(proceso.returncode, 0, proceso.stdout + proceso.stderr)
+
+	# H-124 criterio 4 · sin cambiar el correo, el script tampoco toca la imagen y --comprobar no la lista como desfase
+	def test_4_comprobar_no_lista_nombres_de_archivo(self):
+		self.agregar("/planes/", IMAGEN_2X)
+		antes = foto(self.copia)
+		proceso = self.correr("--comprobar")
+		self.assertEqual(proceso.returncode, 0, f"--comprobar toma un nombre de archivo @2x como correo:\n{proceso.stdout}{proceso.stderr}")
+		self.assertEqual(foto(self.copia), antes, "--comprobar escribió")
+
+
+class TestExcepcionesEnElScript(CopiaConExcepciones):
+	def correo_en_la_copia(self) -> subprocess.CompletedProcess:
+		"""test_correo de la copia (con su EXCEPCIONES de prueba): la prueba de direcciones, no la de «lista vacía»."""
+		return subprocess.run(
+			[sys.executable, "-X", "utf8", "-m", "unittest", "tests.estaticas.test_correo.TestCorreoUnico.test_2_toda_direccion_es_la_de_contacto"],
+			cwd=self.copia, env=self.entorno(), capture_output=True, text=True, encoding="utf-8",
+		)
+
+	def preparar(self, cambiar: bool) -> None:
+		self.agregar("/politica-de-datos/", f"<p>{OTRA}</p>")
+		self.agregar("/planes/", f"<p>{OTRA}</p>")
+		self.excepcion("/politica-de-datos/", OTRA)
+		if cambiar:
+			self.cambiar_correo()
+
+	def verificar(self, cambiar: bool) -> None:
+		self.preparar(cambiar)
+		self.sincronizar()
+		self.assertIn(f"<p>{OTRA}</p>", self.leer("/politica-de-datos/"), "El script pisó la dirección de EXCEPCIONES en su página")
+		planes = self.leer("/planes/")
+		self.assertNotIn(OTRA, planes, "La misma dirección en OTRA página debe reescribirse (la excepción es por ruta)")
+		proceso = self.correr("--comprobar")
+		self.assertEqual(proceso.returncode, 0, proceso.stdout + proceso.stderr)
+		proceso = self.correo_en_la_copia()
+		self.assertEqual(proceso.returncode, 0, f"test_correo en rojo en la copia:\n{proceso.stderr[-3000:]}")
+
+	# H-124 criterio 5 · con el correo cambiado, la dirección de EXCEPCIONES no cambia en su página y sí en otra
+	def test_5_respeta_la_excepcion_con_el_correo_cambiado(self):
+		self.verificar(cambiar=True)
+
+	# H-124 criterio 5 · con el correo sin cambiar, igual
+	def test_5_respeta_la_excepcion_con_el_correo_sin_cambiar(self):
+		self.verificar(cambiar=False)
+
+	# H-124 criterio 5 · --comprobar no lista la excepción como desfase (sitio sincronizado salvo la excepción)
+	def test_5_comprobar_no_lista_la_excepcion(self):
+		self.agregar("/politica-de-datos/", f"<p>{OTRA}</p>")
+		self.excepcion("/politica-de-datos/", OTRA)
+		antes = foto(self.copia)
+		proceso = self.correr("--comprobar")
+		self.assertEqual(proceso.returncode, 0, f"--comprobar lista la dirección de EXCEPCIONES como desfase:\n{proceso.stdout}{proceso.stderr}")
+		self.assertNotIn(OTRA, proceso.stdout + proceso.stderr)
+		self.assertEqual(foto(self.copia), antes, "--comprobar escribió")
+
+	# H-124 · #mail-val y #mail-link nunca admiten excepción: siempre son CONTACTO.correo
+	def test_5_mail_val_y_mail_link_no_admiten_excepcion(self):
+		pagina = archivo(self.copia, "/planes/")
+		texto = pagina.read_text(encoding="utf-8")
+		self.assertIn(f">{self.correo}<", texto)
+		self.excepcion("/planes/", OTRA)
+		pagina.write_text(re.sub(r'(id="mail-val"[^>]*>)[^<]*', rf"\g<1>{OTRA}", texto, count=1), encoding="utf-8", newline="\n")
+		self.sincronizar()
+		val = re.search(r'id="mail-val"[^>]*>([^<]*)', self.leer("/planes/")).group(1)
+		self.assertEqual(val.strip(), self.correo, "#mail-val admitió una excepción: debe ser siempre CONTACTO.correo")
+
+
 if __name__ == "__main__":
 	unittest.main()
