@@ -22,7 +22,12 @@ from tests.estaticas.test_publicacion import construir
 from tests.estaticas.test_whatsapp_sin_js import PAGINAS, encode_uri_component, pagina
 
 # [H-122] Una dirección de correo: algo antes de la «@» (así «@type» y «@context» del JSON-LD no cuentan) y un dominio con punto.
-CORREO = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}")
+# [H-124] Estricta: el final no es una extensión de archivo (logo@2x.png no es un correo) y termina en límite (sin pedazos).
+CORREO = re.compile(
+	r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*"
+	r"\.(?!(?i:png|jpe?g|webp|gif|svg|avif|ico|woff2?|ttf|otf|eot|css|js|mjs|json|map|html?|xml|txt|pdf|mp4|webm|mp3)(?![A-Za-z0-9]))"
+	r"[A-Za-z]{2,}(?![A-Za-z0-9\-]|\.[A-Za-z0-9])"
+)
 # [H-122] criterio 2: direcciones que SÍ pueden ser distintas de CONTACTO.correo, por ruta pública. Hoy: ninguna.
 EXCEPCIONES: dict[str, set[str]] = {}
 ASUNTO = re.compile(

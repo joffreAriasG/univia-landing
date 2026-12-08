@@ -15,6 +15,9 @@ las 26 copias del correo en las 12 páginas: el texto y el `mailto:` de los pies
 JSON-LD, el texto del `FAQPage` y la tarjeta Correo de inicio, planes y plataforma (`#mail-val`, y el `mailto:` con el
 asunto de `landing.js` en `#mail-link`). Toda dirección que cumpla la regla `CORREO` (la misma de
 `tests/estaticas/test_correo.py`) pasa a ser `CONTACTO.correo`.
+Los nombres de archivo con «@» (`logo@2x.png`, `hero@3x.webp`, `x@1.woff2`) no son correos: la regla no los toma y el script
+no los toca. Las direcciones de `EXCEPCIONES` (la lista por página de `test_correo.py`, hoy vacía) se dejan intactas, al
+reescribir y en `--comprobar`; solo `#mail-val` y `#mail-link` son siempre `CONTACTO.correo`.
 
 Opciones: `--raiz <carpeta>` (por omisión, la raíz de este repo) y `--comprobar` (no escribe; sale con 1 y lista
 página y número o correo si hay desfase, con 0 si no). Sale con 2, sin escribir, si no puede leer `CONTACTO`, si
@@ -37,7 +40,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
 from tests.estaticas import sitio  # noqa: E402  (analizador único de CONTACTO, criterio 7)
-from tests.estaticas.test_correo import ASUNTO, CORREO  # noqa: E402  (la regla de H-122: la misma que vigila las pruebas)
+from tests.estaticas.test_correo import ASUNTO, CORREO, EXCEPCIONES  # noqa: E402  (la regla de H-122: la misma que vigila las pruebas)
 from tests.estaticas.test_whatsapp import NUMERO_WA, TELEFONO  # noqa: E402  (las reglas de H-100)
 
 EXCLUIDAS = sitio.EXCLUIDAS | {"assets"}
@@ -56,12 +59,16 @@ def ruta(pagina: Path, raiz: Path) -> str:
 	return "/" if carpeta == "." else f"/{carpeta}/"
 
 
-def sincronizar_correo(html: str, correo: str, asunto: str) -> tuple[str, list[str]]:
-	"""[H-122] Devuelve el HTML con el correo de CONTACTO y los correos distintos que encontró."""
+def sincronizar_correo(html: str, correo: str, asunto: str, permitidas: frozenset[str] | set[str] = frozenset()) -> tuple[str, list[str]]:
+	"""[H-122] Devuelve el HTML con el correo de CONTACTO y los correos distintos que encontró.
+
+	[H-124] Las direcciones de `permitidas` (EXCEPCIONES de esa página) se dejan intactas."""
 	hallados: list[str] = []
 	mailto = f"mailto:{correo}?subject={quote(asunto, safe=SEGURAS)}"
 
 	def direccion(m: re.Match) -> str:
+		if m.group(0) in permitidas:
+			return m.group(0)
 		if m.group(0) != correo:
 			hallados.append(m.group(0))
 		return correo
@@ -161,7 +168,7 @@ def main(argv: list[str] | None = None) -> int:
 	desfases, cambios = [], {}
 	for pagina, original in textos.items():
 		nuevo, hallados = sincronizar_texto(original, numero, visible)
-		nuevo, correos = sincronizar_correo(nuevo, correo, asunto)
+		nuevo, correos = sincronizar_correo(nuevo, correo, asunto, EXCEPCIONES.get(ruta(pagina, raiz), set()))
 		hallados += correos
 		if nuevo != original:
 			desfases.append(f"{ruta(pagina, raiz)}: {', '.join(dict.fromkeys(hallados))}")
