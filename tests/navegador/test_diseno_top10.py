@@ -113,7 +113,7 @@ class TestPlataforma(PruebaEnNavegador):
 class TestPlataformaPorIndustria(PruebaEnNavegador):
 	ancho, alto = 1440, 900
 
-	# H-116 criterio 7 · la tarjeta «Por industria» (la sexta) lleva las industrias de PLANES con «Próximamente · One»
+	# [H-V5] Cambia (superada H-116 criterio 7, decisión de Joy 2026-12-09): sin `mod-pronto`, etiqueta «One» y la nota aprobada
 	def test_tarjeta_por_industria(self):
 		p = self.abrir("/plataforma/")
 		industrias = p.evaluate("window.__univia ? window.__univia.PLANES.find(x => x.id === 'one').industrias : null")
@@ -123,20 +123,29 @@ class TestPlataformaPorIndustria(PruebaEnNavegador):
 		self.assertEqual(tarjetas.count(), 6)
 		ultima = tarjetas.nth(5)
 		self.assertEqual(ultima.locator("h3").inner_text(), "Por industria")
-		self.assertIn("mod-pronto", ultima.get_attribute("class"))
+		self.assertNotIn("pronto", ultima.get_attribute("class"))
+		self.assertIn("Incluidos en One. ¿Tu sector es otro? Lo revisamos en la demo.", ultima.inner_text())
 		items = ultima.locator("li").evaluate_all("l => l.map(e => e.textContent.trim())")
-		self.assertEqual(items, [f"{i} Próximamente · One" for i in industrias])
+		self.assertEqual(items, [f"{i} One" for i in industrias])
+		personas = tarjetas.nth(3)
+		self.assertEqual(personas.locator("h3").inner_text(), "Personas")
+		self.assertNotIn("pronto", personas.get_attribute("class"))
+		self.assertEqual(personas.locator("li").evaluate_all("l => l.map(e => e.textContent.trim())"),
+			["Reclutamiento Next", "Asistencia y turnos Next", "Evaluaciones de rendimiento Next", "Nómina Next"])
 
-	# H-116 criterio 7 · diseño: la rejilla de 6 queda completa (3 × 2 a 1440) y la línea de #empresas se ve en gris
+	# [H-V5] Se invierte la parte del gris (superada H-116 criterio 7, decisión de Joy 2026-12-09): la rejilla sigue de 3 × 2 a 1440
+	# y la línea de industrias de #empresas se ve con el color de las demás
 	def test_rejilla_y_linea_de_empresas(self):
 		p = self.abrir("/plataforma/")
 		filas = p.evaluate("[...new Set([...document.querySelectorAll('.mods .mod')].map(e => Math.round(e.getBoundingClientRect().top)))].length")
 		self.assertEqual(filas, 2, "La rejilla de módulos no es de 3 × 2 a 1440 px")
-		linea = p.locator("#empresas li.pronto")
-		self.assertEqual(linea.count(), 1)
-		self.assertTrue(linea.inner_text().startswith("Próximamente"))
-		self.assertNotEqual(linea.evaluate("e => getComputedStyle(e).color"),
-			p.locator("#empresas li").first.evaluate("e => getComputedStyle(e).color"), "La línea de industrias no va en gris")
+		lineas = p.locator("#empresas li")
+		self.assertEqual(lineas.count(), 4)
+		linea = lineas.last
+		self.assertEqual(linea.inner_text(), "Módulos por industria: educación, cursos en línea y academias, salud y restaurantes")
+		self.assertEqual(p.locator("#empresas li.pronto").count(), 0)
+		self.assertEqual(linea.evaluate("e => getComputedStyle(e).color"),
+			lineas.first.evaluate("e => getComputedStyle(e).color"), "La línea de industrias va en gris")
 
 
 class TestArticulosMovil(PruebaEnNavegador):

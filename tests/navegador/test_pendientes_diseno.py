@@ -11,25 +11,41 @@ from tests.navegador.servidor import PruebaEnNavegador
 class TestEscritorio(PruebaEnNavegador):
 	ancho, alto = 1440, 900
 
-	# H-DIS criterio 1 · hallazgo 5
-	def test_proximamente_no_se_ve_como_un_plan(self):
+	# [H-V5] Se invierte (superada H-DIS criterio 1, decisión de Joy 2026-12-09): las etiquetas de «Personas» y «Por industria»
+	# se ven igual que las de un plan, sin gris ni borde punteado (H-V5 criterio 7)
+	def test_etiquetas_de_personas_e_industria_como_las_de_un_plan(self):
 		self.abrir("/plataforma/")
-		estilos = self.pagina.evaluate("""() => {
-			const e = s => { const x = document.querySelector(s); if (!x) return null; const c = getComputedStyle(x);
-				return {borde: c.borderTopStyle, cursiva: c.fontStyle, fondo: c.backgroundColor}; };
-			return {plan: e('.mod li i:not(.pronto)'), pronto: e('.mod li i.pronto')}; }""")
-		self.assertIsNotNone(estilos["pronto"], "No hay etiqueta `.pronto` en /plataforma/")
-		self.assertNotEqual(estilos["plan"], estilos["pronto"], "«Próximamente» se ve igual que la etiqueta de un plan")
+		datos = self.pagina.evaluate("""() => {
+			const tarjeta = n => [...document.querySelectorAll('.mods .mod')].find(a => a.querySelector('h3').textContent.trim() === n);
+			const e = x => { const c = getComputedStyle(x);
+				return {borde: c.borderTopStyle, cursiva: c.fontStyle, fondo: c.backgroundColor, color: c.color, relleno: c.padding}; };
+			const filas = n => [...tarjeta(n).querySelectorAll('li')].map(li => ({texto: li.textContent.trim(), color: getComputedStyle(li).color,
+				etiqueta: li.querySelector('i') ? e(li.querySelector('i')) : null, clase: li.querySelector('i') ? li.querySelector('i').className : null,
+				fondoTarjeta: getComputedStyle(tarjeta(n)).backgroundColor}));
+			return {referencia: filas('Finanzas')[0], personas: filas('Personas'), industria: filas('Por industria')}; }""")
+		ref = datos["referencia"]
+		for nombre in ("personas", "industria"):
+			self.assertTrue(datos[nombre], f"No hay filas en la tarjeta {nombre}")
+			for fila in datos[nombre]:
+				with self.subTest(tarjeta=nombre, fila=fila["texto"]):
+					self.assertIsNotNone(fila["etiqueta"], "La fila no tiene etiqueta de plan")
+					self.assertEqual(fila["clase"], "", "La etiqueta lleva clase propia (estilo de «en camino»)")
+					self.assertEqual(fila["etiqueta"], ref["etiqueta"], "La etiqueta no se ve como la de un plan")
+					self.assertEqual(fila["color"], ref["color"], "La fila va en gris")
+					self.assertEqual(fila["fondoTarjeta"], ref["fondoTarjeta"], "La tarjeta no se ve como las demás")
 
-	# H-DIS criterio 2 · hallazgo 6
-	def test_next_separa_proximamente_con_una_linea(self):
+	# [H-V5] Se invierte (superada H-DIS criterio 2, decisión de Joy 2026-12-09): Next ya no lleva «Próximamente»; el borde
+	# (línea divisoria) se exige al subtítulo del bloque de industrias de One (diseño H-V5 hallazgo 2)
+	def test_one_separa_las_industrias_con_una_linea(self):
 		for camino in ("/", "/planes/"):
 			self.abrir(camino)
 			self.pagina.wait_for_selector("#plans .plan")
-			borde = self.pagina.evaluate("""() => { const t = document.querySelector('#plans .pronto-titulo');
-				return t ? parseFloat(getComputedStyle(t).borderTopWidth) : 0; }""")
+			borde = self.pagina.evaluate("""() => { const t = [...document.querySelectorAll('#plans *')]
+				.find(e => e.children.length === 0 && e.textContent.trim() === 'Módulos por industria incluidos');
+				return t ? parseFloat(getComputedStyle(t).borderTopWidth) : -1; }""")
 			with self.subTest(pagina=camino):
-				self.assertGreaterEqual(borde, 1, "«Próximamente» no tiene línea divisoria")
+				self.assertNotEqual(borde, -1, "One no muestra el subtítulo «Módulos por industria incluidos»")
+				self.assertGreaterEqual(borde, 1, "El subtítulo de las industrias no tiene línea divisoria")
 
 	# H-DIS criterio 8 · n.º 7 anterior
 	def test_paquete_de_20_no_es_primario(self):
