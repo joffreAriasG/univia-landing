@@ -16,7 +16,7 @@ JSON_LD = re.compile(r'<script type="application/ld\+json"[^>]*>(.*?)</script>',
 
 # [H-100] Número oficial de WhatsApp de Univia Tech, escrito UNA sola vez en las pruebas (criterio 7).
 # Cambiar aquí y en `CONTACTO` de assets/js/landing.js a la vez. Las demás pruebas leen el número con `contacto()`.
-NUMERO_OFICIAL = "593999813244"
+NUMERO_OFICIAL = "593967364449"
 
 
 @cache
