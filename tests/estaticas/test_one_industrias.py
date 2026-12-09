@@ -1,7 +1,9 @@
-"""Univia One menciona los módulos por industria como «Próximamente» (H-116, univia-landing#116 · RN-1, RN-2, RN-3, RN-9).
+"""Univia One incluye los módulos por industria (H-116, univia-landing#116, y H-V5 · RN-1, RN-2, RN-3, RN-9).
 
 Historia: specs/spec/historias/H-116-one-verticales.md · textos aprobados por Joffre: specs/textos/h116-one-industrias.md
-(repo privado univia-landing-specs). Escenarios: precios.feature «One nombra los módulos por industria desde PLANES»,
+(repo privado univia-landing-specs).
+# [H-V5] Los textos y selectores pasan a «incluidos» (superada H-116, decisión de Joy 2026-12-09): historia
+specs/spec/historias/H-V5-modulos-incluidos.md, criterios 3, 6, 7, 9 y 10; textos de «Propuesta de la sesión principal» (1 a 5). Escenarios: precios.feature «One nombra los módulos por industria desde PLANES»,
 «no se nombran industrias fuera de la lista» y «no se promete lo que no está decidido».
 Lo que se ve a tamaño real (tarjeta, tabla, rejilla de /plataforma/) está en tests/navegador.
 """
@@ -14,19 +16,20 @@ from tests.estaticas import sitio
 from tests.estaticas.test_modulos import INDUSTRIAS, lista_en_planes
 from tests.estaticas.test_promesas import ETIQUETAS
 
-TITULO = "Próximamente, sin costo extra en One"
+TITULO = "Módulos por industria incluidos"
 CIERRE = "¿Tu sector es otro? Lo revisamos en la demo."
-ETIQUETA_PLATAFORMA = "Próximamente · One"
-NOTA_PLATAFORMA = "Llega a One sin costo extra"
-EMPRESAS = "Próximamente: módulos para educación, cursos en línea y academias, salud y restaurantes"
+ETIQUETA_PLATAFORMA = "One"
+NOTA_PLATAFORMA = "Incluidos en One. ¿Tu sector es otro? Lo revisamos en la demo."
+EMPRESAS = "Módulos por industria: educación, cursos en línea y academias, salud y restaurantes"
+EN_CAMINO = re.compile(r"pr[oó]ximamente|sin costo extra|llega a (next|one)|en camino", re.I)
 PREGUNTA = "¿Qué plan me conviene?"
-FAQ_ONE = ("<strong>One</strong> añade proyectos e integraciones y, próximamente, módulos por industria sin costo extra: "
+FAQ_ONE = ("<strong>One</strong> añade proyectos e integraciones e incluye módulos por industria: "
 	"educación, cursos en línea y academias, salud y restaurantes.")
 FAQ_COMPLETA = (
 	"<strong>Start</strong> sirve si quieres ordenar lo básico: contabilidad, facturación, ATS, compras, ventas e inventario. "
 	"<strong>Smart</strong> suma activos fijos, gestión de clientes, WhatsApp integrado al CRM y tableros de BI. "
-	"<strong>Next</strong> agrega punto de venta, manufactura, portal de clientes y proveedores y tickets de soporte; "
-	"recursos humanos y nómina llegan próximamente. " + FAQ_ONE + " Si tienes dudas, en la demo te decimos cuál se ajusta a tu operación."
+	"<strong>Next</strong> agrega punto de venta, manufactura, portal de clientes y proveedores, tickets de soporte, "
+	"recursos humanos y nómina. " + FAQ_ONE + " Si tienes dudas, en la demo te decimos cuál se ajusta a tu operación."
 )
 
 # Palabras que delatan una industria nombrada (criterio 4) y las que no pueden aparecer en ningún lado (criterio 4)
@@ -37,7 +40,7 @@ NO_ENTRAN = re.compile(r"hoteles?\b|hospital|agricultur|\bagro\b|\bong\b|sin fin
 SIN_PROMESAS = re.compile(r"\d|\$|\bd[ií]as?\b|\bsemanas?\b|\bmes(es)?\b|demo day|inmediat|\blist[oa]s?\b|certificad|garantiz|"
 	r"todas las industrias|\by m[aá]s\b", re.I)
 
-ARTICULO_PRONTO = re.compile(r'<article class="mod mod-pronto"><h3>Por industria</h3>.*?</article>', re.S)
+ARTICULO_INDUSTRIA = re.compile(r'<article class="mod"><h3>Por industria</h3>.*?</article>', re.S)
 EMPRESAS_BLOQUE = re.compile(r'<article class="perfil" id="empresas">(.*?)</article>', re.S)
 
 
@@ -80,8 +83,8 @@ def sin_lugares_permitidos(camino: str) -> str:
 				b["mainEntity"] = [q for q in b["mainEntity"] if q["name"] != PREGUNTA]
 		h = sitio.JSON_LD.sub(" ", h) + " " + json.dumps(bloques, ensure_ascii=False)
 	elif camino == "plataforma/index.html":
-		h = ARTICULO_PRONTO.sub(" ", h)
-		h = re.sub(r"<li[^>]*>\s*Próximamente: módulos.*?</li>", " ", h, flags=re.S)
+		h = ARTICULO_INDUSTRIA.sub(" ", h)
+		h = re.sub(r"<li[^>]*>\s*Módulos por industria:.*?</li>", " ", h, flags=re.S)
 	return h
 
 
@@ -90,11 +93,11 @@ class UnaSolaFuente(unittest.TestCase):
 	def test_one_declara_las_cuatro(self):
 		self.assertEqual(industrias_de_planes(), INDUSTRIAS["one"])
 
-	# H-116 criterio 8 · textos aprobados por Joffre
+	# [H-V5] Cambia (superada H-116 criterio 8, decisión de Joy 2026-12-09) · criterio 3 · texto de la propuesta aprobada (sin «tu/su industria»)
 	def test_para_de_one(self):
-		self.assertRegex(sitio.landing_js(), r"para:'Empresas grandes con más usuarios, más acompañamiento y, próximamente, el módulo de su industria\.'")
+		self.assertRegex(sitio.landing_js(), r"para:'Empresas grandes con más usuarios, más acompañamiento y módulos por industria\.'")
 
-	# H-116 criterio 2 · el título y el cierre se escriben en landing.js, junto a la tarjeta
+	# [H-V5] Cambia (superada H-116 criterio 2): el subtítulo y el cierre se escriben en landing.js, junto a la tarjeta
 	def test_titulo_y_cierre_en_landing_js(self):
 		js = sitio.landing_js()
 		self.assertIn(f"'{TITULO}'", js)
@@ -105,7 +108,7 @@ class UnaSolaFuente(unittest.TestCase):
 		js = sitio.landing_js()
 		self.assertIn("'Módulos por industria'", js)
 		self.assertGreater(js.index("'Módulos por industria'"), js.index("'Total anual con descuento"))
-		self.assertIn("'Próximamente, sin costo extra'", js)
+		self.assertIn("'Incluidos'", js)  # [H-V5] la celda de One empieza por «Incluidos» (propuesta aprobada, punto 3)
 		self.assertRegex(js, r"\.industrias\b", "La fila o la tarjeta no leen `industrias` de PLANES")
 
 
@@ -129,9 +132,9 @@ class IndustriasSoloEnSusLugares(unittest.TestCase):
 		malos += [f"landing.js: «{m.group(0)}»" for m in INDUSTRIA.finditer(js)]
 		self.assertEqual(malos, [])
 
-	# H-116 criterio 4 · y sí están en esos lugares: la tarjeta «Por industria», #empresas y la FAQ
+	# H-V5 criterio 9 · y sí están en esos lugares: la tarjeta «Por industria», #empresas y la FAQ
 	def test_estan_en_la_plataforma_y_la_faq(self):
-		self.assertRegex(html("plataforma/index.html"), ARTICULO_PRONTO)
+		self.assertRegex(html("plataforma/index.html"), ARTICULO_INDUSTRIA)
 		self.assertIn(EMPRESAS, plano(EMPRESAS_BLOQUE.search(html("plataforma/index.html")).group(1)))
 		self.assertIn(FAQ_ONE, faq_html())
 
@@ -142,8 +145,8 @@ class SinPromesasJuntoALasIndustrias(unittest.TestCase):
 		js = sitio.landing_js()
 		arreglo = re.search(r"\bindustrias:\[(.*?)\]", js, re.S)
 		plataforma = html("plataforma/index.html")
-		tarjeta = ARTICULO_PRONTO.search(plataforma)
-		empresas = re.search(r"<li[^>]*>\s*(Próximamente: módulos.*?)</li>", plataforma, re.S)
+		tarjeta = ARTICULO_INDUSTRIA.search(plataforma)
+		empresas = re.search(r"<li[^>]*>\s*(Módulos por industria:.*?)</li>", plataforma, re.S)
 		self.assertIsNotNone(arreglo, "One no declara `industrias` en PLANES")
 		self.assertIsNotNone(tarjeta, "Falta la tarjeta «Por industria» en /plataforma/")
 		self.assertIsNotNone(empresas, "Falta la línea de módulos por industria en #empresas")
@@ -166,12 +169,16 @@ class PreguntaQuePlanMeConviene(unittest.TestCase):
 	def test_html_y_json_ld_coinciden(self):
 		self.assertEqual(plano(faq_html()), faq_ld())
 
-	# H-116 criterio 6 · la respuesta nombra las industrias de PLANES como «próximamente» de One
+	# [H-V5] Cambia (superada H-116 criterio 6) · criterio 6: la respuesta nombra las industrias de PLANES como incluidas en One
+	# y RR. HH. y nómina como parte de Next, sin «próximamente»
 	def test_nombra_las_industrias_de_planes(self):
 		texto = faq_ld().lower()
 		for nombre in nombres():
 			self.assertIn(nombre, texto)
-		self.assertRegex(texto, r"one añade[^.]*próximamente[^.]*módulos por industria")
+		self.assertRegex(texto, r"one añade[^.]*incluye módulos por industria")
+		self.assertRegex(texto, r"next agrega[^.]*recursos humanos y nómina")
+		self.assertIsNone(EN_CAMINO.search(texto))
+		self.assertIsNone(EN_CAMINO.search(faq_html()))
 
 	# H-116 criterio 6 · H-68B: «¿Qué es Univia Tech…?» sigue sin sectores
 	def test_que_es_univia_sin_sectores(self):
@@ -182,35 +189,35 @@ class PreguntaQuePlanMeConviene(unittest.TestCase):
 
 class Plataforma(unittest.TestCase):
 	def tarjeta(self) -> str:
-		m = ARTICULO_PRONTO.search(html("plataforma/index.html"))
-		self.assertIsNotNone(m, "Falta la tarjeta «Por industria» (article.mod.mod-pronto) en /plataforma/")
+		m = ARTICULO_INDUSTRIA.search(html("plataforma/index.html"))
+		self.assertIsNotNone(m, "Falta la tarjeta «Por industria» (article.mod, sin `mod-pronto`) en /plataforma/")
 		return m.group(0)
 
-	# H-116 criterio 7 · cada industria de PLANES con «Próximamente · One», en el mismo orden y con el mismo texto
+	# [H-V5] Cambia (superada H-116 criterio 7) · criterio 7: cada industria de PLANES con la etiqueta «One» sin clase, en el mismo orden, y la nota aprobada
 	def test_tarjeta_por_industria(self):
 		t = self.tarjeta()
-		self.assertIn(f'<p class="mod-nota">{NOTA_PLATAFORMA}</p>', t)
+		self.assertRegex(t, rf"<p[^>]*>{re.escape(NOTA_PLATAFORMA)}</p>")
 		items = re.findall(r"<li>(.*?)</li>", t, re.S)
-		self.assertEqual(items, [f'{i} <i class="pronto">{ETIQUETA_PLATAFORMA}</i>' for i in industrias_de_planes()])
+		self.assertEqual(items, [f"{i} <i>{ETIQUETA_PLATAFORMA}</i>" for i in industrias_de_planes()])
 
-	# H-116 criterio 7 · es la sexta y última tarjeta de la rejilla, después de «Datos e integraciones»
+	# H-116 criterio 7 · es la sexta y última tarjeta de la rejilla, después de «Datos e integraciones» (no cambia)
 	def test_ultima_de_la_rejilla(self):
 		mods = re.search(r'<div class="mods">(.*?)\n      </div>', html("plataforma/index.html"), re.S).group(1)
 		tarjetas = re.findall(r"<article class=\"mod[^\"]*\"><h3>(.*?)</h3>", mods)
 		self.assertEqual(tarjetas, ["Finanzas", "Operaciones", "Comercial", "Personas", "Datos e integraciones", "Por industria"])
 
-	# H-116 criterio 7 · #empresas: la línea nueva al final de la lista, en gris y que empieza por «Próximamente»
+	# [H-V5] Cambia (superada H-116 criterio 7) · criterio 7: la línea de #empresas sigue al final de la lista, sin clase y con el texto aprobado
 	def test_linea_de_empresas(self):
 		bloque = EMPRESAS_BLOQUE.search(html("plataforma/index.html")).group(1)
-		items = re.findall(r'<li( class="pronto")?>\s*(.*?)</li>', bloque, re.S)
+		items = re.findall(r'<li( class="[^"]*")?>\s*(.*?)</li>', bloque, re.S)
 		self.assertEqual(len(items), 4, "La lista de #empresas debe tener 3 líneas de hoy y la de industrias")
-		self.assertEqual(items[-1], (' class="pronto"', EMPRESAS))
+		self.assertEqual(items[-1], ("", EMPRESAS))
 		self.assertEqual([t for _, t in items[:3]], ["Gestión de proyectos", "Integraciones por API REST", "Webhooks y datos en tiempo real"])
 
-	# H-116 criterio 7 · diseño: la línea gris de #empresas tiene su regla
+	# [H-V5] Se invierte (superada H-116 criterio 7): la línea ya no va en gris, no queda la regla `.perfil li.pronto`
 	def test_estilo_de_la_linea(self):
 		css = (sitio.RAIZ / "assets" / "css" / "landing.css").read_text(encoding="utf-8")
-		self.assertRegex(css, r"\.perfil li\.pronto\s*\{[^}]*color:\s*var\(--muted\)")
+		self.assertNotRegex(css, r"\.perfil li\.pronto")
 
 	# H-116 criterio 7 · la lista de la tarjeta, la FAQ y #empresas nombran lo mismo que PLANES
 	def test_empresas_nombra_las_de_planes(self):
@@ -222,17 +229,19 @@ class Plataforma(unittest.TestCase):
 class Diseno(unittest.TestCase):
 	css = (sitio.RAIZ / "assets" / "css" / "landing.css").read_text(encoding="utf-8")
 
-	# H-116 diseño · cierre del bloque de One (misma tipografía discreta, sin enlace)
-	def test_cierre_con_su_regla(self):
-		self.assertRegex(self.css, r"\.plan \.pronto-cierre\s*\{[^}]*color:\s*var\(--muted\)")
-
-	# H-116 diseño · el sr-only de las celdas «—» exige un ancestro posicionado (si no, la página se desborda a 375 px)
+	# H-116 diseño · el sr-only de las celdas «—» exige un ancestro posicionado (si no, la página se desborda a 375 px) (no cambia)
 	def test_tabla_contiene_el_sr_only(self):
 		self.assertRegex(self.css, r"\.table-wrap\s*\{[^}]*position:\s*relative")
 
-	# H-116 diseño · en el resumen del inicio (≤ 760 px) el cierre también se oculta
-	def test_resumen_del_inicio_oculta_el_cierre(self):
-		self.assertIn("#planes .plan .pronto-cierre", html("index.html"))
+	# [H-V5] Sustituye a `test_cierre_con_su_regla` y `test_resumen_del_inicio_oculta_el_cierre` (superadas H-116, decisión de Joy
+	# 2026-12-09) · criterio 10: no quedan reglas ni clases `pronto`, `mod-pronto`, `mod-nota` ni `ind-et` en el CSS, el inicio, las
+	# páginas ni landing.js (la regla que oculta el bloque en el resumen del inicio usa las clases nuevas; lo cubre el navegador)
+	def test_sin_clases_de_proximamente(self):
+		fuentes = {"landing.css": self.css, "landing.js": sitio.landing_js()}
+		fuentes.update({sitio.ruta(p): sitio.leer(p) for p in sitio.paginas()})
+		malos = [f"{donde}: «{m.group(0)}»" for donde, c in fuentes.items()
+			for m in re.finditer(r"[\w-]*pronto[\w-]*|mod-nota|ind-et\b", c)]
+		self.assertEqual(malos, [])
 
 
 if __name__ == "__main__":

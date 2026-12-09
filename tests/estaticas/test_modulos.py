@@ -16,11 +16,13 @@ MODULOS = {
 	"smart": ["Gestión de activos fijos", "Gestión de clientes (CRM)", "WhatsApp integrado al CRM", "Tableros de BI"],
 	"next": ["Punto de venta en línea y sin conexión", "Integración con plataformas de pago",
 		"Portal de clientes y proveedores", "Manufactura y calidad del producto", "Subcontratación",
-		"Tickets de soporte"],
+		"Tickets de soporte", "RR. HH.: reclutamiento, asistencia, turnos y evaluaciones", "Nómina"],
 	"one": ["Proyectos", "Integraciones por API REST", "Webhooks y datos en tiempo real"],
 }
-PRONTO = {"start": [], "smart": [],
-	"next": ["RR. HH.: reclutamiento, asistencia, turnos y evaluaciones", "Nómina"], "one": []}
+# [H-V5] `PRONTO` se va: RR. HH. y Nómina pasan al final de `MODULOS.next` y ningún plan declara `pronto` (superada H-MOD, decisión de Joy 2026-12-09)
+SIN_PRONTO = {"start": [], "smart": [], "next": [], "one": []}
+# [H-V5] Lo que ya no puede decirse en ningún lado: todo está incluido o no se nombra (criterio 5 · RN-2)
+EN_CAMINO = [r"pr[oó]ximamente", r"sin costo extra", r"llega a (next|one)", r"en camino"]
 # H-116 criterio 1 · decisión 1 de Joffre (2026-12-05): estas 4, en este orden, y solo One las declara
 INDUSTRIAS = {"start": [], "smart": [], "next": [], "one": ["Educación: colegios e institutos",
 	"Cursos en línea y academias", "Salud: clínicas y consultorios", "Restaurantes"]}
@@ -59,37 +61,39 @@ class ModulosEnPlanes(unittest.TestCase):
 	def test_modulos_incluidos(self):
 		self.assertEqual(lista_en_planes("modulos"), MODULOS)
 
-	# H-MOD criterio 1 · RN-2
-	def test_proximamente_solo_en_next(self):
-		self.assertEqual(lista_en_planes("pronto"), PRONTO)
+	# [H-V5] Cambia (superada H-MOD criterio 1, decisión de Joy 2026-12-09) · criterio 1 · RN-2: ningún plan declara `pronto`
+	def test_ningun_plan_declara_pronto(self):
+		self.assertEqual(lista_en_planes("pronto"), SIN_PRONTO)
+		self.assertNotRegex(sitio.bloque_planes(), r"\bpronto\b", "PLANES todavía declara `pronto`")
 
 	# H-116 criterio 1 · RN-1 · RN-2 (excepción para One) · ADR 0003
 	def test_industrias_solo_en_one(self):
 		self.assertEqual(lista_en_planes("industrias"), INDUSTRIAS)
 
 
-class PersonasSoloProximamente(unittest.TestCase):
-	# H-MOD criterio 3 · inicio y planes: cada frase (también del JSON-LD) que las nombra dice «Próximamente»
-	def test_inicio_y_planes(self):
-		sin = []
-		for camino in ("index.html", "planes/index.html"):
-			for frase in re.split(r"(?<!RR\.)(?<!HH\.)(?<=\.)\s+|[\n\"]", texto(sitio.RAIZ / camino)):
-				if PERSONAS.search(frase) and not PRONTO_TEXTO.search(frase):
-					sin.append(f"{camino}: «{' '.join(frase.split())}»")
-		self.assertEqual(sin, [])
+class PersonasIncluidas(unittest.TestCase):
+	# [H-V5] Sustituye a PersonasSoloProximamente (superada H-MOD criterio 3, decisión de Joy 2026-12-09)
+	# criterio 5 · RN-2: ninguna de las 12 páginas, sus JSON-LD ni landing.js dicen «próximamente», «sin costo extra», «llega a Next/One» ni «en camino»
+	def test_sin_proximamente_en_ningun_lado(self):
+		self.assertEqual(hallazgos(EN_CAMINO), [])
 
-	# H-MOD criterio 3 · plataforma: cada módulo de personas lleva la etiqueta
+	# criterio 7 · plataforma: cada módulo de personas lleva la etiqueta del plan que lo incluye
 	def test_plataforma(self):
 		lineas = [l for l in bloques(sitio.RAIZ / "plataforma" / "index.html", "li") if PERSONAS.search(l)]
 		self.assertTrue(lineas, "La plataforma ya no nombra los módulos de personas")
-		self.assertEqual([l for l in lineas if not PRONTO_TEXTO.search(l)], [])
+		self.assertEqual([l for l in lineas if PRONTO_TEXTO.search(l) or not l.endswith(" Next")], [])
 
-	# H-MOD criterio 3 · «qué es un ERP»: donde se describe el alcance de Next (junto al punto de venta)
+	# criterio 8 · «qué es un ERP»: el alcance de Next (párrafo y tabla de etapas) nombra RR. HH. y nómina como parte de Next
 	def test_alcance_de_next_en_el_blog(self):
 		pagina = sitio.RAIZ / "blog" / "que-es-un-erp" / "index.html"
 		alcance = [b for b in bloques(pagina, "p|tr") if "punto de venta" in b.lower() and PERSONAS.search(b)]
-		self.assertTrue(alcance, "El artículo ya no describe el alcance de Next")
-		self.assertEqual([b for b in alcance if not PRONTO_TEXTO.search(b)], [])
+		self.assertEqual([b for b in alcance if PRONTO_TEXTO.search(b)], [])
+		self.assertTrue([b for b in alcance if "Es el alcance de Univia Next, que además incluye recursos humanos y nómina." in b],
+			"El párrafo de Next no dice «que además incluye recursos humanos y nómina»")
+		etapa = [b for b in alcance if b.startswith("Expansión (Next)")]
+		self.assertEqual(len(etapa), 1, "Falta la fila «Expansión (Next)»")
+		self.assertIn("+ Punto de venta, plataformas de pago, manufactura, RR. HH. y nómina", etapa[0])
+		self.assertTrue(etapa[0].endswith("62 horas"), "La fila «Expansión (Next)» ya no es de 62 horas")
 
 
 class SinLoQueNoSeOfrece(unittest.TestCase):
