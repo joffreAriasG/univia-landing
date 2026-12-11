@@ -30,8 +30,8 @@ módulos, la oferta ni partes del PRD; la tabla va en la respuesta y el entregab
 ## Pasos
 1. Di qué comparas: commit del sitio, fecha de «Última revisión» del md y nombre de la presentación (si hay).
 2. Recorre por plan (Start, Smart, Next, One) y luego lo común: mensualidad, descuento anual, implementación,
-   activación (valor, horas, capacitación), usuarios y empresas, módulos (incluidos, «Próximamente», por industria en
-   One), horas adicionales (valores, condiciones, usos), contacto, notas y asteriscos.
+   activación (valor, horas, capacitación), usuarios y empresas, módulos incluidos por plan (en One, también los
+   módulos por industria), horas adicionales (valores, condiciones, usos), contacto, notas y asteriscos.
 3. Para cada dato anota los tres lados: **sitio · md de Comercial · presentación**. Iguales en los tres: no van a la
    tabla (solo cuéntalos).
 4. Clasifica cada diferencia:
@@ -39,10 +39,12 @@ módulos, la oferta ni partes del PRD; la tabla va en la respuesta y el entregab
    - **md desactualizado:** la web cambió (con historia aprobada) y el md no lo anotó.
    - **Decisión de Joffre:** ya está en §6 del md; no es error, sigue en «Pendiente de corregir en la presentación».
    - **No se publica (RN):** está en la presentación pero una RN lo impide. Aplica **RN-2** leyendo el PRD: solo se
-     promete lo que se vende; la excepción de One con módulos por industria está acotada en el PRD y en el md
-     (cítalos, no la amplíes a otros planes ni a verticales sin decidir). También RN-3 (cifras sin caso medido),
-     RN-8 (+ IVA), RN-9 (sin vigencias), RN-11 (usuarios), RN-12 (implementación).
-   - **Duda:** no sabes cuál vale. No la resuelvas tú: pregunta.
+     promete lo que se vende; los módulos por industria de One son una lista cerrada en el PRD y en el md (cítalos,
+     no copies la lista): «y más», otras industrias y verticales no se publican, ni en One ni en otros planes.
+     También RN-3 (cifras sin caso medido), RN-8 (+ IVA), RN-9 (sin vigencias), RN-11 (usuarios), RN-12
+     (implementación).
+   - **Duda:** no sabes cuál vale. No la resuelvas tú: pregunta. Ningún módulo se publica como futuro o por llegar:
+     si el sitio, el md o la presentación muestran uno así, anótalo como Duda, no como un estado esperado.
 
 ## Salida (en la respuesta, corta y en español)
 
