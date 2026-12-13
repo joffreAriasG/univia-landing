@@ -69,7 +69,7 @@ class TestAvisoPestanaNueva(PruebaDeAgenda):
 					else:
 						self.assertTrue(e["nombre"].startswith(e["visible"]), "La etiqueta debe empezar por el texto visible")
 		self.assertEqual(hallados["compartir"], 7, "Se esperaban los 7 «Compartir por WhatsApp» de los artículos")
-		self.assertEqual(hallados["agenda"], 3, "Se esperaba el enlace del aviso de agenda en inicio, planes y plataforma")
+		self.assertEqual(hallados["agenda"], 4, "Se esperaba el enlace del aviso de agenda en inicio, planes, plataforma y nosotros")  # [H-NOS] 3 → 4 (OK de Joy, 2026-12-13)
 		self.assertGreaterEqual(hallados["otros"], 23, "Se esperaban al menos los 23 enlaces estáticos (botones y flotante)")
 
 
