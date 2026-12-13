@@ -18,16 +18,26 @@
     });
   };
   var flo=document.querySelector('.wa-float'),banda=document.querySelector('.cta-band');
-  if(!flo||!banda)return;
-  var enBanda=false,tapa=false,pend=false;
-  function sync(){flo.classList.toggle('away',enBanda||tapa);}
-  function revisa(){pend=false;tapa=window.univiaTapaControl(flo);sync();}
+  if(!flo)return;
+  /* H-NOS: una sola fuente de verdad para la clase `away`. Cada quien (esta regla, landing.js) reporta sus razones
+     (banda, contacto, video, tapa) y la clase se pone si alguna está activa: así la página con banda y #contacto
+     (Nosotros) no parpadea porque dos scripts la prendan y la apaguen cada uno por su lado. */
+  var razones={};
+  window.univiaFlotanteRazon=function(clave,valor){
+    valor=!!valor;
+    if(razones[clave]===valor)return;
+    razones[clave]=valor;
+    flo.classList.toggle('away',Object.keys(razones).some(function(k){return razones[k];}));
+  };
+  if(!banda)return;
+  var pend=false;
+  function revisa(){var tapa;pend=false;tapa=window.univiaTapaControl(flo);window.univiaFlotanteRazon('tapa',tapa);}
   function pide(){if(pend)return;pend=true;requestAnimationFrame(revisa);}
   window.addEventListener('scroll',pide,{passive:true});window.addEventListener('resize',pide);window.addEventListener('load',pide);
   document.addEventListener('click',pide);document.addEventListener('toggle',pide,true);document.addEventListener('transitionend',pide);document.addEventListener('keyup',pide);
   if('ResizeObserver' in window)new ResizeObserver(pide).observe(document.body);
   if('IntersectionObserver' in window){
-    new IntersectionObserver(function(es){es.forEach(function(en){enBanda=en.isIntersecting;sync();});},{threshold:0.05}).observe(banda);
+    new IntersectionObserver(function(es){es.forEach(function(en){window.univiaFlotanteRazon('banda',en.isIntersecting);});},{threshold:0.05}).observe(banda);
   }
   revisa();
 })();

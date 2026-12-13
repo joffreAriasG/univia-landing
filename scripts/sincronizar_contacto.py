@@ -3,16 +3,16 @@
 
 Para cambiar el número de WhatsApp del sitio, en 3 pasos (nada se edita a mano en el HTML):
 1. Cambia `CONTACTO` (`whatsapp` y `whatsappVisible`) al inicio de `assets/js/landing.js`.
-2. Sube el `?v=` de `landing.js` en las páginas que lo cargan (inicio, planes y plataforma).
-3. Corre `python scripts/sincronizar_contacto.py`: reescribe las 41 copias del número en 12 páginas (inicio, planes,
-   plataforma, blog y política de datos): 23 enlaces `wa.me`, 16 teléfonos a la vista (tarjeta de contacto, pies y
+2. Sube el `?v=` de `landing.js` en las páginas que lo cargan (inicio, planes, plataforma y nosotros).
+3. Corre `python scripts/sincronizar_contacto.py`: reescribe las 47 copias del número en 13 páginas (inicio, planes,
+   plataforma, nosotros, blog y política de datos): 27 enlaces `wa.me`, 18 teléfonos a la vista (tarjeta de contacto, pies y
    política de datos) y 2 `telephone` del JSON-LD. No reescribe el saludo de los enlaces. Si lo olvidas, las pruebas
    de H-100 (`test_whatsapp.py`) y la CI quedan en rojo nombrando cada página.
 (Si el número cambia, cambia también `NUMERO_OFICIAL` en `tests/estaticas/sitio.py`.)
 
 Para cambiar el correo (H-122) es igual: cambia `CONTACTO.correo` en `landing.js`, sube el `?v=` y corre el script. Reescribe
-las 26 copias del correo en las 12 páginas: el texto y el `mailto:` de los pies y de la política de datos, el `email` del
-JSON-LD, el texto del `FAQPage` y la tarjeta Correo de inicio, planes y plataforma (`#mail-val`, y el `mailto:` con el
+las 29 copias del correo en las 13 páginas: el texto y el `mailto:` de los pies y de la política de datos, el `email` del
+JSON-LD, el texto del `FAQPage` y la tarjeta Correo de inicio, planes, plataforma y nosotros (`#mail-val`, y el `mailto:` con el
 asunto de `landing.js` en `#mail-link`). Toda dirección que cumpla la regla `CORREO` (la misma de
 `tests/estaticas/test_correo.py`) pasa a ser `CONTACTO.correo`.
 Los nombres de archivo con «@» (`logo@2x.png`, `hero@3x.webp`, `x@1.woff2`) no son correos: la regla no los toma y el script

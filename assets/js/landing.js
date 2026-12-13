@@ -152,7 +152,12 @@
     var flo=document.querySelector('.wa-float'),contacto=document.getElementById('contacto');
     var enContacto=false,videoSonando=false;
     var tapaBoton=false;
-    function syncFlo(){flo.classList.toggle('away',enContacto||videoSonando||tapaBoton);}
+    /* H-NOS: la clase `away` la maneja wa-flotante.js (una sola fuente con la banda final); sin ese script, aquí mismo */
+    function syncFlo(){
+      var r=window.univiaFlotanteRazon;
+      if(r){r('contacto',enContacto);r('video',videoSonando);r('tapa',tapaBoton);}
+      else flo.classList.toggle('away',enContacto||videoSonando||tapaBoton);
+    }
     /* H-DET: tampoco tapa ningún control de menos de 120 px de alto (los pósteres y portadas no lo esconden) */
     function revisaTapa(){tapaBoton=typeof window.univiaTapaControl==='function'&&window.univiaTapaControl(flo);syncFlo();}
     var tapaPend=false;function pideTapa(){if(tapaPend)return;tapaPend=true;requestAnimationFrame(function(){tapaPend=false;revisaTapa();});}

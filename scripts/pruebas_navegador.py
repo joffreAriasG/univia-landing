@@ -108,7 +108,7 @@ NINGUNO = frozenset()
 # Qué módulos abren cada página (si cambia algo que solo carga esa página, se corren estos).
 ABREN_INICIO = frozenset({
 	"test_agenda_aviso", "test_agenda_aviso_accesible", "test_correcciones_top10", "test_demo_movil", "test_diseno_top10",
-	"test_errores_accesibles", "test_flotante_y_asterisco", "test_fuentes", "test_medicion", "test_pendientes_diseno",
+	"test_errores_accesibles", "test_flotante_y_asterisco", "test_fuentes", "test_medicion", "test_nosotros", "test_pendientes_diseno",
 	"test_pestana_nueva", "test_planes_activacion", "test_planes_modulos", "test_planes_selector_anual",
 	"test_planes_selector_una_linea", "test_planes_sin_saltos", "test_planes_tarjeta_v4", "test_planes_usuarios",
 	"test_whatsapp", "test_whatsapp_sin_js",
@@ -116,14 +116,15 @@ ABREN_INICIO = frozenset({
 ABREN_PLANES = frozenset({
 	"test_agenda_aviso", "test_caminos_alternos", "test_contenido_lead", "test_cu3_cu5", "test_demo_movil",
 	"test_diseno_top10", "test_errores_accesibles", "test_flotante_y_asterisco", "test_fuentes", "test_medicion",
-	"test_pendientes_diseno", "test_pestana_nueva", "test_planes", "test_planes_activacion", "test_planes_anual_ahorro",
+	"test_nosotros", "test_pendientes_diseno", "test_pestana_nueva", "test_planes", "test_planes_activacion", "test_planes_anual_ahorro",
 	"test_planes_encabezado", "test_planes_modulos", "test_planes_precio_visible", "test_planes_selector_anual",
 	"test_planes_selector_una_linea", "test_planes_sin_saltos", "test_planes_tarjeta_v4", "test_planes_usuarios",
 	"test_validacion_y_bots", "test_whatsapp", "test_whatsapp_sin_js",
 })
 ABREN_PLATAFORMA = frozenset({
 	"test_agenda_aviso", "test_agenda_tu_demo", "test_demo_movil", "test_diseno_top10", "test_errores_accesibles",
-	"test_flotante_y_asterisco", "test_pendientes_diseno", "test_pestana_nueva", "test_whatsapp", "test_whatsapp_sin_js",
+	"test_flotante_y_asterisco", "test_nosotros", "test_pendientes_diseno", "test_pestana_nueva", "test_whatsapp",
+	"test_whatsapp_sin_js",
 })
 ABREN_BLOG = frozenset({  # /blog/ (índice)
 	"test_correcciones_top10", "test_diseno_top10", "test_flotante_y_asterisco", "test_pestana_nueva", "test_whatsapp",
@@ -133,10 +134,14 @@ ABREN_ARTICULOS = frozenset({  # /blog/<artículo>/
 	"test_correcciones_top10", "test_diseno_top10", "test_flotante_y_asterisco", "test_fuentes", "test_medicion",
 	"test_pestana_nueva", "test_whatsapp", "test_whatsapp_blog",
 })
-ABREN_POLITICA = frozenset({"test_pestana_nueva"})  # recorre las 12 páginas del sitio
-ABREN_LANDING = ABREN_INICIO | ABREN_PLANES | ABREN_PLATAFORMA  # las tres páginas con landing.js, agenda.js y landing.css
+ABREN_NOSOTROS = frozenset({  # /nosotros/ (H-NOS)
+	"test_agenda_aviso", "test_demo_movil", "test_diseno_top10", "test_nosotros", "test_pestana_nueva", "test_whatsapp",
+	"test_whatsapp_sin_js",
+})
+ABREN_POLITICA = frozenset({"test_pestana_nueva"})  # recorre las 13 páginas del sitio
+ABREN_LANDING = ABREN_INICIO | ABREN_PLANES | ABREN_PLATAFORMA | ABREN_NOSOTROS  # las cuatro páginas con landing.js, agenda.js y landing.css
 # Revisan la página entera, así que cualquier JS que pinte algo en ella les puede afectar.
-PAGINA_ENTERA = frozenset({"test_planes_sin_saltos", "test_flotante_y_asterisco", "test_pendientes_diseno"})
+PAGINA_ENTERA = frozenset({"test_planes_sin_saltos", "test_flotante_y_asterisco", "test_pendientes_diseno", "test_nosotros"})
 PRUEBAN_AGENDA = frozenset({
 	"test_agenda_aviso", "test_agenda_aviso_accesible", "test_agenda_tu_demo", "test_caminos_alternos",
 	"test_contenido_lead", "test_correcciones_top10", "test_cu3_cu5", "test_demo_movil", "test_diseno_top10",
@@ -161,15 +166,16 @@ AFECTA = (  # (patrones, módulos, por qué); vale la primera entrada que coinci
 	(("index.html",), ABREN_INICIO, "página de inicio"),
 	(("planes/*",), ABREN_PLANES, "página de planes"),
 	(("plataforma/*",), ABREN_PLATAFORMA, "página de plataforma"),
+	(("nosotros/*",), ABREN_NOSOTROS, "página Nosotros"),
 	(("blog/index.html",), ABREN_BLOG, "índice del blog"),
 	(("blog/*",), ABREN_ARTICULOS, "artículo del blog"),
 	(("politica-de-datos/*",), ABREN_POLITICA, "política de datos"),
-	(("assets/js/landing.js", "assets/css/landing.css"), ABREN_LANDING, "inicio, planes y plataforma"),
+	(("assets/js/landing.js", "assets/css/landing.css"), ABREN_LANDING, "inicio, planes, plataforma y nosotros"),
 	(("assets/js/agenda.js",), PRUEBAN_AGENDA | PAGINA_ENTERA, "agenda de la demo"),
 	(("assets/js/wa-flotante.js",), PRUEBAN_FLOTANTE | PAGINA_ENTERA, "botón flotante de WhatsApp"),
 	(("assets/js/origen.js",), PRUEBAN_ORIGEN | PAGINA_ENTERA, "origen del lead (UTM)"),
 	(("seguimiento.js",), ABREN_LANDING | ABREN_BLOG | ABREN_ARTICULOS | ABREN_POLITICA,
-	 "aviso de cookies fijo (.ck-aviso) en las 12 páginas"),
+	 "aviso de cookies fijo (.ck-aviso) en las 13 páginas"),
 	(("assets/js/menu.js", "assets/css/politica.css"), ABREN_POLITICA, "solo la política de datos"),
 	(("assets/js/blog.js", "assets/css/blog-indice.css"), ABREN_BLOG, "índice del blog"),
 	(("assets/js/articulo.js", "assets/css/articulo.css"), ABREN_ARTICULOS, "artículos del blog"),
