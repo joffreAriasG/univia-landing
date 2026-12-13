@@ -512,3 +512,5 @@ main:focus{outline:none}
 .proceso-pie p{margin:0;color:var(--muted);max-width:40em}
 @media (max-width:600px){.proceso-pie .btn{width:100%}}
 .mas-nosotros{margin-top:32px}
+/* H-NOS: en móvil el enlace no debe empujar la agenda del inicio más allá de 7.000 px (#62, test_calendario_antes_de_7000) */
+@media (max-width:600px){.mas-nosotros{margin-top:16px}#nosotros .difs{row-gap:16px}}
