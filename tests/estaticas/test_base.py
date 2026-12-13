@@ -9,8 +9,9 @@ from tests.estaticas import sitio
 
 
 class TestAyudantes(unittest.TestCase):
-	def test_hay_12_paginas(self):
-		self.assertEqual(len(sitio.paginas()), 12, [sitio.ruta(p) for p in sitio.paginas()])
+	# [H-NOS] 12 -> 13: se suma /nosotros/
+	def test_hay_13_paginas(self):
+		self.assertEqual(len(sitio.paginas()), 13, [sitio.ruta(p) for p in sitio.paginas()])
 
 	def test_lee_los_4_planes_de_la_fuente_unica(self):
 		planes = sitio.planes()
@@ -24,7 +25,7 @@ class TestAyudantes(unittest.TestCase):
 
 class TestPublicacion(unittest.TestCase):
 	# RN-7 · ADR 0002 · publicacion.feature «la copia de prueba nunca se indexa»
-	def test_las_12_paginas_tienen_noindex(self):
+	def test_las_13_paginas_tienen_noindex(self):
 		sin = [sitio.ruta(p) for p in sitio.paginas() if 'content="noindex,nofollow"' not in sitio.leer(p)]
 		self.assertEqual(sin, [], "Páginas sin noindex en el repo (la copia de prueba no se indexa)")
 

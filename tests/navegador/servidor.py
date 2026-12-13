@@ -99,5 +99,7 @@ class PruebaEnNavegador(unittest.TestCase):
 			self.pagina.wait_for_timeout(50)
 
 	def abrir(self, camino: str):
-		self.pagina.goto(self.base + camino, wait_until="domcontentloaded")
+		respuesta = self.pagina.goto(self.base + camino, wait_until="domcontentloaded")
+		# [H-NOS] una página que no existe falla aquí con un mensaje claro, no con un selector o un tiempo agotado más abajo
+		self.assertLess(respuesta.status, 400, f"{camino} responde {respuesta.status}: la página no existe")
 		return self.pagina

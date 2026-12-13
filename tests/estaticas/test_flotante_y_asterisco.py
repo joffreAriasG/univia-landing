@@ -38,7 +38,8 @@ class Flotante(unittest.TestCase):
 		self.assertRegex(wa, r"tapa=window\.univiaTapaControl\(flo\)", "El blog no usa la regla compartida")
 
 	def test_paginas_con_landing_cargan_la_regla_antes(self):
-		for camino in ("index.html", "planes/index.html", "plataforma/index.html"):
+		for camino in ("index.html", "planes/index.html", "plataforma/index.html", "nosotros/index.html"):  # [H-NOS]
+			self.assertTrue((sitio.RAIZ / camino).exists(), f"No existe {camino} (H-NOS)")
 			pagina = sitio.leer(sitio.RAIZ / camino)
 			with self.subTest(pagina=camino):
 				self.assertIn("wa-flotante.js", pagina)

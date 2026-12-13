@@ -18,7 +18,8 @@ from tests.estaticas import sitio
 from tests.navegador.servidor import PruebaEnNavegador
 
 # Cuántos `.js-wa` tiene cada página (como en test_whatsapp.py de H-100).
-PAGINAS = {"/": 3, "/planes/": 2, "/plataforma/": 2}
+# [H-NOS] suma /nosotros/: intro, banda, tarjeta de contacto y flotante (4)
+PAGINAS = {"/": 3, "/planes/": 2, "/plataforma/": 2, "/nosotros/": 4}
 SALUDO = re.compile(r"var saludo='([^']*)';")
 
 DATOS = """() => ({

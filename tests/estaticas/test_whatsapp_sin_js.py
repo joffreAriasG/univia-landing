@@ -16,7 +16,8 @@ from urllib.parse import quote
 from tests.estaticas import sitio
 
 # Cuántos `.js-wa` tiene cada página: «Escríbenos por WhatsApp» (solo inicio), «Abrir chat» y el flotante.
-PAGINAS = {"/": 3, "/planes/": 2, "/plataforma/": 2}
+# [H-NOS] suma /nosotros/: intro, banda, tarjeta de contacto («Abrir chat») y flotante (4)
+PAGINAS = {"/": 3, "/planes/": 2, "/plataforma/": 2, "/nosotros/": 4}
 ETIQUETA_A = re.compile(r"<a\b[^>]*>", re.S)
 CLASE = re.compile(r'\bclass="([^"]*)"')
 HREF = re.compile(r'\bhref="([^"]*)"')
@@ -24,7 +25,10 @@ SALUDO = re.compile(r"var saludo='([^']*)';")
 
 
 def pagina(camino: str):
-	return next(p for p in sitio.paginas() if sitio.ruta(p) == camino)
+	hallada = next((p for p in sitio.paginas() if sitio.ruta(p) == camino), None)
+	if hallada is None:  # [H-NOS] falla con aserción (no StopIteration) si la página aún no existe
+		raise AssertionError(f"No existe la página {camino}")
+	return hallada
 
 
 def hrefs_js_wa(camino: str) -> list[str]:

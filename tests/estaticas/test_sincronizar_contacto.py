@@ -47,7 +47,8 @@ NUEVO_VISIBLE = "+593 " + " ".join((_DIGITO * 2, _DIGITO * 3, _DIGITO * 4))
 # [H-108] Las 12 páginas llevan el número escrito en el HTML (H-106: 10; H-108 suma planes y plataforma y, en el
 # inicio, los .js-wa, #wa-val y #foot-contact). Ya no hay páginas «sin número».
 BLOG = [sitio.ruta(p) for p in sitio.paginas() if sitio.ruta(p).startswith("/blog/")]
-CON_NUMERO = sorted(BLOG + ["/politica-de-datos/", "/", "/planes/", "/plataforma/"])
+# [H-NOS] suma /nosotros/ (13 páginas): 4 wa.me (intro, banda, tarjeta, flotante), #wa-val y #foot-contact, 3 correos.
+CON_NUMERO = sorted(BLOG + ["/politica-de-datos/", "/", "/planes/", "/plataforma/", "/nosotros/"])
 SCRIPT_TAG = re.compile(r"<script\b[^>]*>")
 
 
@@ -82,6 +83,8 @@ class CopiaDelSitio(unittest.TestCase):
 		self.tmp = Path(self._tmp.name)
 		self.copia = self.tmp / "sitio"
 		shutil.copytree(self.plantilla, self.copia)
+		# [H-NOS] la página nueva forma parte del sitio y de CON_NUMERO: sin ella, estas pruebas fallan aquí y no con FileNotFoundError
+		self.assertTrue((self.copia / "nosotros" / "index.html").exists(), "Falta nosotros/index.html (H-NOS): el sitio no tiene la página «Nosotros»")
 		self.viejo = sitio.contacto()["whatsapp"]
 		self.viejo_visible = sitio.contacto()["whatsappVisible"]
 
@@ -184,7 +187,8 @@ class TestReescribe(CopiaDelSitio):
 			esperado[clave] = texto.encode("utf-8")
 		# [H-108] 16 wa.me del blog + 7 .js-wa = 23; 8 pies + 2 de la política + 3 #wa-val + 3 #foot-contact = 16;
 		# 2 JSON-LD. Total 41 (H-106 eran 28: [16, 10, 2]).
-		self.assertEqual(list(conteo.values()), [23, 16, 2], "El sitio de partida no tiene las copias que describe H-108")
+		# [H-NOS] /nosotros/ suma 4 wa.me, 2 a la vista (#wa-val, #foot-contact) y ningún JSON-LD: [27, 18, 2], total 47.
+		self.assertEqual(list(conteo.values()), [27, 18, 2], "El sitio de partida no tiene las copias que describe H-108")
 
 		self.sincronizar()
 
@@ -194,7 +198,7 @@ class TestReescribe(CopiaDelSitio):
 			k for k in antes
 			if despues[k][0] != esperado.get(k, antes[k][0])
 		]
-		self.assertEqual(distintos, [], "Archivos con cambios distintos de las 41 copias del número")
+		self.assertEqual(distintos, [], "Archivos con cambios distintos de las 47 copias del número")
 
 	# H-106 criterio 2 · los pies conservan el correo y el «·»
 	def test_2_pies_usan_whatsapp_visible_y_conservan_el_correo(self):
@@ -438,7 +442,7 @@ class TestPublicacion(CopiaDelSitio):
 # (0 / 1 / 2). El correo nuevo es dato de prueba (criterio 8) y no es el real.
 # ---------------------------------------------------------------------------------------------------------------------
 CORREO_NUEVO = "prueba@example.com"
-COPIAS_DEL_CORREO = 26
+COPIAS_DEL_CORREO = 29  # [H-NOS] 26 de las 12 páginas + 3 de /nosotros/ (#mail-val, #mail-link, #foot-contact)
 
 
 class CopiaConCorreo(CopiaDelSitio):
@@ -468,9 +472,9 @@ class CopiaConCorreo(CopiaDelSitio):
 
 class TestReescribeElCorreo(CopiaConCorreo):
 	# H-122 criterio 4 · el sitio de partida tiene las 26 copias (20 a mano + 6 de #mail-val y #mail-link) en 12 páginas
-	def test_4_el_sitio_de_partida_tiene_26_copias_en_12_paginas(self):
-		self.assertEqual(len(CON_NUMERO), 12)
-		self.assertEqual(self.copias(self.correo), COPIAS_DEL_CORREO, "El sitio de partida no tiene las 26 copias que describe H-122")
+	def test_4_el_sitio_de_partida_tiene_29_copias_en_13_paginas(self):
+		self.assertEqual(len(CON_NUMERO), 13)
+		self.assertEqual(self.copias(self.correo), COPIAS_DEL_CORREO, "El sitio de partida no tiene las 29 copias que describe H-122 + H-NOS")
 
 	# H-122 criterio 4 · whatsapp.feature «el correo se cambia en un solo lugar»: cambian las 26 copias y NADA más
 	def test_4_reescribe_solo_las_copias_del_correo(self):
@@ -499,7 +503,7 @@ class TestReescribeElCorreo(CopiaConCorreo):
 		self.sincronizar()
 		self.assertEqual(conservado(), antes)
 		self.assertEqual(self.copias(self.correo), 0, "Quedó el correo viejo")
-		self.assertEqual(self.copias(CORREO_NUEVO), COPIAS_DEL_CORREO, "El correo nuevo no quedó en las 26 copias")
+		self.assertEqual(self.copias(CORREO_NUEVO), COPIAS_DEL_CORREO, "El correo nuevo no quedó en las 29 copias")
 
 	# H-122 criterio 7 · un cambio solo del correo no cambia el número
 	def test_7_cambiar_el_correo_no_cambia_el_numero(self):
@@ -522,7 +526,7 @@ class TestIdempotenteCorreo(CopiaConCorreo):
 	def test_6_segunda_corrida_no_cambia(self):
 		self.cambiar_correo()
 		self.sincronizar()
-		self.assertEqual(self.copias(CORREO_NUEVO), COPIAS_DEL_CORREO, "La primera corrida no dejó las 26 copias nuevas")
+		self.assertEqual(self.copias(CORREO_NUEVO), COPIAS_DEL_CORREO, "La primera corrida no dejó las 29 copias nuevas")
 		antes = foto(self.copia)
 		self.sincronizar()
 		self.assertEqual(foto(self.copia), antes, "La segunda corrida volvió a escribir archivos")
@@ -570,12 +574,12 @@ class TestIdempotenteCorreo(CopiaConCorreo):
 
 
 class TestMutacionDelCorreo(CopiaConCorreo):
-	# H-122 criterio 8 · con el script, las pruebas del correo y del sitio sin JS pasan en la copia; 26 copias en 12 páginas
+	# H-122 criterio 8 · con el script, las pruebas del correo y del sitio sin JS pasan en la copia; 29 copias en 13 páginas
 	def test_8_con_el_script_las_pruebas_del_correo_pasan_en_la_copia(self):
 		self.cambiar_correo()
 		self.sincronizar()
 		cambiadas = [r for r in CON_NUMERO if CORREO_NUEVO in self.leer(r)]
-		self.assertEqual(len(cambiadas), 12, f"El correo nuevo no llegó a las 12 páginas: {cambiadas}")
+		self.assertEqual(len(cambiadas), 13, f"El correo nuevo no llegó a las 13 páginas: {cambiadas}")
 		self.assertEqual(self.copias(CORREO_NUEVO), COPIAS_DEL_CORREO)
 		self.assertEqual(self.copias(self.correo), 0, "Quedó el correo viejo")
 		proceso = self.pruebas_correo()
@@ -641,7 +645,7 @@ class TestNombresDeArchivoConArroba(CopiaConExcepciones):
 		self.cambiar_correo()
 		self.sincronizar()
 		self.assertIn(IMAGEN_2X, self.leer("/planes/"), "El script reescribió o rompió la etiqueta con nombres de archivo @2x")
-		self.assertEqual(self.copias(CORREO_NUEVO), COPIAS_DEL_CORREO, "El correo nuevo no quedó en las 26 copias")
+		self.assertEqual(self.copias(CORREO_NUEVO), COPIAS_DEL_CORREO, "El correo nuevo no quedó en las 29 copias")
 		self.assertEqual(self.copias(self.correo), 0, "Quedó el correo viejo")
 		proceso = self.correr("--comprobar")
 		self.assertEqual(proceso.returncode, 0, proceso.stdout + proceso.stderr)

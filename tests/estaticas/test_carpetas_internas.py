@@ -29,8 +29,8 @@ ENLACE_ROTO = '<a href="/no-existe-h109/">roto</a>'
 RESUMEN = re.compile(r"(\d+) errores, (\d+) avisos")
 ENV = {**os.environ, "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1"}
 
-# Las 12 páginas de hoy y lo que no se publica hoy: si cambian, que cambien a propósito (criterio 6).
-PAGINAS_HOY = 12
+# [H-NOS] Las 13 páginas de hoy (12 + /nosotros/) y lo que no se publica hoy: si cambian, que cambien a propósito (criterio 6).
+PAGINAS_HOY = 13
 FUERA_HOY = {".git", ".github", "scripts", "dist", "_site", "README.md", "CNAME", ".nojekyll", ".gitattributes",
 	".gitignore", ".claude", "CLAUDE.md", "tests", ".venv"}
 # Carpetas de FUERA aunque no existan en el repo (salidas y entornos locales); el resto se decide por lo que hay en disco.
@@ -143,8 +143,8 @@ class TestListaUnica(unittest.TestCase):
 
 
 class TestPaginasSinCarpetasInternas(CopiaSembrada):
-	# Criterio 2 · sitio.paginas() devuelve las mismas 12 con y sin carpetas sembradas
-	def test_paginas_son_las_mismas_12_con_carpetas_sembradas(self):
+	# Criterio 2 · sitio.paginas() devuelve las mismas 13 con y sin carpetas sembradas
+	def test_paginas_son_las_mismas_13_con_carpetas_sembradas(self):
 		limpia = paginas_de(self.copia(False))
 		sembrada = paginas_de(self.copia(True))
 		self.assertEqual(len(limpia), PAGINAS_HOY)
@@ -192,7 +192,7 @@ class TestVerificarSitio(CopiaSembrada):
 		self.assertEqual(sembrado[2], 0)
 
 	def revisa_la_raiz(self, raiz: Path):
-		"""Con un enlace roto en la página de inicio de esa raíz, verificar_sitio.py debe contarlo (revisa las 12)."""
+		"""Con un enlace roto en la página de inicio de esa raíz, verificar_sitio.py debe contarlo (revisa las 13)."""
 		limpio = resumen(correr(raiz, "scripts/verificar_sitio.py"))
 		inicio = raiz / "index.html"
 		inicio.write_text(inicio.read_text(encoding="utf-8").replace("</body>", ENLACE_ROTO + "</body>", 1), encoding="utf-8", newline="\n")
@@ -200,7 +200,7 @@ class TestVerificarSitio(CopiaSembrada):
 		self.assertEqual(con_roto[0], limpio[0] + 1, "no revisó la página de inicio de la raíz")
 		self.assertEqual(con_roto[2], 1)
 
-	def test_corrido_desde_un_worktree_dentro_de_claude_sigue_revisando_las_12_paginas(self):
+	def test_corrido_desde_un_worktree_dentro_de_claude_sigue_revisando_las_13_paginas(self):
 		raiz = self.copia(False, ".claude/worktrees/x")
 		self.assertIn(".claude", raiz.parts)
 		self.revisa_la_raiz(raiz)
@@ -240,7 +240,7 @@ class TestAlineacionConElBuild(unittest.TestCase):
 
 
 class TestNadaCambiaEnLoPublicado(CopiaSembrada):
-	# Criterio 6 · el repo sin carpetas internas queda igual: 12 páginas, FUERA y salida del build idénticos
+	# Criterio 6 · el repo sin carpetas internas queda igual: 13 páginas, FUERA y salida del build idénticos
 	def test_fuera_no_cambia(self):
 		import importlib.util
 
@@ -249,7 +249,7 @@ class TestNadaCambiaEnLoPublicado(CopiaSembrada):
 		spec.loader.exec_module(build)
 		self.assertEqual(set(build.FUERA), FUERA_HOY)
 
-	def test_el_repo_real_tiene_12_paginas(self):
+	def test_el_repo_real_tiene_13_paginas(self):
 		self.assertEqual(len(sitio.paginas()), PAGINAS_HOY)
 		self.assertEqual(sorted(paginas_de(self.plantilla)), sorted(sitio.ruta(p) for p in sitio.paginas()))
 

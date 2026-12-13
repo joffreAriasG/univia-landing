@@ -52,12 +52,12 @@ class PruebaDeBuild(unittest.TestCase):
 	def paginas(self) -> list[Path]:
 		return sorted(self.salida.rglob("index.html")) if self.salida.exists() else []
 
-	def construyo_12_paginas(self):
+	def construyo_13_paginas(self):
 		self.assertEqual(self.proceso.returncode, 0, self.proceso.stdout + self.proceso.stderr)
-		self.assertEqual(len(self.paginas()), 12, f"El build no dejó las 12 páginas en {self.salida}")
+		self.assertEqual(len(self.paginas()), 13, f"El build no dejó las 13 páginas en {self.salida}")
 
 	def sin_herramientas(self):
-		self.construyo_12_paginas()
+		self.construyo_13_paginas()
 		presentes = [h for h in HERRAMIENTAS if (self.salida / h).exists()]
 		self.assertEqual(presentes, [], "Herramientas del repo en la salida publicada")
 
@@ -65,7 +65,7 @@ class PruebaDeBuild(unittest.TestCase):
 class TestProduccionSinLanzar(PruebaDeBuild):
 	# H-39 criterio 2
 	def test_erp_y_dominio_de_produccion_con_noindex(self):
-		self.construyo_12_paginas()
+		self.construyo_13_paginas()
 		for p in self.paginas():
 			texto = p.read_text(encoding="utf-8")
 			with self.subTest(pagina=p.parent.name):
@@ -79,17 +79,32 @@ class TestProduccionSinLanzar(PruebaDeBuild):
 	def test_sin_herramientas(self):
 		self.sin_herramientas()
 
+	# [H-NOS] criterio 22 · «producción sin lanzar sigue sin indexarse»: dist/ trae /nosotros/ con noindex
+	def test_nosotros_esta_en_dist_con_noindex(self):
+		self.construyo_13_paginas()
+		pagina = self.salida / "nosotros" / "index.html"
+		self.assertTrue(pagina.exists(), "dist/ no trae nosotros/index.html")
+		self.assertIn(NOINDEX, pagina.read_text(encoding="utf-8"))
+
 
 class TestProduccionLanzada(PruebaDeBuild):
 	lanzamiento = True
 
 	# H-39 criterio 3
 	def test_sin_noindex_con_robots_y_sitemap(self):
-		self.construyo_12_paginas()
+		self.construyo_13_paginas()
 		con_noindex = [p.parent.name for p in self.paginas() if NOINDEX in p.read_text(encoding="utf-8")]
 		self.assertEqual(con_noindex, [])
 		self.assertIn("Sitemap: https://univiatech.com/sitemap.xml", (self.salida / "robots.txt").read_text(encoding="utf-8"))
-		self.assertEqual((self.salida / "sitemap.xml").read_text(encoding="utf-8").count("<loc>"), 12)
+		self.assertEqual((self.salida / "sitemap.xml").read_text(encoding="utf-8").count("<loc>"), 13)
+
+
+	# [H-NOS] criterio 22 · publicacion.feature «el lanzamiento quita el noindex y publica el sitemap»: incluye /nosotros/
+	def test_sitemap_incluye_nosotros(self):
+		self.construyo_13_paginas()
+		sitemap = (self.salida / "sitemap.xml").read_text(encoding="utf-8")
+		self.assertIn("https://univiatech.com/nosotros/", sitemap)
+		self.assertTrue((self.salida / "nosotros" / "index.html").exists())
 
 
 class TestCopiaDePrueba(PruebaDeBuild):
@@ -97,7 +112,7 @@ class TestCopiaDePrueba(PruebaDeBuild):
 
 	# H-39 criterio 6 · la copia de prueba conserva QA, su dominio y el noindex
 	def test_conserva_qa_dominio_y_noindex(self):
-		self.construyo_12_paginas()
+		self.construyo_13_paginas()
 		for p in self.paginas():
 			texto = p.read_text(encoding="utf-8")
 			with self.subTest(pagina=p.parent.name):
@@ -124,8 +139,8 @@ def atributo(etiqueta: str, nombre: str) -> str:
 
 class LeadJsEnProduccion(PruebaDeBuild):
 	# H-66 criterio 1 · RN-6 · publicacion.feature «dist/ apunta al ERP de producción»
-	def test_las_12_paginas_cargan_lead_js_del_erp_de_produccion(self):
-		self.construyo_12_paginas()
+	def test_las_13_paginas_cargan_lead_js_del_erp_de_produccion(self):
+		self.construyo_13_paginas()
 		for p in self.paginas():
 			etiqueta = etiqueta_lead_js(p)
 			with self.subTest(pagina=p.parent.name or "inicio"):
@@ -136,7 +151,7 @@ class LeadJsEnProduccion(PruebaDeBuild):
 
 	# H-66 criterio 1 · ningún html, js, css, json, xml o txt menciona el ERP de QA
 	def test_ningun_archivo_menciona_qa(self):
-		self.construyo_12_paginas()
+		self.construyo_13_paginas()
 		con_qa = [
 			str(a.relative_to(self.salida)) for a in self.salida.rglob("*")
 			if a.is_file() and a.suffix in TEXTOS and ERP_PRUEBA in a.read_text(encoding="utf-8", errors="ignore")
@@ -156,8 +171,8 @@ class TestLeadJsEnCopiaDePrueba(PruebaDeBuild):
 	args = ("--landing",)
 
 	# H-66 criterio 2 · publicacion.feature «las herramientas no llegan a la copia de prueba» (el ERP de QA)
-	def test_las_12_paginas_cargan_lead_js_de_qa_y_ninguna_nombra_el_erp_de_produccion(self):
-		self.construyo_12_paginas()
+	def test_las_13_paginas_cargan_lead_js_de_qa_y_ninguna_nombra_el_erp_de_produccion(self):
+		self.construyo_13_paginas()
 		for p in self.paginas():
 			etiqueta = etiqueta_lead_js(p)
 			with self.subTest(pagina=p.parent.name or "inicio"):
@@ -216,7 +231,7 @@ class TestElBuildNoDejaPasarUnaPaginaSinLeadJs(unittest.TestCase):
 		self.assertIn("plataforma", salida, f"El error no dice qué página falla: {salida}")
 
 
-	# H-82a criterios 1 y 2 · publicacion.feature «build sin lead.js»: la regla vale para las 12 páginas, no solo las con agenda
+	# H-82a criterios 1 y 2 · publicacion.feature «build sin lead.js»: la regla vale para las 13 páginas, no solo las con agenda
 	def nombre(self, pagina: Path) -> str:
 		return pagina.relative_to(sitio.RAIZ).as_posix()
 
@@ -233,23 +248,23 @@ class TestElBuildNoDejaPasarUnaPaginaSinLeadJs(unittest.TestCase):
 		self.assertNotEqual(proceso.returncode, 0, f"El build dejó pasar la mutación en {pagina}")
 		self.assertIn(f"{pagina}:", salida, f"El error no nombra la página {pagina}: {salida}")
 
-	def rutas_de_las_12(self) -> list[str]:
+	def rutas_de_las_13(self) -> list[str]:
 		rutas = ["" if p.parent == sitio.RAIZ else p.parent.relative_to(sitio.RAIZ).as_posix() for p in sitio.paginas()]
-		self.assertEqual(len(rutas), 12, rutas)
+		self.assertEqual(len(rutas), 13, rutas)
 		return rutas
 
-	def test_falla_en_cada_una_de_las_12_paginas_si_falta_lead_js(self):
-		for ruta in self.rutas_de_las_12():
+	def test_falla_en_cada_una_de_las_13_paginas_si_falta_lead_js(self):
+		for ruta in self.rutas_de_las_13():
 			with self.subTest(pagina=ruta or "inicio"):
 				self.debe_fallar_nombrando(ruta, lambda t: LEAD_JS.sub("", t))
 
-	def test_falla_en_cada_una_de_las_12_paginas_si_lead_js_es_de_otro_erp(self):
-		for ruta in self.rutas_de_las_12():
+	def test_falla_en_cada_una_de_las_13_paginas_si_lead_js_es_de_otro_erp(self):
+		for ruta in self.rutas_de_las_13():
 			with self.subTest(pagina=ruta or "inicio"):
 				self.debe_fallar_nombrando(ruta, lambda t: LEAD_JS.sub(lambda m: m.group(0).replace(ERP_PRUEBA, "https://otro.example.com"), t))
 
-	def test_falla_en_cada_una_de_las_12_paginas_si_el_canal_es_otro(self):
-		for ruta in self.rutas_de_las_12():
+	def test_falla_en_cada_una_de_las_13_paginas_si_el_canal_es_otro(self):
+		for ruta in self.rutas_de_las_13():
 			with self.subTest(pagina=ruta or "inicio"):
 				self.debe_fallar_nombrando(ruta, lambda t: LEAD_JS.sub(lambda m: m.group(0).replace('data-canal="landing-univia"', 'data-canal="otro-canal"'), t))
 

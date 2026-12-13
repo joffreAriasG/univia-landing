@@ -222,7 +222,7 @@ class TestToqueMovil(PruebaEnNavegador):
 				self.assertEqual(chicos, [], f"Miden menos de 44 px: {chicos}")
 
 
-PAGINAS_CON_CONTACTO = ("/", "/planes/", "/plataforma/")
+PAGINAS_CON_CONTACTO = ("/", "/planes/", "/plataforma/", "/nosotros/")  # [H-NOS] suma /nosotros/
 
 
 class TestContactoEnCelular(PruebaEnNavegador):
