@@ -455,3 +455,21 @@ class TestVerificarSitio(unittest.TestCase):
 
 if __name__ == "__main__":
 	unittest.main()
+
+
+class TestBandaCopiadaIgual(unittest.TestCase):
+	"""H-NOS · criterio 25 (Joy, 2026-12-13): `.cta-band` vive copiada en landing.css y blog.css (el blog no carga
+	landing.css, como pasa con `.wa-float`). Las dos copias deben ser iguales."""
+
+	@staticmethod
+	def reglas(nombre: str) -> set[str]:
+		css = re.sub(r"/\*.*?\*/", "", (sitio.RAIZ / "assets" / "css" / nombre).read_text(encoding="utf-8"), flags=re.S)
+		reglas = set()
+		for sel, cuerpo in re.findall(r"([^{}]*\.cta-band[^{}]*)\{([^{}]*)\}", css):
+			reglas.add(re.sub(r"\s+", " ", sel.strip().split("{")[-1]) + "{" + re.sub(r"\s+", "", cuerpo) + "}")
+		return reglas
+
+	def test_25_las_copias_de_cta_band_son_iguales(self):
+		landing, blog = self.reglas("landing.css"), self.reglas("blog.css")
+		self.assertTrue(landing, "No hay reglas `.cta-band` en landing.css")
+		self.assertEqual(landing, blog, "`.cta-band` difiere entre landing.css y blog.css: cambia las dos copias")
