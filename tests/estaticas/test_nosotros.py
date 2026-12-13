@@ -453,9 +453,6 @@ class TestVerificarSitio(unittest.TestCase):
 		self.assertNotIn("nosotros/index.html: ", "\n".join(l for l in salida.splitlines() if l.startswith("ERROR")))
 
 
-if __name__ == "__main__":
-	unittest.main()
-
 
 class TestBandaCopiadaIgual(unittest.TestCase):
 	"""H-NOS · criterio 25 (Joy, 2026-12-13): `.cta-band` vive copiada en landing.css y blog.css (el blog no carga
@@ -473,3 +470,7 @@ class TestBandaCopiadaIgual(unittest.TestCase):
 		landing, blog = self.reglas("landing.css"), self.reglas("blog.css")
 		self.assertTrue(landing, "No hay reglas `.cta-band` en landing.css")
 		self.assertEqual(landing, blog, "`.cta-band` difiere entre landing.css y blog.css: cambia las dos copias")
+
+
+if __name__ == "__main__":
+	unittest.main()
