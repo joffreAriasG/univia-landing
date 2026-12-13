@@ -495,3 +495,22 @@ main:focus{outline:none}
 
 /* H-82b: texto solo para lectores de pantalla (aviso «se abre en una pestaña nueva») */
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* H-NOS · banda final de llamado a la acción (antes solo en blog.css; el blog sigue cargando su propia hoja) */
+.cta-band{background:var(--band);color:var(--band-fg)}
+.cta-band .wrap{padding-block:64px;display:grid;grid-template-columns:1.4fr auto;gap:32px;align-items:center}
+.cta-band h2{font-size:clamp(1.6rem,3vw,2.3rem);font-weight:500}
+.cta-band p{opacity:.85;margin-top:10px}
+.cta-band .acts{display:flex;flex-wrap:wrap;gap:12px}
+.cta-band .btn-primary{background:var(--accent);color:#262626}
+.cta-band .btn-ghost{border-color:var(--band-fg);color:var(--band-fg)}
+.cta-band :focus-visible{outline-color:#f5ff86}
+@media (max-width:760px){.cta-band .wrap{grid-template-columns:1fr;padding-block:48px}.cta-band .btn{width:100%}}
+/* H-NOS · página Nosotros: separación entre misión/propósito y valores, y cierre del bloque «Cómo trabajamos» */
+.perfiles + .difs{margin-top:40px}
+.proceso-pie{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.proceso-pie p{margin:0;color:var(--muted);max-width:40em}
+@media (max-width:600px){.proceso-pie .btn{width:100%}}
+.mas-nosotros{margin-top:32px}
+/* H-NOS: en móvil el enlace no debe empujar la agenda del inicio más allá de 7.000 px (#62, test_calendario_antes_de_7000) */
+@media (max-width:600px){.mas-nosotros{margin-top:16px}#nosotros .difs{row-gap:16px}}

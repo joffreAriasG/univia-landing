@@ -77,11 +77,12 @@ class TestTablaAfecta(unittest.TestCase):
 			"ABREN_PLATAFORMA": re.compile(r"/plataforma/"),
 			"ABREN_BLOG": re.compile(r'"/blog/"'),
 			"ABREN_ARTICULOS": re.compile(r"/blog/[a-z]"),
+			"ABREN_NOSOTROS": re.compile(r"/nosotros/"),  # [H-NOS] criterio 24
 		}
 		for nombre, marca in marcas.items():
 			with self.subTest(conjunto=nombre):
 				la_nombran = {m for m in MODULOS if marca.search(fuente(m))} | {"test_pestana_nueva"}
-				self.assertEqual(sorted(getattr(pn, nombre)), sorted(la_nombran))
+				self.assertEqual(sorted(getattr(pn, nombre, frozenset())), sorted(la_nombran))
 
 	def test_ejemplos(self):
 		agenda, _ = pn.afectados("assets/js/agenda.js", MODULOS)
@@ -141,14 +142,17 @@ class TestAssetsSegunLosHtml(unittest.TestCase):
 	def abren(pagina: str) -> frozenset:
 		for patron, conjunto in (("index.html", pn.ABREN_INICIO), ("planes/*", pn.ABREN_PLANES),
 		                         ("plataforma/*", pn.ABREN_PLATAFORMA), ("blog/index.html", pn.ABREN_BLOG),
-		                         ("blog/*", pn.ABREN_ARTICULOS), ("politica-de-datos/*", pn.ABREN_POLITICA)):
+		                         ("blog/*", pn.ABREN_ARTICULOS), ("politica-de-datos/*", pn.ABREN_POLITICA),
+		                         ("nosotros/*", getattr(pn, "ABREN_NOSOTROS", None))):  # [H-NOS] criterio 24
 			if fnmatch.fnmatchcase(pagina, patron):
+				if conjunto is None:
+					raise AssertionError("[H-NOS] scripts/pruebas_navegador.py no define ABREN_NOSOTROS (los módulos que abren /nosotros/)")
 				return conjunto
 		raise AssertionError(f"Página sin familia en esta prueba: {pagina}")
 
 	def test_cada_asset_cubre_las_paginas_que_lo_cargan(self):
 		paginas = [p.relative_to(sitio.RAIZ).as_posix() for p in sitio.paginas()]
-		self.assertEqual(len(paginas), 12)
+		self.assertEqual(len(paginas), 13)  # [H-NOS] 12 + /nosotros/
 		revisados = 0
 		for pagina in paginas:
 			abren = self.abren(pagina)
@@ -163,10 +167,35 @@ class TestAssetsSegunLosHtml(unittest.TestCase):
 					self.assertEqual(sorted(requeridos - suyos), [], f"{asset} se carga en {pagina}")
 		self.assertGreater(revisados, 40)
 
-	def test_seguimiento_cubre_las_12_paginas(self):
+	def test_seguimiento_cubre_las_13_paginas(self):
 		suyos, _ = pn.afectados("seguimiento.js", MODULOS)
 		for conjunto in (pn.ABREN_LANDING, pn.ABREN_BLOG, pn.ABREN_ARTICULOS, pn.ABREN_POLITICA):
 			self.assertLessEqual(conjunto, suyos)
+
+
+# RN-7 · H-NOS criterio 24 · la tabla AFECTA conoce la página nueva
+class TestNosotrosEnAfecta(unittest.TestCase):
+	# Módulos de tests/navegador que abren /nosotros/ (los escribe la prueba roja de H-NOS): ninguno puede faltar
+	ABREN = {"test_nosotros", "test_agenda_aviso", "test_demo_movil", "test_diseno_top10", "test_pestana_nueva", "test_whatsapp", "test_whatsapp_sin_js"}
+
+	def test_hay_una_entrada_nosotros_en_afecta(self):
+		self.assertTrue(
+			any(fnmatch.fnmatchcase("nosotros/index.html", p) for patrones, _, _ in pn.AFECTA for p in patrones),
+			"AFECTA no tiene la entrada `nosotros/*`",
+		)
+
+	def test_cambiar_nosotros_corre_los_modulos_que_abren_la_pagina_y_no_todo(self):
+		suyos, _ = pn.afectados("nosotros/index.html", MODULOS)
+		self.assertNotEqual(suyos, pn.TODO, "Un cambio en nosotros/ corre TODO: falta su entrada en AFECTA")
+		self.assertEqual(sorted(self.ABREN - suyos), [], "nosotros/ no corre estos módulos que abren la página")
+		self.assertEqual(sorted(self.ABREN - MODULOS), [], "Faltan módulos de prueba de /nosotros/")
+
+	def test_landing_js_landing_css_y_seguimiento_incluyen_los_modulos_de_nosotros(self):
+		for archivo in ("assets/js/landing.js", "assets/css/landing.css", "seguimiento.js"):
+			with self.subTest(archivo=archivo):
+				suyos, _ = pn.afectados(archivo, MODULOS)
+				if suyos != pn.TODO:
+					self.assertEqual(sorted(self.ABREN - suyos), [], f"{archivo} no corre los módulos de /nosotros/")
 
 
 class TestTiempos(unittest.TestCase):

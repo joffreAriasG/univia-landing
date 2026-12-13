@@ -25,6 +25,7 @@ Para commits, usa el correo noreply de GitHub en vez del personal.
 |---|---|
 | `index.html` | Inicio |
 | `plataforma/`, `planes/` | Páginas comerciales |
+| `nosotros/` | Por qué existimos, misión, propósito, valores y cómo trabajamos (H-NOS) |
 | `politica-de-datos/` | Política de protección de datos |
 | `blog/` | Índice del blog y 7 artículos (`blog/<artículo>/`) |
 | `assets/css/` | `landing.css` (inicio, plataforma, planes), `blog.css` + `articulo.css` / `blog-indice.css`, `politica.css` |
@@ -42,18 +43,18 @@ Datos de contacto y planes: al inicio de `assets/js/landing.js` (`CONTACTO`, `PL
 
 **Cambiar el número de WhatsApp (H-106):** nada se edita a mano en el HTML.
 1. Cambia `CONTACTO` (`whatsapp` y `whatsappVisible`) en `assets/js/landing.js` (y `NUMERO_OFICIAL` en `tests/estaticas/sitio.py`).
-2. Sube el `?v=` de `landing.js` en las 3 páginas que lo cargan: inicio, planes y plataforma.
-3. Corre `python scripts/sincronizar_contacto.py`: reescribe las 41 copias del número en 12 páginas (inicio, planes,
-   plataforma, blog y política de datos): 23 enlaces `wa.me`, 16 teléfonos a la vista y 2 `telephone` del JSON-LD.
+2. Sube el `?v=` de `landing.js` en las 4 páginas que lo cargan: inicio, planes, plataforma y nosotros.
+3. Corre `python scripts/sincronizar_contacto.py`: reescribe las 47 copias del número en 13 páginas (inicio, planes, nosotros,
+   plataforma, blog y política de datos): 27 enlaces `wa.me`, 18 teléfonos a la vista y 2 `telephone` del JSON-LD.
    `--comprobar` solo revisa (sale con 1 si algo no coincide). Si lo olvidas, la CI queda en rojo.
 
-Inicio, planes y plataforma traen el enlace y el contacto escritos en el HTML para funcionar sin JavaScript (H-108).
+Inicio, planes, plataforma y nosotros traen el enlace y el contacto escritos en el HTML para funcionar sin JavaScript (H-108).
 El saludo de esos enlaces es el `saludo` de `landing.js`: si cambia, cámbialo también en el HTML (la prueba lo vigila).
 
 **Cambiar el correo de contacto (H-122):** igual que el número, nada se edita a mano en el HTML.
 1. Cambia `CONTACTO.correo` en `assets/js/landing.js`.
-2. Sube el `?v=` de `landing.js` en inicio, planes y plataforma.
-3. Corre `python scripts/sincronizar_contacto.py`: reescribe las 26 copias del correo en las 12 páginas (texto y
+2. Sube el `?v=` de `landing.js` en inicio, planes, plataforma y nosotros.
+3. Corre `python scripts/sincronizar_contacto.py`: reescribe las 29 copias del correo en las 13 páginas (texto y
    `mailto:` de los pies y de la política de datos, `email` del JSON-LD, texto del `FAQPage` y la tarjeta Correo de
    inicio, planes y plataforma con su `mailto:` y asunto). `--comprobar` solo revisa; si olvidas el paso 3 la CI
    queda en rojo (`tests/estaticas/test_correo.py`).
@@ -62,7 +63,7 @@ Horarios y feriados de la demo: al inicio de `assets/js/agenda.js` (`HORAS`, `DI
 
 ## Cookies y medición
 
-`seguimiento.js` (raíz, lo cargan las 12 páginas) muestra el aviso de cookies, agrega el enlace "Cookies" al pie y
+`seguimiento.js` (raíz, lo cargan las 13 páginas) muestra el aviso de cookies, agrega el enlace "Cookies" al pie y
 carga Google Analytics 4, Tag Manager, Pixel de Meta y LinkedIn Insight **solo si la persona acepta**, como dice la
 política de datos. Los IDs van al inicio del archivo (`SEGUIMIENTO`); mientras estén vacíos no se carga nada ni
 aparece el aviso. Mide el envío del formulario (`generate_lead` / `Lead`) y los clics a WhatsApp (`contact`), sin
@@ -102,7 +103,7 @@ script (o `lead.js` en la plataforma), subir la versión en todas las páginas q
 | https://univiatech.com y www | Cloudflare Pages, `dist/` | producción (`erp.univiatech.com`) | solo los correos autorizados en Cloudflare Access, hasta el lanzamiento |
 
 `scripts/build_produccion.py` arma `dist/`: el ERP de QA pasa a ser el de producción y `landing.univiatech.com` pasa
-a `univiatech.com` (canonical, og y datos estructurados) en las 12 páginas. Falla si queda alguna referencia de prueba.
+a `univiatech.com` (canonical, og y datos estructurados) en las 13 páginas. Falla si queda alguna referencia de prueba.
 En Cloudflare Pages: comando `python3 scripts/build_produccion.py`, carpeta de salida `dist`. Cada push a `main` publica
 los dos.
 

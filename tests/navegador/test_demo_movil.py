@@ -12,7 +12,7 @@ from tests.navegador.servidor import PruebaEnNavegador
 class TestDemoEnMovil(PruebaEnNavegador):
 	ancho, alto = 375, 812
 
-	# H-44 criterio 1 · botón «Demo» en la cabecera de las 12 páginas
+	# H-44 criterio 1 · botón «Demo» en la cabecera de las 13 páginas
 	def test_cabecera_con_boton_demo(self):
 		for p in sitio.paginas():
 			camino = sitio.ruta(p)
@@ -38,7 +38,7 @@ class TestDemoEnMovil(PruebaEnNavegador):
 
 	# H-44 criterio 3 · el calendario antes que WhatsApp y correo
 	def test_calendario_antes_que_canales(self):
-		for camino in ("/", "/planes/", "/plataforma/"):
+		for camino in ("/", "/planes/", "/plataforma/", "/nosotros/"):  # [H-NOS] suma /nosotros/
 			with self.subTest(pagina=camino):
 				self.abrir(camino)
 				y = self.pagina.evaluate(

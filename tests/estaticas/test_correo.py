@@ -66,10 +66,10 @@ class TestCorreoUnico(unittest.TestCase):
 		self.assertEqual(otros, [], f"Direcciones de correo distintas de CONTACTO.correo ({correo})")
 
 	# H-122 criterio 2 · las 12 páginas traen el correo (si la regla dejara de verlo, la prueba anterior no vigilaría nada)
-	def test_2_las_12_paginas_traen_el_correo(self):
+	def test_2_las_13_paginas_traen_el_correo(self):
 		correo = sitio.contacto()["correo"]
 		sin = [sitio.ruta(p) for p in sitio.paginas() if correo not in sitio.leer(p)]
-		self.assertEqual(len(sitio.paginas()), 12)
+		self.assertEqual(len(sitio.paginas()), 13)  # [H-NOS] 12 + /nosotros/
 		self.assertEqual(sin, [], "Páginas sin el correo de CONTACTO")
 
 	# H-122 criterio 2 · control positivo: la regla ve el texto, el mailto, el JSON-LD y el FAQ, y no ve «@type»
@@ -143,10 +143,11 @@ class TestReglaEstricta(unittest.TestCase):
 					self.assertEqual(trozos, [], f"La regla devuelve un pedazo de {ficha!r}: {correos_de(texto)}")
 
 	# H-124 criterio 3 · guarda: la regla encuentra las mismas 26 direcciones en las 12 páginas, todas la de CONTACTO
-	def test_3_la_regla_estricta_sigue_viendo_las_26_copias(self):
+	def test_3_la_regla_estricta_sigue_viendo_las_29_copias(self):
 		correo = sitio.contacto()["correo"]
 		hallados = [c for p in sitio.paginas() for c in correos_de(sitio.leer(p))]
-		self.assertEqual(len(hallados), 26, "La regla ya no ve las 26 direcciones de las 12 páginas")
+		# [H-NOS] 26 de las 12 páginas + 3 de /nosotros/ (#mail-val, #mail-link, #foot-contact)
+		self.assertEqual(len(hallados), 29, "La regla ya no ve las 29 direcciones de las 13 páginas")
 		self.assertEqual({c for c in hallados}, {correo})
 
 	# H-124 criterio 6 · el script importa EXCEPCIONES de test_correo (el mismo objeto), no una copia
@@ -213,15 +214,15 @@ class TestBuild(unittest.TestCase):
 			self.assertFalse((salida / "scripts").exists(), "El build publica scripts/")
 			self.assertEqual(list(salida.rglob("sincronizar_contacto.py")), [])
 			paginas = sorted(salida.rglob("index.html"))
-			self.assertEqual(len(paginas), 12)
+			self.assertEqual(len(paginas), 13)
 			otros = [
 				f"{p.parent.relative_to(salida).as_posix()}: {c}"
 				for p in paginas for c in correos_de(p.read_text(encoding="utf-8")) if c != correo
 			]
 			self.assertEqual(otros, [], f"El build sale con correos distintos de CONTACTO.correo ({correo})")
-			# 12 páginas con el correo (H-122: 26 copias en total)
+			# 13 páginas con el correo (H-122: 26 copias; H-NOS suma 3)
 			total = sum(p.read_text(encoding="utf-8").count(correo) for p in paginas)
-			self.assertEqual(total, 26, "El build no trae las 26 copias del correo")
+			self.assertEqual(total, 29, "El build no trae las 29 copias del correo")
 
 
 if __name__ == "__main__":

@@ -26,7 +26,7 @@ class TestDemoAlCalendario(unittest.TestCase):
 	# H-44 criterio 2 · los enlaces de demo del HTML
 	def test_enlaces_de_demo_van_a_agenda(self):
 		enlaces = enlaces_de_demo()
-		self.assertGreater(len(enlaces), 20, "Se esperaban los enlaces de demo de las 12 páginas")
+		self.assertGreater(len(enlaces), 20, "Se esperaban los enlaces de demo de las 13 páginas")
 		fuera = [f"{p}: «{t}» → {h}" for p, h, t in enlaces if not h.endswith("#agenda")]
 		self.assertEqual(fuera, [])
 

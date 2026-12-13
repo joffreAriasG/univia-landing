@@ -18,7 +18,7 @@ FRASE = "Escríbenos por WhatsApp y coordinamos tu demo contigo."
 BOTON = "Agenda tu demo por WhatsApp"
 SALUDO = "Hola, quiero agendar una demo de Univia Tech. La agenda del sitio no me cargó."
 RESPALDO = "Te confirmamos la cita por WhatsApp o correo"
-PAGINAS = ("/", "/planes/", "/plataforma/")  # las únicas con #agenda
+PAGINAS = ("/", "/planes/", "/plataforma/", "/nosotros/")  # las únicas con #agenda ([H-NOS] suma /nosotros/)
 
 LEAD_JS_SIMULADO = """
 window.UniviaLeads = {enviar: function () { return Promise.resolve({ok: true}); }};

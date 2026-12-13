@@ -7,7 +7,7 @@ El repositorio publica dos sitios desde el mismo `main`, siempre sin las herrami
   Mientras no se lance, Cloudflare Access lo protege y solo entran los correos autorizados.
 
 Cambios respecto del repo:
-- El ERP de QA pasa a ser el de producción (`lead.js` y `data-erp`, en las 12 páginas).
+- El ERP de QA pasa a ser el de producción (`lead.js` y `data-erp`, en las 13 páginas).
 - El dominio de la copia de prueba (landing.univiatech.com) pasa a https://univiatech.com en canonical, og:url,
   og:image y datos estructurados (#15).
 - Solo con la variable de entorno LANZAMIENTO=1 (Cloudflare Pages → Settings → Variables): se quita el `noindex` y se

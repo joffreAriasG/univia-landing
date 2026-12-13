@@ -17,7 +17,7 @@ from tests.navegador.servidor import PruebaEnNavegador
 
 # [H-100] Páginas que cargan landing.js y cuántos `.js-wa` tiene cada una (flotante, «Abrir chat» y, en el inicio,
 # «Escríbenos por WhatsApp»).
-CON_LANDING_JS = {"/": 3, "/planes/": 2, "/plataforma/": 2}
+CON_LANDING_JS = {"/": 3, "/planes/": 2, "/plataforma/": 2, "/nosotros/": 4}  # [H-NOS] suma /nosotros/
 
 
 class PruebaWhatsApp(PruebaEnNavegador):

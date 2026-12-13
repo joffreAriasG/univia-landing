@@ -51,7 +51,7 @@ class TestAvisoPestanaNueva(PruebaDeAgenda):
 	# H-82b criterio 5 · «los enlaces de WhatsApp avisan que abren otra pestaña»
 	def test_todo_enlace_de_whatsapp_en_pestana_nueva_lo_avisa_en_su_nombre(self):
 		paginas = [sitio.ruta(p) for p in sitio.paginas()]
-		self.assertEqual(len(paginas), 12, "Se esperaban las 12 páginas del sitio")
+		self.assertEqual(len(paginas), 13, "Se esperaban las 13 páginas del sitio")  # [H-NOS] 12 + /nosotros/
 		hallados = {"compartir": 0, "agenda": 0, "otros": 0}
 		for camino in paginas:
 			enlaces = self.enlaces_a_whatsapp(camino)
@@ -69,7 +69,7 @@ class TestAvisoPestanaNueva(PruebaDeAgenda):
 					else:
 						self.assertTrue(e["nombre"].startswith(e["visible"]), "La etiqueta debe empezar por el texto visible")
 		self.assertEqual(hallados["compartir"], 7, "Se esperaban los 7 «Compartir por WhatsApp» de los artículos")
-		self.assertEqual(hallados["agenda"], 3, "Se esperaba el enlace del aviso de agenda en inicio, planes y plataforma")
+		self.assertEqual(hallados["agenda"], 4, "Se esperaba el enlace del aviso de agenda en inicio, planes, plataforma y nosotros")  # [H-NOS] 3 → 4 (OK de Joy, 2026-12-13)
 		self.assertGreaterEqual(hallados["otros"], 23, "Se esperaban al menos los 23 enlaces estáticos (botones y flotante)")
 
 
