@@ -198,6 +198,28 @@ class TestNosotrosEnAfecta(unittest.TestCase):
 					self.assertEqual(sorted(self.ABREN - suyos), [], f"{archivo} no corre los módulos de /nosotros/")
 
 
+class TestOrigenEnAfecta(unittest.TestCase):
+	# [H-ORIG] criterio 11 · sin escenario · el módulo nuevo se corre cuando cambia lo que guarda o muestra el origen
+	MODULO = "test_origen_desde_el_blog"
+
+	def test_el_modulo_existe(self):
+		self.assertIn(self.MODULO, MODULOS)
+
+	def test_cambiar_origen_js_corre_el_modulo(self):
+		suyos, _ = pn.afectados("assets/js/origen.js", MODULOS)
+		self.assertIn(self.MODULO, suyos)
+
+	def test_cambiar_la_politica_o_el_blog_corre_el_modulo(self):
+		for archivo in ("politica-de-datos/index.html", "blog/index.html", "blog/excel-o-erp/index.html", "blog/que-es-el-ats/index.html"):
+			with self.subTest(archivo=archivo):
+				suyos, _ = pn.afectados(archivo, MODULOS)
+				self.assertIn(self.MODULO, suyos)
+
+	def test_cambiar_landing_js_corre_el_modulo(self):  # lee el origen para armar el lead
+		suyos, _ = pn.afectados("assets/js/landing.js", MODULOS)
+		self.assertIn(self.MODULO, suyos)
+
+
 class TestTiempos(unittest.TestCase):
 	def test_los_tiempos_son_de_modulos_que_existen(self):
 		self.assertEqual(sorted({u.split(".")[0] for u in pn.TIEMPOS} - MODULOS), [])

@@ -179,9 +179,8 @@ class TestEtiquetaDeOrigen(PruebaDeNosotros):
 class TestLeadConOrigen(PruebaConErpSimulado):
 	# H-NOS criterio 10 · agendar_demo.feature «la cita queda reservada y el lead lleva su origen» · contenido.feature
 	# «el origen se conserva al ir del blog a la agenda» · RN-5 · el ERP está simulado: nunca un lead real
+	# [H-ORIG] se quitó el comentario «conservarlas desde el blog es otra historia»; el caso desde el blog es el test de abajo
 	def test_10_de_planes_a_nosotros_el_origen_empieza_por_nosotros_con_campana_y_entrada(self):
-		# Parada 2 (propuesta): igual que plataforma hoy. El blog no carga landing.js y no guarda campaña ni entrada;
-		# conservarlas desde el blog es otra historia (afecta a todas las páginas, no solo a Nosotros).
 		self.erp()
 		self.pagina.add_init_script(
 			"window.__citas = []; document.addEventListener('univia:cita', e => window.__citas.push(e.detail));"
@@ -197,6 +196,24 @@ class TestLeadConOrigen(PruebaConErpSimulado):
 		self.assertTrue(origen.startswith("nosotros"), f"El origen no empieza por «nosotros»: {origen!r}")
 		self.assertIn("campaign=meta-dic", origen)
 		self.assertIn("entrada=/planes/", origen)
+
+	# [H-ORIG] H-NOS criterio 10 en su forma original: la visita empieza en un artículo del blog (que no carga landing.js)
+	def test_10_del_blog_a_nosotros_el_origen_empieza_por_nosotros_con_campana_y_entrada(self):
+		self.erp()
+		self.pagina.add_init_script(
+			"window.__citas = []; document.addEventListener('univia:cita', e => window.__citas.push(e.detail));"
+		)
+		self.pagina.clock.install()
+		self.abrir("/blog/que-es-el-ats/?utm_source=meta&utm_campaign=meta-dic")
+		abrir_nosotros(self, "/nosotros/")  # sin UTM: la campaña y la entrada vienen de la visita
+		self.pagina.wait_for_selector("#agenda .ag-dia:not([disabled])", timeout=8000)
+		self.elegir_primer_horario()
+		self.llenar_datos()
+		self.enviar("formulario")
+		origen = self.leads()[0]["origen"]
+		self.assertTrue(origen.startswith("nosotros"), f"El origen no empieza por «nosotros»: {origen!r}")
+		self.assertIn("campaign=meta-dic", origen)
+		self.assertIn("entrada=/blog/que-es-el-ats/", origen)
 
 
 class TestConsolaYMenu(PruebaConErpSimulado):
