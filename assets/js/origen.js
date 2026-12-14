@@ -1,11 +1,23 @@
-/* Etiqueta de origen en WhatsApp (ADR 0004, H-36). Se carga en todas las páginas con enlaces a WhatsApp.
-   - Al llegar, guarda la campaña (utm_campaign) para toda la visita.
+/* Origen de la visita y etiqueta en WhatsApp (ADR 0004, H-36, H-ORIG). Se carga SIN defer en las 13 páginas.
+   - Al llegar, guarda en sessionStorage (sin cookies ni peticiones) el origen para toda la visita:
+     «univia-origen» (source, medium, campaign, term, c, gclid) y «univia-entrada» (primera página; no se pisa).
+     landing.js solo los lee para armar el origen del lead.
+   - Guarda también la campaña (utm_campaign) para la etiqueta de WhatsApp.
    - Al tocar un enlace a nuestro número (wa.me/<número>), agrega al mensaje «[ref: <página> · <campaña>]».
      Sin campaña: «directo». No toca «compartir por WhatsApp» (wa.me/?text=, sin número) ni el mensaje del
      formulario, que ya lleva su código de solicitud y el origen completo en el lead. */
 (function () {
   'use strict';
   var CLAVE = 'univia-campana', MAX = 60;
+
+  try {
+    var qs = new URLSearchParams(location.search);
+    var utm = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'c', 'gclid'].map(function (k) {
+      return qs.get(k) ? k.replace('utm_', '') + '=' + qs.get(k).slice(0, 120) : '';
+    }).filter(Boolean).join(' · ');
+    if (utm) sessionStorage.setItem('univia-origen', utm);
+    if (!sessionStorage.getItem('univia-entrada')) sessionStorage.setItem('univia-entrada', location.pathname);
+  } catch (e) {}
 
   try {
     var c = new URLSearchParams(location.search).get('utm_campaign');

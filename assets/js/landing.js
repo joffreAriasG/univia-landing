@@ -210,13 +210,10 @@
       s.value=x;if(!m.value.trim())m.value='Me interesa: '+b.dataset.bolsa+'.';
     });});
     var form=document.getElementById('lead'),via='wa',cargada=Date.now();
-    var ORIGEN='';
+    var pagina=location.pathname.split('/').filter(Boolean).pop()||'inicio',ORIGEN=pagina;
     try{
-      var qs=new URLSearchParams(location.search),utm=['utm_source','utm_medium','utm_campaign','utm_term','c','gclid'].map(function(k){return qs.get(k)?k.replace('utm_','')+'='+qs.get(k).slice(0,120):'';}).filter(Boolean).join(' · ');
-      if(utm)sessionStorage.setItem('univia-origen',utm);
-      if(!sessionStorage.getItem('univia-entrada'))sessionStorage.setItem('univia-entrada',location.pathname);
-      var entrada=sessionStorage.getItem('univia-entrada')||'';
-      ORIGEN=(location.pathname.split('/').filter(Boolean).pop()||'inicio')+(sessionStorage.getItem('univia-origen')?' · '+sessionStorage.getItem('univia-origen'):'')+(entrada&&entrada!==location.pathname?' · entrada='+entrada:'');
+      var guardado=sessionStorage.getItem('univia-origen'),entrada=sessionStorage.getItem('univia-entrada')||'';
+      ORIGEN=pagina+(guardado?' · '+guardado:'')+(entrada&&entrada!==location.pathname?' · entrada='+entrada:'');
     }catch(e){}
     /* Modo prueba: ?prueba=1 (dura la sesión; ?prueba=0 lo quita). No abre WhatsApp y el lead llega al CRM marcado como PRUEBA. */
     var PRUEBA=false;

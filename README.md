@@ -29,7 +29,7 @@ Para commits, usa el correo noreply de GitHub en vez del personal.
 | `politica-de-datos/` | Política de protección de datos |
 | `blog/` | Índice del blog y 7 artículos (`blog/<artículo>/`) |
 | `assets/css/` | `landing.css` (inicio, plataforma, planes), `blog.css` + `articulo.css` / `blog-indice.css`, `politica.css` |
-| `assets/js/` | `agenda.js` (calendario de la demo), `landing.js` (planes, menú, videos, formulario), `articulo.js`, `blog.js` |
+| `assets/js/` | `agenda.js` (calendario de la demo), `landing.js` (planes, menú, videos, formulario), `origen.js` (guarda al llegar la campaña, las UTM y la página de entrada en sessionStorage, en las 13 páginas), `articulo.js`, `blog.js` |
 | `media/` | Videos, portadas y logo (`logo-mask.png`, usado por todos los CSS) |
 | `scripts/verificar_sitio.py` | Revisión antes de publicar (también corre en cada PR) |
 | `scripts/sincronizar_contacto.py` | Copia el número de WhatsApp y el correo de `CONTACTO` a las páginas (H-106, H-122) |
