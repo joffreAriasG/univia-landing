@@ -4,21 +4,68 @@
 #
 # #97/#104: las pruebas en navegador se reparten en 5 jobs paralelos (scripts/pruebas_navegador.py --grupo i/5).
 # El job final `verificar` junta todo y conserva el nombre del check que pide la protección de rama.
+#
+# Menos minutos (2026-12-16, adaptación de univia-estandares #20 al landing): el job `sitio` corre siempre y decide si
+# tocan las pruebas en navegador. No tocan en un PR en borrador ni en un PR que solo cambia docs/, specs/ o *.md
+# (las pruebas estáticas, que sí leen los .md, corren igual). Al pasar el PR a «listo» (ready_for_review) corre todo.
+# Un push nuevo al mismo PR cancela la corrida anterior; en main cada corrida tiene su propio grupo (no se cancela).
 name: Verificar sitio
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
 permissions:
   contents: read
+  pull-requests: read  # el job `sitio` lista los archivos del PR
+
+concurrency:
+  group: verificar-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   sitio:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      pesadas: ${{ steps.toca.outputs.pesadas }}
     steps:
+      # ¿Toca código? Si el paso falla, el job falla y `verificar` queda en rojo: nunca se saltan pruebas por error.
+      - name: ¿Toca código? (decide si corren las pruebas en navegador)
+        id: toca
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENTO: ${{ github.event_name }}
+          BORRADOR: ${{ github.event.pull_request.draft }}
+          PR: ${{ github.event.pull_request.number }}
+          TOTAL: ${{ github.event.pull_request.changed_files }}
+        run: |
+          set -euo pipefail
+          pesadas=true; motivo="push o corrida manual"
+          if [ "$EVENTO" = pull_request ]; then
+            if [ "$BORRADOR" = true ]; then
+              pesadas=false; motivo="PR en borrador"
+            else
+              # Con renombres cuenta también el nombre anterior (mover código a docs/ no lo vuelve documento).
+              lista=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --paginate --jq '.[].filename')
+              archivos=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --paginate \
+                --jq '.[] | .filename, (.previous_filename // empty)')
+              otros=$(printf '%s\n' "$archivos" | grep -Ev '^(docs|specs)/|\.md$' || true)
+              # La API corta la lista en 3000 archivos: si no vino completa, corre todo.
+              leidos=$(printf '%s\n' "$lista" | grep -c . || true)
+              if [ "$leidos" != "$TOTAL" ]; then
+                motivo="la lista de archivos no vino completa ($leidos de $TOTAL)"
+              elif [ -n "$archivos" ] && [ -z "$otros" ]; then
+                pesadas=false; motivo="el PR solo cambia docs/, specs/ o *.md"
+              else
+                motivo="el PR cambia código"
+              fi
+            fi
+          fi
+          echo "pesadas=$pesadas" >> "$GITHUB_OUTPUT"
+          echo "Pruebas en navegador: $pesadas ($motivo)" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@v4
       - name: Revisar enlaces y archivos
         run: python3 scripts/verificar_sitio.py
@@ -29,6 +76,8 @@ jobs:
 
   navegador:
     name: navegador (${{ matrix.grupo }}/5)
+    needs: sitio
+    if: needs.sitio.outputs.pesadas == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # #104: imagen oficial de Playwright (Ubuntu 24.04 con Chromium, sus dependencias y fuentes ya instaladas): sin apt
@@ -88,6 +137,11 @@ jobs:
     steps:
       - name: Todo en verde
         run: |
-          echo "sitio: ${{ needs.sitio.result }} · navegador: ${{ needs.navegador.result }}"
+          echo "sitio: ${{ needs.sitio.result }} · navegador: ${{ needs.navegador.result }} · pesadas: ${{ needs.sitio.outputs.pesadas }}"
           test "${{ needs.sitio.result }}" = success
-          test "${{ needs.navegador.result }}" = success
+          # Saltado solo vale si `sitio` decidió que no tocaban (borrador o solo docs); otro salto queda en rojo.
+          if [ "${{ needs.sitio.outputs.pesadas }}" = false ]; then
+            test "${{ needs.navegador.result }}" = skipped
+          else
+            test "${{ needs.navegador.result }}" = success
+          fi
