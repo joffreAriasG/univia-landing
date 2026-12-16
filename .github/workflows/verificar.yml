@@ -8,7 +8,7 @@
 # Menos minutos (2026-12-16, adaptación de univia-estandares #20 al landing): el job `sitio` corre siempre y decide si
 # tocan las pruebas en navegador. No tocan en un PR en borrador ni en un PR que solo cambia docs/, specs/ o *.md
 # (las pruebas estáticas, que sí leen los .md, corren igual). Al pasar el PR a «listo» (ready_for_review) corre todo.
-# Un push nuevo al mismo PR cancela la corrida anterior; en main no se cancela nada.
+# Un push nuevo al mismo PR cancela la corrida anterior; en main cada corrida tiene su propio grupo (no se cancela).
 name: Verificar sitio
 
 on:
@@ -22,7 +22,7 @@ permissions:
   pull-requests: read  # el job `sitio` lista los archivos del PR
 
 concurrency:
-  group: verificar-${{ github.event.pull_request.number || github.ref }}
+  group: verificar-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -40,6 +40,7 @@ jobs:
           EVENTO: ${{ github.event_name }}
           BORRADOR: ${{ github.event.pull_request.draft }}
           PR: ${{ github.event.pull_request.number }}
+          TOTAL: ${{ github.event.pull_request.changed_files }}
         run: |
           set -euo pipefail
           pesadas=true; motivo="push o corrida manual"
@@ -47,9 +48,16 @@ jobs:
             if [ "$BORRADOR" = true ]; then
               pesadas=false; motivo="PR en borrador"
             else
-              archivos=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --paginate --jq '.[].filename')
+              # Con renombres cuenta también el nombre anterior (mover código a docs/ no lo vuelve documento).
+              lista=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --paginate --jq '.[].filename')
+              archivos=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --paginate \
+                --jq '.[] | .filename, (.previous_filename // empty)')
               otros=$(printf '%s\n' "$archivos" | grep -Ev '^(docs|specs)/|\.md$' || true)
-              if [ -n "$archivos" ] && [ -z "$otros" ]; then
+              # La API corta la lista en 3000 archivos: si no vino completa, corre todo.
+              leidos=$(printf '%s\n' "$lista" | grep -c . || true)
+              if [ "$leidos" != "$TOTAL" ]; then
+                motivo="la lista de archivos no vino completa ($leidos de $TOTAL)"
+              elif [ -n "$archivos" ] && [ -z "$otros" ]; then
                 pesadas=false; motivo="el PR solo cambia docs/, specs/ o *.md"
               else
                 motivo="el PR cambia código"

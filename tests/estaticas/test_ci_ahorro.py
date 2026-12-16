@@ -21,7 +21,8 @@ class TestCIConMenosMinutos(unittest.TestCase):
 		self.assertRegex(self.texto, r"types: \[opened, synchronize, reopened, ready_for_review\]")
 
 	def test_cancela_solo_corridas_viejas_del_mismo_pr_nunca_en_main(self):
-		self.assertIn("group: verificar-${{ github.event.pull_request.number || github.ref }}", self.texto)
+		# En main el grupo es la propia corrida: con github.ref, un push intermedio quedaría cancelado.
+		self.assertIn("group: verificar-${{ github.event.pull_request.number || github.run_id }}", self.texto)
 		self.assertIn("cancel-in-progress: ${{ github.event_name == 'pull_request' }}", self.texto)
 
 	def test_las_estaticas_no_dependen_de_la_decision(self):
@@ -37,6 +38,14 @@ class TestCIConMenosMinutos(unittest.TestCase):
 		self.assertIn("set -euo pipefail", sitio, "si la consulta falla, el job falla")
 		self.assertIn("pesadas=true;", sitio, "por omisión corre todo")
 		self.assertIn("grep -Ev '^(docs|specs)/|\\.md$'", sitio)
+
+	def test_un_renombre_cuenta_tambien_el_nombre_anterior(self):
+		self.assertIn(".filename, (.previous_filename // empty)", _job(self.texto, "sitio"))
+
+	def test_si_la_lista_de_archivos_viene_cortada_corre_todo(self):
+		sitio = _job(self.texto, "sitio")
+		self.assertIn("TOTAL: ${{ github.event.pull_request.changed_files }}", sitio)
+		self.assertIn('if [ "$leidos" != "$TOTAL" ]; then', sitio)
 
 	def test_verificar_acepta_el_salto_solo_si_sitio_lo_decidio(self):
 		final = _job(self.texto, "verificar")
