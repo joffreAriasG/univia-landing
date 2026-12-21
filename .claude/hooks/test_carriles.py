@@ -97,6 +97,22 @@ class TestCarriles(unittest.TestCase):
 		self.assertEqual(codigo, 2)
 		self.assertIn("no tiene carril", error)
 
+	def test_agente_sin_carril_tampoco_multiedit_ni_notebook(self):
+		for herramienta, entrada in (("MultiEdit", {"file_path": os.path.join(RAIZ, "index.html")}), ("NotebookEdit", {"notebook_path": os.path.join(RAIZ, "x.ipynb")})):
+			with self.subTest(herramienta=herramienta):
+				self.assertEqual(correr(herramienta, entrada, "agente-nuevo")[0], 2)
+
+	def test_bash_de_lectura_no_escribe_encubierto(self):
+		for comando in ("sort -o x.txt a", "sort --output=x.txt a", "uniq a x.txt", "find . -fprintf x.txt %p",
+				"find . -fls x.txt", "find . -fprint0 x.txt", "git diff --output=x.txt", "git branch nueva",
+				"cat a >/dev/null/../x"):
+			for agente in ("qa", "agente-nuevo"):
+				with self.subTest(comando=comando, agente=agente):
+					self.assertEqual(correr("Bash", {"command": comando}, agente)[0], 2)
+		for comando in ("sort a", "uniq a", "git branch", "git branch -a", "git diff origin/main", "ls 2>/dev/null"):
+			with self.subTest(comando=comando):
+				self.assertEqual(correr("Bash", {"command": comando}, "qa")[0], 0)
+
 	def test_sesion_principal_sin_carril(self):
 		self.assertEqual(correr("Write", {"file_path": os.path.join(RAIZ, "CLAUDE.md")})[0], 0)
 

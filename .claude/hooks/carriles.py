@@ -46,7 +46,7 @@ GIT_LECTURA = {"diff", "log", "show", "status", "blame", "rev-parse", "branch"}
 PYTHON = {"python", "python3", "py"}
 # Lo único que corre Python para qa y revisor: la revisión del sitio y las pruebas.
 PYTHON_PERMITIDO = (["scripts/verificar_sitio.py"], ["-m", "unittest"], ["-m", "pytest"])
-REDIRECCION_INOCUA = re.compile(r"\d?>&\d|\d?>\s*/dev/null")
+REDIRECCION_INOCUA = re.compile(r"\d?>&\d|\d?>\s*/dev/null(?=\s|$|[;&|])")
 
 
 def bloquear(mensaje: str) -> int:
@@ -106,11 +106,23 @@ def motivo_bash_no_lectura(comando: str) -> str | None:
 		if programa == "git":
 			if not resto or resto[0] not in GIT_LECTURA:
 				return f"git {resto[0] if resto else ''}".strip()
+			if any(p.startswith("--output") for p in resto):
+				return "git --output"
+			if resto[0] == "branch" and any(not p.startswith("-") for p in resto[1:]):
+				return "git branch que crea o cambia ramas"
+			if resto[0] == "branch" and any(p in {"-d", "-D", "-m", "-M", "-c", "-C", "--delete", "--move", "--copy"} for p in resto[1:]):
+				return "git branch que crea o cambia ramas"
+		elif programa == "sort":
+			if any(p == "-o" or p.startswith("--output") or (p.startswith("-") and not p.startswith("--") and "o" in p) for p in resto):
+				return "sort -o"
+		elif programa == "uniq":
+			if len([p for p in resto if not p.startswith("-")]) > 1:
+				return "uniq con archivo de salida"
 		elif programa == "sed":
 			if any(p.startswith("-i") or p == "--in-place" for p in resto):
 				return "sed -i"
 		elif programa == "find":
-			if any(p in {"-delete", "-exec", "-execdir", "-ok", "-fprint"} for p in resto):
+			if any(p in {"-delete", "-exec", "-execdir", "-ok", "-okdir", "-fprint", "-fprint0", "-fprintf", "-fls"} for p in resto):
 				return "find con -delete o -exec"
 		elif os.path.basename(programa).removesuffix(".exe") in PYTHON:
 			if not python_permitido(resto):
