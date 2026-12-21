@@ -37,4 +37,6 @@ section.list{padding-block:16px 80px}
 /* H-VIS-4 (4.3): en el celular la tarjeta es horizontal, con miniatura */
 @media (max-width:600px){.card.post{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px 14px;align-content:start}
   .card.post > *{grid-column:2}.card.post .cover{grid-column:1;grid-row:1 / span 3;align-self:start;width:96px;aspect-ratio:1}
-  .card.post .cover b{left:10px;bottom:8px;font-size:1.6rem}.card.post[hidden]{display:none}}
+  .card.post .cover b{left:10px;bottom:8px;font-size:1.6rem}.card.post[hidden]{display:none}
+  /* H-VIS-4 (disenador B2): toda la tarjeta lleva al artículo; el foco sigue en el título */
+  .card.post{position:relative}.card.post h3 a::after{content:"";position:absolute;inset:0}}
