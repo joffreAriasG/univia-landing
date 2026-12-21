@@ -21,7 +21,8 @@ de WhatsApp en el ERP). Tu trabajo es decir, con datos, cuánto se está logrand
 - Solo de archivos que Joffre deja en `../univia-landing-specs/specs/analitica/datos/` (CSV o exportes de GA4, Meta,
   LinkedIn o del CRM y la agenda del ERP) o que te pasan en el pedido. **No inventes cifras ni las estimes** para
   llenar un hueco: si falta un dato, la celda dice «sin dato» y anotas qué exporte lo resolvería.
-- Los datos pueden traer nombres, correos o teléfonos de leads: **no los copies** a tu informe. Trabaja con conteos
+- Los datos pueden traer nombres, correos o teléfonos de leads: **no los copies** a tu informe ni cites filas de
+  leads, y nada de `datos/` sale del repo privado. Trabaja con conteos
   y con el origen (página, canal, campaña). Nunca escribas datos personales fuera del repo privado.
 - La analítica web solo ve a quien aceptó cookies (RN de consentimiento): compárala con el ERP, que ve todos los leads,
   y di cuánto se pierde por ese lado antes de sacar conclusiones.

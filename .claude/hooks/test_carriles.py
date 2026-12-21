@@ -112,11 +112,16 @@ class TestCarriles(unittest.TestCase):
 	def test_bash_de_lectura_no_escribe_encubierto(self):
 		for comando in ("sort -o x.txt a", "sort --output=x.txt a", "uniq a x.txt", "find . -fprintf x.txt %p",
 				"find . -fls x.txt", "find . -fprint0 x.txt", "git diff --output=x.txt", "git branch nueva",
+				"sort --out=x.txt a", "sort --outp=x.txt a", "sort --compress-program=sh a", "git diff --outp=x.txt",
+				"git log --out=x.txt", "git branch --set-upstream-to=origin/main", "git branch --unset-upstream",
+				"git branch -u origin/main", "git branch -D main",
 				"cat a >/dev/null/../x"):
 			for agente in ("qa", "agente-nuevo"):
 				with self.subTest(comando=comando, agente=agente):
 					self.assertEqual(correr("Bash", {"command": comando}, agente)[0], 2)
-		for comando in ("sort a", "uniq a", "git branch", "git branch -a", "git diff origin/main", "ls 2>/dev/null"):
+		for comando in ("sort a", "uniq a", "git branch", "git branch -a", "git diff origin/main", "ls 2>/dev/null",
+				"uniq -f 1 a", "uniq -c a", "git branch --list 'feat*'", "git branch --merged main",
+				"git branch --contains abc123", "git branch --show-current", "sort -rn a"):
 			with self.subTest(comando=comando):
 				self.assertEqual(correr("Bash", {"command": comando}, "qa")[0], 0)
 

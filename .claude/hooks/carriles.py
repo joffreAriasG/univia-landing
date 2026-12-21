@@ -80,6 +80,44 @@ def python_permitido(resto: list[str]) -> bool:
 	return any(argumentos[: len(p)] == p for p in PYTHON_PERMITIDO)
 
 
+# git branch solo lista: estas opciones; un nombre suelto solo vale detrás de las que filtran (--list «feat*»…).
+BRANCH_LECTURA = {"-a", "-r", "-v", "-vv", "-l", "--all", "--remotes", "--verbose", "--list", "--show-current",
+	"--no-color", "--merged", "--no-merged", "--contains", "--no-contains", "--points-at"}
+BRANCH_FILTRA = {"-l", "--list", "--merged", "--no-merged", "--contains", "--no-contains", "--points-at"}
+
+
+def git_branch_de_lectura(argumentos: list[str]) -> bool:
+	filtra = False
+	for p in argumentos:
+		if p.startswith("-"):
+			if p not in BRANCH_LECTURA and not p.startswith(("--sort=", "--format=", "--color=")):
+				return False
+			filtra = filtra or p in BRANCH_FILTRA
+		elif not filtra:
+			return False  # git branch <nombre> crea una rama
+	return True
+
+
+def sort_escribe(p: str) -> bool:
+	"""-o archivo, --output y sus abreviaturas, --compress-program (ejecuta) y --files0-from."""
+	if p.startswith("--"):
+		return p.startswith(("--o", "--co", "--fil"))
+	return p.startswith("-") and "o" in p
+
+
+def uniq_escribe(argumentos: list[str]) -> bool:
+	"""uniq ENTRADA SALIDA escribe SALIDA; -f, -s y -w llevan un número que no es archivo."""
+	sueltos, saltar = 0, False
+	for p in argumentos:
+		if saltar:
+			saltar = False
+		elif p in {"-f", "-s", "-w"}:
+			saltar = True
+		elif not p.startswith("-") or p == "-":
+			sueltos += 1
+	return sueltos > 1
+
+
 def motivo_bash_no_lectura(comando: str) -> str | None:
 	"""Devuelve por qué el comando no es de solo lectura, o None si lo es."""
 	if "$(" in comando or "`" in comando:
@@ -109,17 +147,15 @@ def motivo_bash_no_lectura(comando: str) -> str | None:
 		if programa == "git":
 			if not resto or resto[0] not in GIT_LECTURA:
 				return f"git {resto[0] if resto else ''}".strip()
-			if any(p.startswith("--output") for p in resto):
+			if any(p.startswith("--o") for p in resto):  # --output y sus abreviaturas (--out=, --outp=)
 				return "git --output"
-			if resto[0] == "branch" and any(not p.startswith("-") for p in resto[1:]):
-				return "git branch que crea o cambia ramas"
-			if resto[0] == "branch" and any(p in {"-d", "-D", "-m", "-M", "-c", "-C", "--delete", "--move", "--copy"} for p in resto[1:]):
+			if resto[0] == "branch" and not git_branch_de_lectura(resto[1:]):
 				return "git branch que crea o cambia ramas"
 		elif programa == "sort":
-			if any(p == "-o" or p.startswith("--output") or (p.startswith("-") and not p.startswith("--") and "o" in p) for p in resto):
+			if any(sort_escribe(p) for p in resto):
 				return "sort -o"
 		elif programa == "uniq":
-			if len([p for p in resto if not p.startswith("-")]) > 1:
+			if uniq_escribe(resto):
 				return "uniq con archivo de salida"
 		elif programa == "sed":
 			if any(p.startswith("-i") or p == "--in-place" for p in resto):
