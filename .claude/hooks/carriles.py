@@ -4,6 +4,8 @@
 1. Nadie lee ni escribe `.env*` (salvo `.env.example`) por Read, Write o Edit. Por Bash ya lo frena
    `bloquear_secretos.py`.
 2. Cada subagente escribe solo en su carril (por `agent_type`). La sesión principal no tiene carril.
+   Un subagente que no está en CARRILES (uno nuevo, o los de Claude Code como general-purpose) se bloquea por
+   defecto: no escribe y en Bash solo lee, hasta que se le asigne un carril aquí.
    Los documentos viven en el repo privado `../univia-landing-specs` (ADR 0001): el scrum-master, los diseñadores y el
    redactor escriben allí; el dev escribe en el sitio.
 3. El `qa` y el `revisor` no escriben: en Bash solo pasan comandos de lectura y las pruebas del sitio.
@@ -128,7 +130,15 @@ def revisar(evento: dict) -> int:
 	if herramienta in CON_RUTA and ruta and SECRETO.match(os.path.basename(ruta)):
 		return bloquear(f"{os.path.basename(ruta)} tiene secretos: no se lee ni se escribe.")
 
-	if not agente or agente not in CARRILES:
+	if not agente:
+		return 0
+	if agente not in CARRILES:
+		if herramienta in ESCRITURA:
+			return bloquear(f"{agente} no tiene carril: no escribe. Asígnale uno en CARRILES de carriles.py.")
+		if herramienta == "Bash":
+			motivo = motivo_bash_no_lectura(str(entrada.get("command") or ""))
+			if motivo:
+				return bloquear(f"{agente} no tiene carril: en Bash solo lee y corre las pruebas ({motivo}).")
 		return 0
 	permitidos = CARRILES[agente]
 

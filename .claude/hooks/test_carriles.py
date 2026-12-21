@@ -82,6 +82,21 @@ class TestCarriles(unittest.TestCase):
 				self.assertEqual(codigo, 2)
 				self.assertIn("ninguna carpeta", error)
 
+	def test_agente_sin_carril_no_escribe(self):
+		for agente in ("general-purpose", "agente-nuevo"):
+			for ruta in (os.path.join(RAIZ, "index.html"), os.path.join(DOCS, "prd.md")):
+				with self.subTest(agente=agente, ruta=ruta):
+					codigo, error = correr("Write", {"file_path": ruta}, agente)
+					self.assertEqual(codigo, 2)
+					self.assertIn("no tiene carril", error)
+		self.assertEqual(correr("Read", {"file_path": os.path.join(RAIZ, "index.html")}, "agente-nuevo")[0], 0)
+
+	def test_agente_sin_carril_solo_bash_de_lectura(self):
+		self.assertEqual(correr("Bash", {"command": "grep -rn IVA assets"}, "Explore")[0], 0)
+		codigo, error = correr("Bash", {"command": "rm index.html"}, "Explore")
+		self.assertEqual(codigo, 2)
+		self.assertIn("no tiene carril", error)
+
 	def test_sesion_principal_sin_carril(self):
 		self.assertEqual(correr("Write", {"file_path": os.path.join(RAIZ, "CLAUDE.md")})[0], 0)
 

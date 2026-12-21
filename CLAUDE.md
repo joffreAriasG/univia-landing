@@ -44,7 +44,8 @@ Antes de construir algo nuevo usa la skill `revisar-contra-prd`. Para hacer un i
 | `revisor` | revisa el cambio contra RN, privacidad, rendimiento y repo público | nada | sonnet |
 
 El hook `.claude/hooks/carriles.py` hace cumplir la columna «Escribe en» y bloquea `.env*`; al `qa` y al `revisor`
-solo les deja Bash de lectura y pruebas. La sesión principal no tiene carril. Diseño, piezas gráficas y textos se
+solo les deja Bash de lectura y pruebas. Un subagente sin carril (nuevo o de Claude Code) se bloquea igual que el
+`qa`. La sesión principal no tiene carril. Diseño, piezas gráficas y textos se
 **proponen** en el repo privado; el `dev` los aplica cuando Joffre los aprueba.
 
 ## Comandos (desde la raíz del repo)
