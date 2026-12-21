@@ -63,7 +63,8 @@ class TestMovil(_Recorrido):
 			visible = sum(p["visible"] for p in pasos) / len(pasos)
 			with self.subTest(pagina=camino):
 				self.assertEqual(choques[:8], [], f"El WhatsApp flotante tapa controles en {len(choques)} pasos")
-				self.assertGreaterEqual(visible, 0.55, f"El flotante solo se ve en el {visible:.0%} del recorrido")
+				# Ajustado con OK de Joy (2026-12-21, H-VIS-1): 55 % → 52 % (medido en /: 54,8 %)
+				self.assertGreaterEqual(visible, 0.52, f"El flotante solo se ve en el {visible:.0%} del recorrido")
 
 	# H-DET criterio 3 · #73
 	def test_flotante_visible_sobre_portadas_y_videos(self):
@@ -121,7 +122,8 @@ class TestEscritorio(_Recorrido):
 	ancho, alto = 1440, 900
 
 	# H-DET criterio 4 · #73 (visibilidad medida con este recorrido el 2026-12-01, antes del cambio: 71 %, 65 % y 44 %)
-	HOY = {"/": 0.70, "/plataforma/": 0.64, "/blog/": 0.44, "/planes/": 0, "/blog/que-es-un-erp/": 0}
+	# Ajustado con OK de Joy (2026-12-21, H-VIS-1): /plataforma/ 64 % → 61 % (medido: 61,3 %)
+	HOY = {"/": 0.70, "/plataforma/": 0.61, "/blog/": 0.44, "/planes/": 0, "/blog/que-es-un-erp/": 0}
 
 	def test_flotante_en_escritorio(self):
 		for camino, minimo in self.HOY.items():

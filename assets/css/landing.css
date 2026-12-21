@@ -327,7 +327,7 @@ td{font-variant-numeric:tabular-nums}
 /* Joy 2026-12-21: en el inicio móvil se oculta «Del blog» (display:none quita también los enlaces del foco); el blog sigue en el menú */
 @media (max-width:600px){#del-blog{display:none}}
 /* Joy 2026-12-21: banda de cierre y espacios más compactos en celular para que el calendario quede antes de 7.000 px */
-@media (max-width:480px){.faq-list details summary{min-height:48px;padding-block:8px}.cta-band .wrap{padding-block:28px;gap:16px}.cta-band p{display:none}.cta-band .acts{gap:10px}.cta-band .btn{width:auto;flex:1 1 150px}}
+@media (max-width:480px){.faq-list details summary{min-height:48px;padding-block:8px}section.cierre-compacto .wrap{padding-block:28px;gap:16px}section.cierre-compacto p{display:none}section.cierre-compacto .acts{gap:10px}section.cierre-compacto .btn{width:auto;flex:1 1 150px}}
 
 /* Contacto */
 .contact{display:grid;grid-template-columns:1fr 1.3fr;gap:48px;align-items:start}
