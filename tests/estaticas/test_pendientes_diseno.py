@@ -27,7 +27,8 @@ class Plataforma(unittest.TestCase):
 	def test_etiquetas_de_personas_sin_estilo_propio(self):
 		h = html("plataforma/index.html")
 		self.assertNotRegex(h, r"<i[^>]*>[^<]*Próximamente", "Queda una etiqueta «Próximamente»")
-		m = re.search(r'<article class="mod"><h3>Personas</h3>\s*<ul>(.*?)</ul>', h, re.S)
+		# Ajustado con OK de Joy (2026-12-21, H-VIS-4): el h3 de cada módulo lleva su ícono SVG delante del nombre
+		m = re.search(r'<article class="mod"><h3>(?:<svg\b(?:(?!</svg>).)*</svg>)?Personas</h3>\s*<ul>(.*?)</ul>', h, re.S)
 		self.assertIsNotNone(m, "«Personas» debe ser `article.mod` sin nota, como las demás tarjetas")
 		self.assertEqual(re.findall(r"<li>(.*?)</li>", m.group(1), re.S), [f"{x} <i>Next</i>" for x in PERSONAS])
 

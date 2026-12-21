@@ -40,7 +40,8 @@ NO_ENTRAN = re.compile(r"hoteles?\b|hospital|agricultur|\bagro\b|\bong\b|sin fin
 SIN_PROMESAS = re.compile(r"\d|\$|\bd[ií]as?\b|\bsemanas?\b|\bmes(es)?\b|demo day|inmediat|\blist[oa]s?\b|certificad|garantiz|"
 	r"todas las industrias|\by m[aá]s\b", re.I)
 
-ARTICULO_INDUSTRIA = re.compile(r'<article class="mod"><h3>Por industria</h3>.*?</article>', re.S)
+# Ajustado con OK de Joy (2026-12-21, H-VIS-4): el h3 de cada módulo lleva su ícono SVG delante del nombre
+ARTICULO_INDUSTRIA = re.compile(r'<article class="mod"><h3>(?:<svg\b(?:(?!</svg>).)*</svg>)?Por industria</h3>.*?</article>', re.S)
 EMPRESAS_BLOQUE = re.compile(r'<article class="perfil" id="empresas">(.*?)</article>', re.S)
 
 
@@ -203,7 +204,8 @@ class Plataforma(unittest.TestCase):
 	# H-116 criterio 7 · es la sexta y última tarjeta de la rejilla, después de «Datos e integraciones» (no cambia)
 	def test_ultima_de_la_rejilla(self):
 		mods = re.search(r'<div class="mods">(.*?)\n      </div>', html("plataforma/index.html"), re.S).group(1)
-		tarjetas = re.findall(r"<article class=\"mod[^\"]*\"><h3>(.*?)</h3>", mods)
+		# Ajustado con OK de Joy (2026-12-21, H-VIS-4): el h3 de cada módulo lleva su ícono SVG delante del nombre
+		tarjetas = re.findall(r"<article class=\"mod[^\"]*\"><h3>(?:<svg\b(?:(?!</svg>).)*</svg>)?(.*?)</h3>", mods)
 		self.assertEqual(tarjetas, ["Finanzas", "Operaciones", "Comercial", "Personas", "Datos e integraciones", "Por industria"])
 
 	# [H-V5] Cambia (superada H-116 criterio 7) · criterio 7: la línea de #empresas sigue al final de la lista, sin clase y con el texto aprobado
