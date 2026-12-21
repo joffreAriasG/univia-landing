@@ -286,5 +286,60 @@ class TestAgendaEnElFormulario(PruebaConErpSimulado):
 					self.assertGreaterEqual(m["dia_min"], 44, "Hay días de la agenda de menos de 44 px")
 
 
+# --- Mejoras visuales · H-VIS-4 (criterios 4.1, 4.3 y 4.6): lo que solo se mide en pantalla ---
+# Luminancia del fondo y color de la sigla de cada portada, con su categoría
+PORTADAS = """() => [...document.querySelectorAll('.cover, .pcover')].map(c => {
+	const cat = [...c.classList].find(x => x.startsWith('cover--'));
+	const rgb = s => s.match(/[\\d.]+/g).slice(0, 3).map(Number);
+	return {cat: cat ? cat.slice(7) : null, fondo: rgb(getComputedStyle(c).backgroundColor),
+		sigla: rgb(getComputedStyle(c.querySelector('b') || c).color)}; })"""
+
+
+class TestPortadasPorCategoria(PruebaEnNavegador):
+	ancho, alto = 1440, 900
+
+	# RN-2 · H-VIS-4 criterio 4.1: grafito solo en Transformación digital y Finanzas; sigla lima solo sobre grafito
+	def test_fondo_y_sigla_segun_categoria(self):
+		for camino in ("/blog/", "/", "/blog/que-es-el-ats/"):
+			portadas = self.abrir(camino).evaluate(PORTADAS)
+			self.assertTrue(portadas, camino)
+			for n, p in enumerate(portadas):
+				with self.subTest(pagina=camino, portada=n, categoria=p["cat"]):
+					self.assertIsNotNone(p["cat"], "La portada no declara su categoría")
+					oscura = p["cat"] in ("digital", "finanzas")
+					self.assertEqual(sum(p["fondo"]) / 3 < 80, oscura, f"Fondo {p['fondo']}")
+					self.assertEqual(p["sigla"] == [245, 255, 134], oscura, f"Sigla {p['sigla']}")
+
+
+class TestPortadaHorizontalEnCelular(PruebaEnNavegador):
+	ancho, alto = 375, 812
+
+	# RN-2 · H-VIS-4 criterio 4.3: miniatura de ~96 px junto al título
+	def test_miniatura_a_la_izquierda(self):
+		p = self.abrir("/blog/")
+		medidas = p.evaluate("""() => [...document.querySelectorAll('.card.post')].map(c => {
+			const m = c.querySelector('.cover').getBoundingClientRect(), t = c.querySelector('h2, h3').getBoundingClientRect();
+			return {ancho: m.width, derecha: m.right, titulo: t.left}; })""")
+		self.assertEqual(len(medidas), 6)
+		for n, m in enumerate(medidas):
+			with self.subTest(tarjeta=n):
+				self.assertTrue(80 <= m["ancho"] <= 112, f"La miniatura mide {m['ancho']:.0f} px")
+				self.assertGreaterEqual(m["titulo"], m["derecha"], "El título no queda al lado de la miniatura")
+
+
+class TestVisualDeNosotros(PruebaEnNavegador):
+	ancho, alto = 1440, 900
+
+	# RN-2 · H-VIS-4 criterio 4.6: columna derecha en escritorio, oculta en celular (no baja los botones)
+	def test_columna_derecha_solo_en_escritorio(self):
+		p = self.abrir("/nosotros/")
+		visual = p.locator(".page-intro svg[aria-hidden=true][viewBox='0 0 480 400']")
+		self.assertEqual(visual.count(), 1, "No está la composición de marca en el intro")
+		self.assertTrue(visual.is_visible())
+		self.assertGreaterEqual(visual.bounding_box()["x"], p.locator(".page-intro .lead").bounding_box()["x"]
+			+ p.locator(".page-intro .lead").bounding_box()["width"])
+		p.set_viewport_size({"width": 375, "height": 812})
+		self.assertFalse(visual.is_visible(), "En celular la composición no se muestra")
+
 if __name__ == "__main__":
 	unittest.main()
