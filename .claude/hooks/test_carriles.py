@@ -66,6 +66,13 @@ class TestCarriles(unittest.TestCase):
 				self.assertEqual(codigo, 2)
 				self.assertIn("disenador-grafico no escribe en", error)
 
+	def test_analista_auditor_e_investigador_solo_su_carpeta(self):
+		for agente, carpeta in (("analista-conversion", "analitica"), ("auditor-rendimiento", "auditoria"), ("investigador-mercado", "mercado")):
+			with self.subTest(agente=agente):
+				self.assertEqual(correr("Write", {"file_path": os.path.join(DOCS, carpeta, "2026-12-21-informe.md")}, agente)[0], 0)
+				for ruta in (os.path.join(RAIZ, "index.html"), os.path.join(RAIZ, "seguimiento.js"), os.path.join(DOCS, "prd.md")):
+					self.assertEqual(correr("Write", {"file_path": ruta}, agente)[0], 2)
+
 	def test_redactor_textos_y_blog_pero_no_logica(self):
 		self.assertEqual(correr("Write", {"file_path": os.path.join(DOCS, "textos", "one.md")}, "redactor")[0], 0)
 		self.assertEqual(correr("Edit", {"file_path": os.path.join(RAIZ, "blog", "que-es-el-ats", "index.html")}, "redactor")[0], 0)
