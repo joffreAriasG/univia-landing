@@ -64,7 +64,10 @@ class TestMovil(_Recorrido):
 			with self.subTest(pagina=camino):
 				self.assertEqual(choques[:8], [], f"El WhatsApp flotante tapa controles en {len(choques)} pasos")
 				# Ajustado con OK de Joy (2026-12-21, H-VIS-1): 55 % → 52 % (medido en /: 54,8 %)
-				self.assertGreaterEqual(visible, 0.52, f"El flotante solo se ve en el {visible:.0%} del recorrido")
+				# Ajustado con OK de Joy (2026-12-21, H-VIS-4): /blog/ 52 % → 33 % (medido: 33,5 %). Con la tarjeta horizontal
+				# (criterio 4.3) las portadas grandes pasan a miniatura y los títulos ocupan el lugar del flotante.
+				minimo = 0.33 if camino == "/blog/" else 0.52
+				self.assertGreaterEqual(visible, minimo, f"El flotante solo se ve en el {visible:.0%} del recorrido")
 
 	# H-DET criterio 3 · #73
 	def test_flotante_visible_sobre_portadas_y_videos(self):

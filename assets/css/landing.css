@@ -321,8 +321,17 @@ td{font-variant-numeric:tabular-nums}
 .posts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
 .posts a{display:grid;gap:10px;text-decoration:none;min-width:0}
 .posts a:hover strong{text-decoration:underline}
-.pcover{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;border-radius:var(--r);background:var(--band);color:var(--accent);font:700 clamp(2.4rem,6vw,3.6rem) var(--f-display);letter-spacing:-.04em}
-.pcover.alt{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.pcover{display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:var(--r);background:var(--cover-bg);border:1px solid var(--cover-borde,transparent)}
+.pcover::before{content:"";position:absolute;inset:0;background:var(--cover-linea);
+  -webkit-mask:var(--cover-motivo) right center/auto 100% no-repeat;mask:var(--cover-motivo) right center/auto 100% no-repeat}
+.pcover b{position:relative;font:700 clamp(2.4rem,6vw,3.6rem) var(--f-display);letter-spacing:-.04em;color:var(--cover-sigla)}
+.cover--digital,.cover--finanzas{--cover-bg:var(--band);--cover-sigla:var(--accent);--cover-linea:#3a3a37}
+.cover--sri,.cover--facturacion,.cover--inventario{--cover-bg:var(--surface);--cover-sigla:var(--ink);--cover-linea:var(--line);--cover-borde:var(--line)}
+.cover--digital{--cover-motivo:url("../img/portadas/digital.svg")}
+.cover--finanzas{--cover-motivo:url("../img/portadas/finanzas.svg")}
+.cover--sri{--cover-motivo:url("../img/portadas/sri.svg")}
+.cover--facturacion{--cover-motivo:url("../img/portadas/facturacion.svg")}
+.cover--inventario{--cover-motivo:url("../img/portadas/inventario.svg")}
 .ptag{font:600 .72rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .posts strong{font-size:1.12rem;font-weight:600;line-height:1.3}
 @media (max-width:900px){.posts{grid-template-columns:1fr 1fr}.posts li:last-child{grid-column:span 2}}
@@ -377,6 +386,9 @@ form.lead{padding:28px;border:1px solid var(--line);border-radius:18px;backgroun
 .page-intro h1{font-size:clamp(2.3rem,5.4vw,4rem);font-weight:700;margin:12px 0 16px;max-width:18em}
 .page-intro .lead{max-width:40em}
 .page-intro .ctas{margin-top:24px;display:flex;flex-wrap:wrap;gap:12px}
+/* H-VIS-4: composición de marca de Nosotros, solo en escritorio */
+.con-visual .nos-visual{display:none}
+@media (min-width:1000px){.con-visual > .wrap{display:grid;grid-template-columns:1fr minmax(0,440px);gap:40px;align-items:center}.con-visual .nos-visual{display:block;width:100%;height:auto}}
 .crumbs-mini{font-size:.85rem;color:var(--muted);margin-bottom:22px}
 .ps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .ps li{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
@@ -387,7 +399,8 @@ form.lead{padding:28px;border:1px solid var(--line);border-radius:18px;backgroun
 .ps li > div + div p{font-weight:500}
 .mods{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .mod{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;min-width:0}
-.mod h3{font-size:1.2rem;margin-bottom:12px}
+.mod h3{display:flex;align-items:center;gap:10px;font-size:1.2rem;margin-bottom:12px}
+.mod-ic{width:24px;height:24px;flex:none}
 .mod ul{list-style:none;margin:0;padding:0}
 .mod li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:.95rem}
 .mod i{font-style:normal;flex:none;font-size:.78rem;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.1em .7em;align-self:center}
@@ -532,6 +545,9 @@ main:focus{outline:none}
 .cta-band .wrap{padding-block:64px;display:grid;grid-template-columns:1.4fr auto;gap:32px;align-items:center}
 .cta-band h2{font-size:clamp(1.6rem,3vw,2.3rem);font-weight:500}
 .cta-band p{opacity:.85;margin-top:10px}
+.cta-band{position:relative;isolation:isolate}
+.cta-band::before{content:"";position:absolute;inset:0 0 0 55%;z-index:-1;background:url("../img/patron-curvas.svg") 0 0/160px 160px repeat}
+@media (max-width:760px){.cta-band::before{display:none}}
 .cta-band .acts{display:flex;flex-wrap:wrap;gap:12px}
 .cta-band .btn-primary{background:var(--accent);color:#262626}
 .cta-band .btn-ghost{border-color:var(--band-fg);color:var(--band-fg)}
