@@ -55,7 +55,9 @@ class TestBlogDespuesDeContacto(unittest.TestCase):
 
 	def test_orden(self):
 		texto = pagina("/")
-		self.assertLess(texto.index('id="contacto"'), texto.index('id="del-blog"'))
+		# Ajustado con OK de Joy (2026-12-21, H-VIS-1 criterio 1.1): ahora #del-blog va antes de #preguntas y #contacto al final
+		self.assertLess(texto.index('id="del-blog"'), texto.index('id="preguntas"'))
+		self.assertLess(texto.index('id="preguntas"'), texto.index('id="contacto"'))
 		self.assertNotRegex(texto, r"#del-blog\{[^}]*order:", "El blog se reordena con CSS")
 		self.assertNotIn("main#inicio{display:flex", texto)
 

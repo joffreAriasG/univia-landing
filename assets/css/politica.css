@@ -12,3 +12,12 @@
 .legal .resumen{border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .legal mark.falta{background:var(--danger,#b3261e);color:#fff;padding:0 .3em}
 .legal a{color:inherit}
+/* Índice (H-VIS-1 · 1.7): mismo componente que `.toc-mobile` de los artículos, siempre visible y plegado */
+.toc-mobile{display:block;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:4px 16px}
+.toc-mobile summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px;color:var(--ink)}
+.toc-mobile ol{margin:0 0 12px;padding-left:1.2em;color:var(--muted)}
+.toc-mobile li{padding:5px 0}
+.toc-mobile a{display:inline-block;min-height:24px}
+
+/* A3: a >=1000 px el índice se ve abierto sin JS */
+@media (min-width:1000px){.toc-mobile::details-content{content-visibility:visible;display:block}.toc-mobile summary{pointer-events:none;cursor:default}}

@@ -188,7 +188,9 @@ class TestReescribe(CopiaDelSitio):
 		# [H-108] 16 wa.me del blog + 7 .js-wa = 23; 8 pies + 2 de la política + 3 #wa-val + 3 #foot-contact = 16;
 		# 2 JSON-LD. Total 41 (H-106 eran 28: [16, 10, 2]).
 		# [H-NOS] /nosotros/ suma 4 wa.me, 2 a la vista (#wa-val, #foot-contact) y ningún JSON-LD: [27, 18, 2], total 47.
-		self.assertEqual(list(conteo.values()), [27, 18, 2], "El sitio de partida no tiene las copias que describe H-108")
+		# [H-VIS-1] la banda de cierre suma un .js-wa en inicio, planes y plataforma: [30, 18, 2], total 50.
+		# Ajustado con OK de Joy (2026-12-21, H-VIS-1).
+		self.assertEqual(list(conteo.values()), [30, 18, 2], "El sitio de partida no tiene las copias que describe H-108")
 
 		self.sincronizar()
 

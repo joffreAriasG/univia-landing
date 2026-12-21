@@ -56,7 +56,7 @@ class TestTarjeta(PruebaEnNavegador):
 						self.assertIn(t["lineasCosto"], (1, 2), "La línea de activación ocupa más de dos renglones")  # diseño: One puede partirse
 						self.assertEqual(t["lineasDatos"], [1, 1], "A 1440 px alguna línea de la lista se parte en dos")
 
-	# H-78 criterio 10 (parte revisable por máquina) · el $0,00 va en un bloque oscuro y no le gana al precio mensual
+	# H-78 criterio 10 (parte revisable por máquina) · el $0,00 va en un bloque claro (H-VIS-2 M3) y no le gana al precio mensual
 	def test_cero_destaca_sin_competir_con_el_precio(self):
 		for camino in ("/", "/planes/"):
 			self.abrir(camino)
@@ -65,7 +65,7 @@ class TestTarjeta(PruebaEnNavegador):
 				with self.subTest(pagina=camino, plan=t["id"]):
 					self.assertIsNotNone(t["tamCero"], "No hay un elemento con «$0,00» en la tarjeta")
 					self.assertLess(t["tamCero"], t["tamMonto"], "El $0,00 es más grande que el precio mensual")
-					self.assertLess(luminancia(t["fondoCero"]), 90, f"El bloque del $0,00 no es oscuro: {t['fondoCero']}")
+					self.assertGreater(luminancia(t["fondoCero"]), 90, f"El bloque del $0,00 no es claro: {t['fondoCero']}")
 
 
 class TestFranjaMovil(PruebaEnNavegador):

@@ -17,7 +17,8 @@ from tests.estaticas import sitio
 
 # Cuántos `.js-wa` tiene cada página: «Escríbenos por WhatsApp» (solo inicio), «Abrir chat» y el flotante.
 # [H-NOS] suma /nosotros/: intro, banda, tarjeta de contacto («Abrir chat») y flotante (4)
-PAGINAS = {"/": 3, "/planes/": 2, "/plataforma/": 2, "/nosotros/": 4}
+# Ajustado con OK de Joy (2026-12-21, H-VIS-1): inicio 4, planes 3, plataforma 3
+PAGINAS = {"/": 4, "/planes/": 3, "/plataforma/": 3, "/nosotros/": 4}
 ETIQUETA_A = re.compile(r"<a\b[^>]*>", re.S)
 CLASE = re.compile(r'\bclass="([^"]*)"')
 HREF = re.compile(r'\bhref="([^"]*)"')

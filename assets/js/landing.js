@@ -70,25 +70,28 @@
         var co=el('p','costo','Activación: '),cv=el('span','nw',usd(p.activacion)+' + IVA');
         cv.appendChild(asterisco());co.appendChild(cv);co.appendChild(document.createTextNode(', '));co.appendChild(el('span','nw','pago único'));ar.appendChild(co);
         c.appendChild(ar);
+        /* H-VIS-2 · M4: lo que sigue a la activación va en `.cola` para que las filas de arriba se alineen entre tarjetas (en celular, `display:contents`) */
+        var cola=el('div','cola');
         var dl=el('ul','datos');
         [p.usuarios+' usuarios · 1 empresa (RUC)',p.horasActivacion+' h de activación']
           .forEach(function(d){dl.appendChild(el('li',null,d));});
-        c.appendChild(dl);
+        cola.appendChild(dl);
         var ul=el('ul');
         if(p.hereda)ul.appendChild(el('li','inherit',p.hereda));
         p.modulos.forEach(function(m){ul.appendChild(el('li',null,m));});
-        c.appendChild(ul);
+        cola.appendChild(ul);
         if(p.industrias){
-          c.appendChild(el('p','grupo-titulo','Módulos por industria incluidos'));
+          cola.appendChild(el('p','grupo-titulo','Módulos por industria incluidos'));
           var ui=el('ul','industrias');
           p.industrias.forEach(function(m){ui.appendChild(el('li',null,m));});
-          c.appendChild(ui);
-          c.appendChild(el('p','industrias-cierre','¿Tu sector es otro? Lo revisamos en la demo.'));
+          cola.appendChild(ui);
+          cola.appendChild(el('p','industrias-cierre','¿Tu sector es otro? Lo revisamos en la demo.'));
         }
         var b=el('a','btn '+(p.destacado?'btn-primary':'btn-ghost'),'Quiero '+p.nombre.replace('Univia ',''));
         b.href='#agenda';
-        b.addEventListener('click',function(){var s=document.getElementById('f-plan');s.value=p.nombre;});
-        c.appendChild(b);
+        b.addEventListener('click',function(){var s=document.getElementById('f-plan');s.value=p.nombre;s.dispatchEvent(new Event('change',{bubbles:true}));});
+        cola.appendChild(b);
+        c.appendChild(cola);
         wrap.appendChild(c);
       });
     }

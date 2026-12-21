@@ -19,7 +19,8 @@ from tests.navegador.servidor import PruebaEnNavegador
 
 # Cuántos `.js-wa` tiene cada página (como en test_whatsapp.py de H-100).
 # [H-NOS] suma /nosotros/: intro, banda, tarjeta de contacto y flotante (4)
-PAGINAS = {"/": 3, "/planes/": 2, "/plataforma/": 2, "/nosotros/": 4}
+# Ajustado con OK de Joy (2026-12-21, H-VIS-1): inicio 4, planes 3, plataforma 3
+PAGINAS = {"/": 4, "/planes/": 3, "/plataforma/": 3, "/nosotros/": 4}
 SALUDO = re.compile(r"var saludo='([^']*)';")
 
 DATOS = """() => ({
