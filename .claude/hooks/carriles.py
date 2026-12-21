@@ -4,7 +4,7 @@
 1. Nadie lee ni escribe `.env*` (salvo `.env.example`) por Read, Write o Edit. Por Bash ya lo frena
    `bloquear_secretos.py`.
 2. Cada subagente escribe solo en su carril (por `agent_type`). La sesión principal no tiene carril.
-   Los documentos viven en el repo privado `../univia-landing-specs` (ADR 0001): el scrum-master, el diseñador y el
+   Los documentos viven en el repo privado `../univia-landing-specs` (ADR 0001): el scrum-master, los diseñadores y el
    redactor escriben allí; el dev escribe en el sitio.
 3. El `qa` y el `revisor` no escriben: en Bash solo pasan comandos de lectura y las pruebas del sitio.
 
@@ -26,6 +26,7 @@ DOCS = "../univia-landing-specs/specs/"
 CARRILES = {
 	"scrum-master": [DOCS + "spec/historias/"],
 	"disenador": [DOCS + "diseno/"],
+	"disenador-grafico": [DOCS + "grafico/"],
 	"redactor": [DOCS + "textos/", "blog/"],
 	"dev": ["tests/", "assets/", "scripts/", "seguimiento.js", "*.html"],
 	"qa": [],

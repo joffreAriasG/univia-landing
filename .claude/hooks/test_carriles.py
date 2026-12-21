@@ -56,6 +56,16 @@ class TestCarriles(unittest.TestCase):
 		self.assertEqual(correr("Write", {"file_path": os.path.join(DOCS, "diseno", "planes.md")}, "disenador")[0], 0)
 		self.assertEqual(correr("Edit", {"file_path": os.path.join(RAIZ, "assets", "css", "landing.css")}, "disenador")[0], 2)
 
+	def test_disenador_grafico_solo_propone_piezas(self):
+		for ruta in ("propuesta-iconos.md", os.path.join("piezas", "icono-sri.svg"), os.path.join("piezas", "og-inicio.png")):
+			with self.subTest(ruta=ruta):
+				self.assertEqual(correr("Write", {"file_path": os.path.join(DOCS, "grafico", ruta)}, "disenador-grafico")[0], 0)
+		for ruta in (os.path.join(RAIZ, "assets", "css", "landing.css"), os.path.join(RAIZ, "index.html"), os.path.join(DOCS, "marca", "PERFIL_MARCA.md"), os.path.join(DOCS, "diseno", "planes.md")):
+			with self.subTest(ruta=ruta):
+				codigo, error = correr("Write", {"file_path": ruta}, "disenador-grafico")
+				self.assertEqual(codigo, 2)
+				self.assertIn("disenador-grafico no escribe en", error)
+
 	def test_redactor_textos_y_blog_pero_no_logica(self):
 		self.assertEqual(correr("Write", {"file_path": os.path.join(DOCS, "textos", "one.md")}, "redactor")[0], 0)
 		self.assertEqual(correr("Edit", {"file_path": os.path.join(RAIZ, "blog", "que-es-el-ats", "index.html")}, "redactor")[0], 0)
