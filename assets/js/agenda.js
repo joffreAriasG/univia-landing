@@ -152,6 +152,7 @@ var BLOQUEADOS = [
     caja.appendChild(el('span', 'ag-paso', 'Paso 1 de 2'));
     caja.appendChild(el('h3', 'ag-tit', 'Elige el día y la hora de tu demo'));
     caja.appendChild(el('p', 'ag-nota', erp ? 'Horario de Ecuador. Solo ves los horarios libres: al enviar tus datos, el tuyo queda reservado.' : 'Horario de Ecuador. Te confirmamos la cita por WhatsApp o correo.'));
+    var lp = lineaPlan(); if (lp) caja.appendChild(lp);
 
     var ini = Date.UTC(anio, mes, 1), fin = Date.UTC(anio, mes + 1, 0);
     var cab = el('div', 'ag-cab');
@@ -188,8 +189,33 @@ var BLOQUEADOS = [
       });
       caja.appendChild(hs);
     }
-    caja.appendChild(boton('btn btn-primary ag-sin', 'Prefiero que me contacten para coordinar', function () { listo = true; sinFecha = true; diaSel = horaSel = null; pinta(); foco(); }));
+    caja.appendChild(boton('btn btn-ghost ag-sin', 'Prefiero que me contacten para coordinar', function () { listo = true; sinFecha = true; diaSel = horaSel = null; pinta(); foco(); }));
   }
+
+  // H-VIS-2 (M5.2): «Demo de Univia <Plan> · cambiar», leída de #f-plan (el plan sigue viajando en el lead)
+  function planElegido() {
+    var s = document.getElementById('f-plan');
+    return s && /^Univia /.test(s.value) ? s.value : '';
+  }
+
+  function lineaPlan() {
+    var plan = planElegido();
+    if (!plan) return null;
+    var p = el('p', 'ag-plan', 'Demo de ' + plan + ' ·');
+    p.appendChild(boton('ag-cambiar', 'cambiar', function () {
+      var s = document.getElementById('f-plan');
+      s.value = s.options[0].value; // «Aún no lo sé»
+      pinta();
+      var planes = document.getElementById('planes');
+      if (planes) planes.scrollIntoView({ block: 'start' });
+    }));
+    return p;
+  }
+
+  (function () {
+    var s = document.getElementById('f-plan');
+    if (s) s.addEventListener('change', function () { if (!listo && caja.querySelector('.ag-grid')) pinta(); });
+  })();
 
   function resumen() {
     caja.appendChild(el('span', 'ag-paso', 'Paso 2 de 2'));
