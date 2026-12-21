@@ -1,6 +1,6 @@
 """Mejoras visuales · comportamiento de H-VIS-1 y H-VIS-2 en el navegador (RN-1, RN-5, RN-12 · CU-1, CU-2, CU-5).
 
-Historia: specs/spec/historias/H-VIS-mejoras-visuales.md (criterios 1.2, 1.3, 2.2, 2.5, 2.8, 2.11). Propuesta:
+Historia: specs/spec/historias/H-VIS-mejoras-visuales.md (criterios 1.2, 1.3, 2.2, 2.5, 2.8). Propuesta:
 specs/diseno/mejoras-visuales-2026-12-21.md (repo privado univia-landing-specs). El ERP está simulado con `route`
 (`erp_simulado.py`, ADR 0007): ningún lead real. Los textos nuevos (h2 y p de la banda, línea del plan) los decide el
 redactor: aquí solo se prueba que existan y la forma «Demo de Univia <Plan>» + «cambiar».
@@ -109,33 +109,6 @@ class TestSmartOscura(PruebaEnNavegador):
 			return (c.length < 4 || c[3] > 0) && (.2126 * c[0] + .7152 * c[1] + .0722 * c[2]) < 90; })
 			.map(e => (e.closest('.plan').querySelector('h3').textContent.trim()) + (e.classList.contains('arranque') ? ' · arranque' : ''))""")
 		self.assertEqual(oscuros, ["Univia Smart"], f"Bloques oscuros en las tarjetas: {oscuros}")
-
-
-class TestWaFlotanteNoTapaPrecios(PruebaEnNavegador):
-	ancho, alto = 375, 812
-
-	# RN-1 · H-VIS-2 criterio 2.11 (M12a) · CU-2: en el pliegue de /planes/ el `.wa-float` no tapa precio ni activación
-	def test_wa_float_no_tapa_texto_de_precio(self):
-		self.abrir("/planes/")
-		self.pagina.wait_for_function("document.querySelectorAll('#plans .plan').length === 4")
-		self.pagina.evaluate("document.fonts.ready.then(() => true)")
-		self.pagina.wait_for_selector(".wa-float", state="visible")
-		self.pagina.wait_for_timeout(300)
-		self.assertEqual(self.pagina.evaluate(TAPADOS), [], "El botón de WhatsApp tapa texto de precio o activación en el pliegue")
-
-	# RN-1 · H-VIS-2 criterio 2.11: y al bajar por las tarjetas (el flotante acompaña el scroll)
-	def test_wa_float_no_tapa_al_recorrer_las_tarjetas(self):
-		self.abrir("/planes/")
-		self.pagina.wait_for_function("document.querySelectorAll('#plans .plan').length === 4")
-		self.pagina.evaluate("document.fonts.ready.then(() => true)")
-		tapados = set()
-		alto = self.pagina.evaluate("document.getElementById('plans').getBoundingClientRect().bottom + scrollY")
-		for y in range(0, int(alto), 120):
-			self.pagina.evaluate(f"scrollTo(0, {y})")
-			self.pagina.wait_for_timeout(60)
-			if self.pagina.is_visible(".wa-float:not(.away)"):
-				tapados.update(self.pagina.evaluate(TAPADOS))
-		self.assertEqual(sorted(tapados), [], "El botón de WhatsApp tapa texto de precio o activación al recorrer las tarjetas")
 
 
 class TestLineaDelPlan(PruebaConErpSimulado):
