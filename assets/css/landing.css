@@ -104,7 +104,8 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background
 .hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
 .hero .chips{display:flex;flex-wrap:wrap;gap:4px 0;margin-top:28px;padding:0;list-style:none}
 .hero .chips li{font:500 .85rem var(--f-body);color:var(--muted)}
-.hero .chips li + li::before{content:"·";margin:0 .6em}
+.hero .chips li::after{content:"·";margin:0 .6em}
+.hero .chips li:last-child::after{content:none}
 @media (max-width:900px){.hero-grid{grid-template-columns:1fr;gap:40px}.hero{padding-block:48px}}
 @media (max-width:480px){.hero{padding-block:32px 40px}.hero .ctas .btn{width:100%}.hero .lead{font-size:1.05rem}}
 
@@ -216,6 +217,8 @@ section.block#como{background:var(--surface)}
 .plan.featured .arranque .rayo{color:#262626;text-shadow:none}
 .plan.featured ul{border-top-color:#3a3a37}
 .plan.featured li::before{background:#e9e5dc}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .plan.featured{background:#111;border:2px solid var(--accent)}}
+:root[data-theme="dark"] .plan.featured{background:#111;border:2px solid var(--accent)}
 .plan.featured .grupo-titulo{border-top-color:#3a3a37}
 .plan.featured .industrias-cierre{color:#bfbfbd}
 .plan.featured .btn,.plan.featured .btn-primary{background:var(--accent);color:#262626;border-color:var(--accent)}
@@ -327,7 +330,7 @@ td{font-variant-numeric:tabular-nums}
 /* Joy 2026-12-21: en el inicio móvil se oculta «Del blog» (display:none quita también los enlaces del foco); el blog sigue en el menú */
 @media (max-width:600px){#del-blog{display:none}}
 /* Joy 2026-12-21: banda de cierre y espacios más compactos en celular para que el calendario quede antes de 7.000 px */
-@media (max-width:480px){.faq-list details summary{min-height:48px;padding-block:8px}section.cierre-compacto .wrap{padding-block:28px;gap:16px}section.cierre-compacto p{display:none}section.cierre-compacto .acts{gap:10px}section.cierre-compacto .btn{width:auto;flex:1 1 150px}}
+@media (max-width:480px){.faq-list details summary{min-height:48px;padding-block:8px}section.cierre-compacto .wrap{padding-block:20px;gap:10px}section.cierre-compacto p{display:none}section.cierre-compacto .acts{flex-direction:column;align-items:stretch;gap:10px}section.cierre-compacto .btn{width:100%;min-height:44px;white-space:nowrap}}
 
 /* Contacto */
 .contact{display:grid;grid-template-columns:1fr 1.3fr;gap:48px;align-items:start}

@@ -18,3 +18,6 @@
 .toc-mobile ol{margin:0 0 12px;padding-left:1.2em;color:var(--muted)}
 .toc-mobile li{padding:5px 0}
 .toc-mobile a{display:inline-block;min-height:24px}
+
+/* A3: a >=1000 px el índice se ve abierto sin JS */
+@media (min-width:1000px){.toc-mobile::details-content{content-visibility:visible;display:block}.toc-mobile summary{pointer-events:none;cursor:default}}

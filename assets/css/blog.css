@@ -53,9 +53,9 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background
 .nav .logo{display:block;padding:4px 0}
 .nav .logo .brand{height:52px}
 .nav > ul{display:flex;gap:6px;list-style:none;margin:0;padding:0;font-weight:500;font-size:.95rem}
-.nav > ul a{display:block;padding:.5em .95em;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);text-decoration:none;white-space:nowrap;transition:border-color .15s,box-shadow .15s}
-.nav > ul a:hover{border-color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.1)}
-.nav > ul a[aria-current]{background:var(--accent);color:#262626;border-color:#262626}
+.nav > ul a{display:block;padding:.5em .95em;border:0;border-radius:999px;color:var(--ink);text-decoration:none;white-space:nowrap;transition:background-color .15s,box-shadow .15s}
+.nav > ul a:hover{background:var(--surface);box-shadow:inset 0 0 0 1px var(--ink)}
+.nav > ul a[aria-current]{background:var(--accent);color:#262626;box-shadow:inset 0 0 0 1px #262626}
 @media (max-width:1439px){.nav > ul{gap:4px;font-size:.88rem}.nav > ul a{padding:.45em .75em}}
 @media (max-width:1100px){.nav > ul{font-size:.85rem}.nav > ul a{padding:.45em .7em}}
 .nav-right{display:flex;align-items:center;gap:10px;flex:none}
