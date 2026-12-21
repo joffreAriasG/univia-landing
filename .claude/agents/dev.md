@@ -1,6 +1,6 @@
 ---
 name: dev
-description: Implementa una historia aprobada del sitio de Univia Tech (../univia-landing-specs/specs/spec/historias/). Primero escribe solo la prueba en rojo y se detiene; el cambio va en una segunda llamada, cuando Joffre aprobó la prueba. Aplica las propuestas aprobadas del diseñador y del redactor. Úsalo dentro de la skill prueba-roja-primero, después del scrum-master. No decide diseño, textos ni arquitectura.
+description: Implementa una historia aprobada del sitio de Univia Tech (../univia-landing-specs/specs/spec/historias/). Primero escribe solo la prueba en rojo y se detiene; el cambio va en una segunda llamada, cuando Joffre aprobó la prueba. Aplica las propuestas aprobadas del diseñador, del diseñador gráfico (piezas en specs/grafico/) y del redactor. Úsalo dentro de la skill prueba-roja-primero, después del scrum-master. No decide diseño, textos ni arquitectura.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 ---

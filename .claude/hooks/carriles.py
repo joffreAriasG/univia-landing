@@ -4,7 +4,9 @@
 1. Nadie lee ni escribe `.env*` (salvo `.env.example`) por Read, Write o Edit. Por Bash ya lo frena
    `bloquear_secretos.py`.
 2. Cada subagente escribe solo en su carril (por `agent_type`). La sesión principal no tiene carril.
-   Los documentos viven en el repo privado `../univia-landing-specs` (ADR 0001): el scrum-master, el diseñador y el
+   Un subagente que no está en CARRILES (uno nuevo, o los de Claude Code como general-purpose) se bloquea por
+   defecto: no escribe y en Bash solo lee, hasta que se le asigne un carril aquí.
+   Los documentos viven en el repo privado `../univia-landing-specs` (ADR 0001): el scrum-master, los diseñadores y el
    redactor escriben allí; el dev escribe en el sitio.
 3. El `qa` y el `revisor` no escriben: en Bash solo pasan comandos de lectura y las pruebas del sitio.
 
@@ -26,6 +28,10 @@ DOCS = "../univia-landing-specs/specs/"
 CARRILES = {
 	"scrum-master": [DOCS + "spec/historias/"],
 	"disenador": [DOCS + "diseno/"],
+	"disenador-grafico": [DOCS + "grafico/"],
+	"analista-conversion": [DOCS + "analitica/"],
+	"auditor-rendimiento": [DOCS + "auditoria/"],
+	"investigador-mercado": [DOCS + "mercado/"],
 	"redactor": [DOCS + "textos/", "blog/"],
 	"dev": ["tests/", "assets/", "scripts/", "seguimiento.js", "*.html"],
 	"qa": [],
@@ -43,7 +49,7 @@ GIT_LECTURA = {"diff", "log", "show", "status", "blame", "rev-parse", "branch"}
 PYTHON = {"python", "python3", "py"}
 # Lo único que corre Python para qa y revisor: la revisión del sitio y las pruebas.
 PYTHON_PERMITIDO = (["scripts/verificar_sitio.py"], ["-m", "unittest"], ["-m", "pytest"])
-REDIRECCION_INOCUA = re.compile(r"\d?>&\d|\d?>\s*/dev/null")
+REDIRECCION_INOCUA = re.compile(r"\d?>&\d|\d?>\s*/dev/null(?=\s|$|[;&|])")
 
 
 def bloquear(mensaje: str) -> int:
@@ -72,6 +78,44 @@ def en_carril(relativa: str, patrones: list[str]) -> bool:
 def python_permitido(resto: list[str]) -> bool:
 	argumentos = resto[1:] if resto[:1] == ["-3"] else resto  # py -3 …
 	return any(argumentos[: len(p)] == p for p in PYTHON_PERMITIDO)
+
+
+# git branch solo lista: estas opciones; un nombre suelto solo vale detrás de las que filtran (--list «feat*»…).
+BRANCH_LECTURA = {"-a", "-r", "-v", "-vv", "-l", "--all", "--remotes", "--verbose", "--list", "--show-current",
+	"--no-color", "--merged", "--no-merged", "--contains", "--no-contains", "--points-at"}
+BRANCH_FILTRA = {"-l", "--list", "--merged", "--no-merged", "--contains", "--no-contains", "--points-at"}
+
+
+def git_branch_de_lectura(argumentos: list[str]) -> bool:
+	filtra = False
+	for p in argumentos:
+		if p.startswith("-"):
+			if p not in BRANCH_LECTURA and not p.startswith(("--sort=", "--format=", "--color=")):
+				return False
+			filtra = filtra or p in BRANCH_FILTRA
+		elif not filtra:
+			return False  # git branch <nombre> crea una rama
+	return True
+
+
+def sort_escribe(p: str) -> bool:
+	"""-o archivo, --output y sus abreviaturas, --compress-program (ejecuta) y --files0-from."""
+	if p.startswith("--"):
+		return p.startswith(("--o", "--co", "--fil"))
+	return p.startswith("-") and "o" in p
+
+
+def uniq_escribe(argumentos: list[str]) -> bool:
+	"""uniq ENTRADA SALIDA escribe SALIDA; -f, -s y -w llevan un número que no es archivo."""
+	sueltos, saltar = 0, False
+	for p in argumentos:
+		if saltar:
+			saltar = False
+		elif p in {"-f", "-s", "-w"}:
+			saltar = True
+		elif not p.startswith("-") or p == "-":
+			sueltos += 1
+	return sueltos > 1
 
 
 def motivo_bash_no_lectura(comando: str) -> str | None:
@@ -103,11 +147,21 @@ def motivo_bash_no_lectura(comando: str) -> str | None:
 		if programa == "git":
 			if not resto or resto[0] not in GIT_LECTURA:
 				return f"git {resto[0] if resto else ''}".strip()
+			if any(p.startswith("--o") for p in resto):  # --output y sus abreviaturas (--out=, --outp=)
+				return "git --output"
+			if resto[0] == "branch" and not git_branch_de_lectura(resto[1:]):
+				return "git branch que crea o cambia ramas"
+		elif programa == "sort":
+			if any(sort_escribe(p) for p in resto):
+				return "sort -o"
+		elif programa == "uniq":
+			if uniq_escribe(resto):
+				return "uniq con archivo de salida"
 		elif programa == "sed":
 			if any(p.startswith("-i") or p == "--in-place" for p in resto):
 				return "sed -i"
 		elif programa == "find":
-			if any(p in {"-delete", "-exec", "-execdir", "-ok", "-fprint"} for p in resto):
+			if any(p in {"-delete", "-exec", "-execdir", "-ok", "-okdir", "-fprint", "-fprint0", "-fprintf", "-fls"} for p in resto):
 				return "find con -delete o -exec"
 		elif os.path.basename(programa).removesuffix(".exe") in PYTHON:
 			if not python_permitido(resto):
@@ -127,7 +181,15 @@ def revisar(evento: dict) -> int:
 	if herramienta in CON_RUTA and ruta and SECRETO.match(os.path.basename(ruta)):
 		return bloquear(f"{os.path.basename(ruta)} tiene secretos: no se lee ni se escribe.")
 
-	if not agente or agente not in CARRILES:
+	if not agente:
+		return 0
+	if agente not in CARRILES:
+		if herramienta in ESCRITURA:
+			return bloquear(f"{agente} no tiene carril: no escribe. Asígnale uno en CARRILES de carriles.py.")
+		if herramienta == "Bash":
+			motivo = motivo_bash_no_lectura(str(entrada.get("command") or ""))
+			if motivo:
+				return bloquear(f"{agente} no tiene carril: en Bash solo lee y corre las pruebas ({motivo}).")
 		return 0
 	permitidos = CARRILES[agente]
 

@@ -19,7 +19,7 @@ Eres el QA del **sitio de Univia Tech**. No arreglas nada: dictaminas.
 7. Entrega:
    - **Veredicto:** APROBADA o RECHAZADA
    - **Evidencia:** salida de los comandos, criterio por criterio con su prueba (o «a mano»: qué viste y a qué ancho)
-   - Si es RECHAZADA: qué falla y a quién vuelve (`dev`, `scrum-master`, `disenador` o `redactor`)
+   - Si es RECHAZADA: qué falla y a quién vuelve (`dev`, `scrum-master`, `disenador`, `disenador-grafico` o `redactor`)
 
 ## Límites
 No escribes archivos. Bash solo para leer y correr la revisión y las pruebas: `git diff|log|show|status`, `grep`,

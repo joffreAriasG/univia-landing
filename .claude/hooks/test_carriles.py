@@ -56,6 +56,23 @@ class TestCarriles(unittest.TestCase):
 		self.assertEqual(correr("Write", {"file_path": os.path.join(DOCS, "diseno", "planes.md")}, "disenador")[0], 0)
 		self.assertEqual(correr("Edit", {"file_path": os.path.join(RAIZ, "assets", "css", "landing.css")}, "disenador")[0], 2)
 
+	def test_disenador_grafico_solo_propone_piezas(self):
+		for ruta in ("propuesta-iconos.md", os.path.join("piezas", "icono-sri.svg"), os.path.join("piezas", "og-inicio.png")):
+			with self.subTest(ruta=ruta):
+				self.assertEqual(correr("Write", {"file_path": os.path.join(DOCS, "grafico", ruta)}, "disenador-grafico")[0], 0)
+		for ruta in (os.path.join(RAIZ, "assets", "css", "landing.css"), os.path.join(RAIZ, "index.html"), os.path.join(DOCS, "marca", "PERFIL_MARCA.md"), os.path.join(DOCS, "diseno", "planes.md")):
+			with self.subTest(ruta=ruta):
+				codigo, error = correr("Write", {"file_path": ruta}, "disenador-grafico")
+				self.assertEqual(codigo, 2)
+				self.assertIn("disenador-grafico no escribe en", error)
+
+	def test_analista_auditor_e_investigador_solo_su_carpeta(self):
+		for agente, carpeta in (("analista-conversion", "analitica"), ("auditor-rendimiento", "auditoria"), ("investigador-mercado", "mercado")):
+			with self.subTest(agente=agente):
+				self.assertEqual(correr("Write", {"file_path": os.path.join(DOCS, carpeta, "2026-12-21-informe.md")}, agente)[0], 0)
+				for ruta in (os.path.join(RAIZ, "index.html"), os.path.join(RAIZ, "seguimiento.js"), os.path.join(DOCS, "prd.md")):
+					self.assertEqual(correr("Write", {"file_path": ruta}, agente)[0], 2)
+
 	def test_redactor_textos_y_blog_pero_no_logica(self):
 		self.assertEqual(correr("Write", {"file_path": os.path.join(DOCS, "textos", "one.md")}, "redactor")[0], 0)
 		self.assertEqual(correr("Edit", {"file_path": os.path.join(RAIZ, "blog", "que-es-el-ats", "index.html")}, "redactor")[0], 0)
@@ -71,6 +88,42 @@ class TestCarriles(unittest.TestCase):
 				codigo, error = correr("Write", {"file_path": os.path.join(RAIZ, "index.html")}, agente)
 				self.assertEqual(codigo, 2)
 				self.assertIn("ninguna carpeta", error)
+
+	def test_agente_sin_carril_no_escribe(self):
+		for agente in ("general-purpose", "agente-nuevo"):
+			for ruta in (os.path.join(RAIZ, "index.html"), os.path.join(DOCS, "prd.md")):
+				with self.subTest(agente=agente, ruta=ruta):
+					codigo, error = correr("Write", {"file_path": ruta}, agente)
+					self.assertEqual(codigo, 2)
+					self.assertIn("no tiene carril", error)
+		self.assertEqual(correr("Read", {"file_path": os.path.join(RAIZ, "index.html")}, "agente-nuevo")[0], 0)
+
+	def test_agente_sin_carril_solo_bash_de_lectura(self):
+		self.assertEqual(correr("Bash", {"command": "grep -rn IVA assets"}, "Explore")[0], 0)
+		codigo, error = correr("Bash", {"command": "rm index.html"}, "Explore")
+		self.assertEqual(codigo, 2)
+		self.assertIn("no tiene carril", error)
+
+	def test_agente_sin_carril_tampoco_multiedit_ni_notebook(self):
+		for herramienta, entrada in (("MultiEdit", {"file_path": os.path.join(RAIZ, "index.html")}), ("NotebookEdit", {"notebook_path": os.path.join(RAIZ, "x.ipynb")})):
+			with self.subTest(herramienta=herramienta):
+				self.assertEqual(correr(herramienta, entrada, "agente-nuevo")[0], 2)
+
+	def test_bash_de_lectura_no_escribe_encubierto(self):
+		for comando in ("sort -o x.txt a", "sort --output=x.txt a", "uniq a x.txt", "find . -fprintf x.txt %p",
+				"find . -fls x.txt", "find . -fprint0 x.txt", "git diff --output=x.txt", "git branch nueva",
+				"sort --out=x.txt a", "sort --outp=x.txt a", "sort --compress-program=sh a", "git diff --outp=x.txt",
+				"git log --out=x.txt", "git branch --set-upstream-to=origin/main", "git branch --unset-upstream",
+				"git branch -u origin/main", "git branch -D main",
+				"cat a >/dev/null/../x"):
+			for agente in ("qa", "agente-nuevo"):
+				with self.subTest(comando=comando, agente=agente):
+					self.assertEqual(correr("Bash", {"command": comando}, agente)[0], 2)
+		for comando in ("sort a", "uniq a", "git branch", "git branch -a", "git diff origin/main", "ls 2>/dev/null",
+				"uniq -f 1 a", "uniq -c a", "git branch --list 'feat*'", "git branch --merged main",
+				"git branch --contains abc123", "git branch --show-current", "sort -rn a"):
+			with self.subTest(comando=comando):
+				self.assertEqual(correr("Bash", {"command": comando}, "qa")[0], 0)
 
 	def test_sesion_principal_sin_carril(self):
 		self.assertEqual(correr("Write", {"file_path": os.path.join(RAIZ, "CLAUDE.md")})[0], 0)
