@@ -430,7 +430,8 @@ class TestAccesibilidad(PruebaConErpSimulado):
 class TestFlotanteSinRegresion(_SinRegresion):
 	# RN-2 · H-PUL criterio 4 (sin issue): parte visible del flotante en /nosotros/ medida en `main` (2026-12-22)
 	def test_hpul_4_nosotros_no_empeora(self):
-		self.no_empeora({(375, 812): {"/nosotros/": 58}, (768, 1024): {"/nosotros/": 52}, (1440, 900): {"/nosotros/": 57}})
+		# 375: 58 → 57 y 1440: 57 → 56 con OK de Joy (2026-12-22, H-RED: el pie suma la fila de redes; CI 57,5 % y 55,9 %)
+		self.no_empeora({(375, 812): {"/nosotros/": 57}, (768, 1024): {"/nosotros/": 52}, (1440, 900): {"/nosotros/": 56}})
 
 
 if __name__ == "__main__":
