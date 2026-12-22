@@ -5,6 +5,7 @@ Dado `PLANES` en `assets/js/landing.js`, cuando se lee, entonces cada plan tiene
 Start 5, Smart 10, Next 25, One 50.
 """
 
+import json
 import re
 import unittest
 
@@ -13,6 +14,13 @@ from tests.estaticas.sitio import landing_js
 from tests.estaticas.test_promesas import texto
 
 ESPERADO = {"start": 5, "smart": 10, "next": 25, "one": 50}
+SPAN_USUARIOS = re.compile(r'<span data-usuarios="(\w+)">([^<]*)</span>')
+
+
+def texto_de(pagina, html: str) -> str:
+	"""Como `texto()` de test_promesas, pero sobre un HTML ya ajustado."""
+	from tests.estaticas import test_promesas as tp
+	return tp.ETIQUETAS.sub(" ", tp.BLOQUES.sub(" ", html)) + " " + json.dumps(sitio.json_ld(pagina), ensure_ascii=False)
 
 
 def usuarios_por_plan() -> dict[str, int | None]:
@@ -47,9 +55,17 @@ class MasEmpresasEnLaDemo(unittest.TestCase):
 
 class SinUsuariosEscritosAMano(unittest.TestCase):
 	# H-RN11 criterio 6 · RN-1: la cifra de usuarios solo vive en PLANES
+	# H-USR criterio 2 (Joy, 2026-12-22): se acepta la cifra dentro de [data-usuarios=id] si coincide con PLANES
 	def test_ninguna_cifra_de_usuarios_fuera_de_planes(self):
 		fuera = re.sub(r"var PLANES=\[.*?\n\s*\];", "", landing_js(), flags=re.S)
-		fuentes = [(sitio.ruta(p), texto(p)) for p in sitio.paginas()] + [("landing.js sin PLANES", fuera)]
+		planes = usuarios_por_plan()
+
+		def sin_cifras_de_planes(pagina):
+			html = sitio.leer(pagina)
+			return SPAN_USUARIOS.sub(lambda m: m.group(0) if m.group(2) != str(planes.get(m.group(1))) else "", html)
+
+		fuentes = [(sitio.ruta(p), texto_de(p, sin_cifras_de_planes(p))) for p in sitio.paginas()]
+		fuentes += [("landing.js sin PLANES", fuera)]
 		escritos = [f"{d}: «{m.group(0)}»" for d, c in fuentes for m in re.finditer(r"\b\d+\s+usuarios", c, re.I)]
 		self.assertEqual(escritos, [])
 
@@ -58,6 +74,17 @@ class SinUsuariosEscritosAMano(unittest.TestCase):
 		html = (sitio.RAIZ / "index.html").read_text(encoding="utf-8")
 		self.assertIn('data-usuarios="start"', html)
 		self.assertIn("[data-usuarios]", landing_js())
+
+
+class FranjaSinJavaScript(unittest.TestCase):
+	# H-USR criterio 1 · RN-11: sin JavaScript la franja ya trae la cifra de PLANES
+	def test_cada_data_usuarios_trae_la_cifra_de_planes(self):
+		html = (sitio.RAIZ / "index.html").read_text(encoding="utf-8")
+		planes = usuarios_por_plan()
+		spans = SPAN_USUARIOS.findall(html)
+		self.assertTrue(spans, "index.html debe tener al menos un <span data-usuarios=...>")
+		for plan, cifra in spans:
+			self.assertEqual(cifra, str(planes.get(plan)), f'<span data-usuarios="{plan}"> debe traer {planes.get(plan)} escrito en el HTML')
 
 
 if __name__ == "__main__":
