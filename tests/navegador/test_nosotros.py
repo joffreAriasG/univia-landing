@@ -13,6 +13,7 @@ import unittest
 from urllib.parse import parse_qs, urlsplit
 
 from tests.estaticas import sitio
+from tests.navegador.test_pix import simular_dominio
 from tests.navegador.erp_simulado import PruebaConErpSimulado
 from tests.navegador.test_flotante_y_asterisco import _SinRegresion
 from tests.navegador.servidor import RAIZ, PruebaEnNavegador
@@ -340,6 +341,9 @@ class PruebaConMedicion(PruebaEnNavegador):
 			con_ids = re.sub(rf"(\b{clave}:\s*)''", rf"\g<1>'{valor}'", con_ids)
 		self.contexto.route("**/seguimiento.js*", lambda r: r.fulfill(body=con_ids, content_type="text/javascript"))
 		self.contexto.route("**/lead.js*", lambda r: r.fulfill(body=LEAD_JS_SIMULADO, content_type="text/javascript"))
+		# H-PIX (OK de Joy, 2026-12-22): seguimiento.js solo mide en univiatech.com; se abre Nosotros bajo ese dominio
+		simular_dominio(self, "https://univiatech.com")
+		self.base = "https://univiatech.com"
 
 	def eventos_ga(self) -> list:
 		return self.pagina.evaluate(

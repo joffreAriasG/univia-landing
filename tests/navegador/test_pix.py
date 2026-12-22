@@ -27,12 +27,14 @@ def simular_dominio(prueba: PruebaEnNavegador, origen: str):
 	Se registra después de las rutas de la prueba, así que las atiende primero; `seguimiento.js` y `lead.js` se le
 	devuelven a esas rutas.
 	"""
+	local = prueba.base  # el servidor de prueba, aunque luego la prueba cambie su `base` al dominio simulado
+
 	def servir(ruta):
 		partes = urlsplit(ruta.request.url)
 		if partes.path.endswith(("seguimiento.js", "lead.js")):
 			return ruta.fallback()  # los sirve la ruta simulada de la prueba (IDs escritos, ERP simulado)
 		camino = partes.path + (f"?{partes.query}" if partes.query else "")
-		ruta.fulfill(response=ruta.fetch(url=prueba.base + camino))
+		ruta.fulfill(response=ruta.fetch(url=local + camino))
 	prueba.contexto.route(re.compile("^" + re.escape(origen) + "/"), servir)
 
 
