@@ -103,12 +103,12 @@ class RasgosDelHero(unittest.TestCase):
 		self.assertIsNotNone(m, "El hero no tiene la lista de rasgos (ul.chips)")
 		return m.group(1)
 
-	# RN-2 · H-VIS-1 criterio 1.6 (M11): ni botón ni enlace; los cuatro textos no cambian (decisión 5)
+	# RN-2 · H-VIS-1 criterio 1.6 (M11): ni botón ni enlace · H-MED criterio 2: textos nuevos (cierra la decisión 5; Joy autorizó 2026-12-22)
 	def test_rasgos_no_son_tocables_y_conservan_su_texto(self):
 		lista = self.lista()
 		self.assertNotRegex(lista, r"<(button|a)\b")
 		textos = [re.sub(r"<[^>]+>", "", li).strip() for li in re.findall(r"<li\b[^>]*>(.*?)</li>", lista, re.S)]
-		self.assertEqual(textos, ["Facturación electrónica", "Anexo ATS", "Inventario", "Soporte local"])
+		self.assertEqual(textos, ["Desarrollos a tu medida", "Todo en un solo sistema", "Implementación acompañada", "Al día con el SRI"])
 
 	# RN-2 · H-VIS-1 criterio 1.6 (M11): sin borde ni forma de pastilla, separados por «·», en --muted
 	def test_rasgos_sin_forma_de_boton(self):
