@@ -5,8 +5,11 @@ specs/diseno/nosotros-2026-12-13.md (repo privado univia-landing-specs). Escenar
 «la página Nosotros dice quiénes somos y lleva a la demo». Sin navegador: lee el HTML del repo.
 
 Decisiones de la parada 1 (Joy, 2026-12-13) que fijan los textos: el bloque de equipo NO va; el soporte local dice
-solo «soporte local» (sin «personas que entienden cómo se trabaja en Ecuador»); el orden de los valores del inicio no
-cambia; el 3.er paso es «Implementación»; el botón de la banda es «Conversemos por WhatsApp».
+solo «soporte local» (sin «personas que entienden cómo se trabaja en Ecuador»); el 3.er paso es «Implementación»; el
+botón de la banda es «Conversemos por WhatsApp».
+
+H-PUL, OK de Joy 2026-12-21: el inicio y Nosotros muestran los mismos valores, en el mismo orden y con el mismo texto
+(reemplaza el criterio 21 de H-NOS), y cambia el h2 de «Por qué existimos» (specs/textos/pulido-textos-2026-12-21.md).
 """
 
 import html as _html
@@ -34,10 +37,11 @@ PROPOSITO = (
 	"Democratizar el control empresarial: eliminar el miedo y la complejidad tecnológica para que las empresas "
 	"gestionen y crezcan con confianza."
 )
-VALORES = (  # orden de la V5 (el del inicio no cambia)
+# H-PUL, OK de Joy 2026-12-21: un solo orden y un solo texto para el inicio y Nosotros
+VALORES = (
 	("Simplicidad", "Hacemos fácil lo complejo, sin exigir conocimientos técnicos."),
 	("Excelencia operativa", "Trabajamos con altos estándares, disciplina y foco en resultados."),
-	("Compromiso", "Cumplimos lo que prometemos"),  # el texto puede seguir con «y te acompañamos en el proceso»
+	("Compromiso", "Cumplimos lo que prometemos y asumimos responsabilidad total."),
 )
 PASOS = (
 	("Diagnóstico", "Analizamos tu operación, tus procesos y tus objetivos para entender tu realidad y definir lo que tu negocio necesita de verdad."),
@@ -46,6 +50,16 @@ PASOS = (
 )
 SOPORTE = "Soporte local y consultivo, antes, durante y después de la implementación."
 AVISO = "(se abre en una pestaña nueva)"
+H2_POR_QUE = "Los archivos sueltos no deberían sostener tu negocio."  # H-PUL, OK de Joy 2026-12-21
+
+
+def valores_de(pagina_html: str, seccion: str) -> list[tuple[str, str]]:
+	"""Los (título, texto) del bloque `.difs` de la sección `seccion`, en el orden en que se leen."""
+	s = re.search(rf'<section\b[^>]*\bid="{seccion}".*?</section>', pagina_html, re.S)
+	difs = s and re.search(r'<div class="difs">(.*?)\n\s*</div>\s*\n', s.group(0), re.S)
+	if not difs:
+		raise AssertionError(f"No hay bloque .difs en #{seccion}")
+	return [(limpio(h), limpio(p)) for h, p in re.findall(r"<h3>(.*?)</h3>\s*<p>(.*?)</p>", difs.group(1), re.S)]
 
 
 def contenido() -> str:
@@ -177,11 +191,28 @@ class TestTextosAprobados(unittest.TestCase):
 		texto = limpio(main_de(contenido()))
 		for frase in (
 			"Por qué existimos",
-			"Tu empresa no debería depender de archivos sueltos.",
+			H2_POR_QUE,  # H-PUL, OK de Joy 2026-12-21 (antes: «Tu empresa no debería depender de archivos sueltos.»)
 			"Muchas pymes llevan la contabilidad en un programa, el inventario en Excel y las ventas en otro lado.",
 			"Univia Tech reúne finanzas, operaciones y gestión comercial en un solo sistema",
 		):
 			self.assertIn(frase, texto)
+
+	# RN-2 · H-PUL criterio 6 (sin issue) · contenido.feature «la página Nosotros dice quiénes somos y lleva a la demo»
+	def test_hpul_6_el_h2_de_por_que_existimos_no_repite_tu_empresa(self):
+		main = main_de(contenido())
+		seccion = re.search(r'<section\b[^>]*\bid="por-que-existimos".*?</section>', main, re.S).group(0)
+		h2 = limpio(re.search(r"<h2\b[^>]*>(.*?)</h2>", seccion, re.S).group(1))
+		h1 = limpio(re.search(r"<h1\b[^>]*>(.*?)</h1>", main, re.S).group(1))
+		self.assertEqual(h1, H1, "El h1 no cambia")
+		self.assertEqual(h2, H2_POR_QUE)
+		self.assertFalse(h2.startswith("Tu empresa"), h2)
+
+	# RN-2 · H-PUL criterio 5 (sin issue)
+	def test_hpul_5_inicio_y_nosotros_muestran_los_mismos_valores(self):
+		inicio = valores_de(sitio.leer(sitio.RAIZ / "index.html"), "nosotros")
+		nosotros = valores_de(contenido(), "mision")
+		self.assertEqual(nosotros, list(VALORES), "Valores de /nosotros/")
+		self.assertEqual(inicio, list(VALORES), "Valores del inicio (#nosotros)")
 
 	def test_3_mision_proposito_y_valores(self):
 		texto = limpio(main_de(contenido()))
@@ -217,21 +248,22 @@ class TestTextosAprobados(unittest.TestCase):
 		for frase in ("Conversemos.", "Cuéntanos cómo llevas hoy tu empresa y vemos juntos cómo ponerla bajo control."):
 			self.assertIn(frase, texto)
 
-	def test_3_el_inicio_enlaza_a_nosotros_y_no_cambia_su_seccion(self):
+	def test_3_el_inicio_enlaza_a_nosotros_y_su_seccion(self):
 		t = sitio.leer(sitio.RAIZ / "index.html")
 		seccion = re.search(r'<section\b[^>]*\bid="nosotros".*?</section>', t, re.S).group(0)
 		texto = limpio(seccion)
-		# Supuesto 4 / criterio 21: el texto y los 3 valores del inicio siguen igual (mismo orden: Simplicidad, Compromiso, Excelencia)
+		# H-PUL, OK de Joy 2026-12-21: reemplaza el criterio 21 de H-NOS; los valores van como en /nosotros/
+		# (Simplicidad, Excelencia operativa, Compromiso). El resto de la sección y el enlace no cambian.
 		for frase in (
 			"Una empresa ecuatoriana que democratiza el control empresarial.",
 			"Eliminamos el miedo y la complejidad tecnológica para que las empresas gestionen y crezcan con confianza.",
 			"Simplicidad Hacemos fácil lo complejo, sin exigir conocimientos técnicos.",
-			"Compromiso Cumplimos lo que prometemos, asumimos responsabilidad total y te acompañamos en el proceso.",
 			"Excelencia operativa Trabajamos con altos estándares, disciplina y foco en resultados.",
+			"Compromiso Cumplimos lo que prometemos y asumimos responsabilidad total.",
 		):
 			self.assertIn(frase, texto)
-		self.assertLess(texto.index("Simplicidad"), texto.index("Compromiso"))
-		self.assertLess(texto.index("Compromiso"), texto.index("Excelencia operativa"))
+		self.assertLess(texto.index("Simplicidad"), texto.index("Excelencia operativa"))
+		self.assertLess(texto.index("Excelencia operativa"), texto.index("Compromiso"))
 		enlaces = re.findall(r'<a\b[^>]*href="([^"]*)"[^>]*>(.*?)</a>', seccion, re.S)
 		con_texto = [(h, limpio(x)) for h, x in enlaces if limpio(x) == "Conoce más sobre nosotros"]
 		self.assertEqual(con_texto, [("nosotros/", "Conoce más sobre nosotros")], "El inicio debe enlazar «Conoce más sobre nosotros» → nosotros/")

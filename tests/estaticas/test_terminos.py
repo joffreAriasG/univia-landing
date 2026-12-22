@@ -97,6 +97,86 @@ class CifrasDelPlanQueNombran(unittest.TestCase):
 		self.assertEqual(cifras_ajenas("$840 en Smart, 24 en Smart, 8 horas (Start), 100 horas en Univia One"), [])
 
 
+# H-PUL: cada forma en que los tres artículos escriben horas de activación: (artículo, patrón, planes, veces)
+CON_HORAS = ("que-es-un-erp", "como-elegir-un-erp", "excel-o-erp")
+HORAS_ESCRITAS = (
+	*(("que-es-un-erp", rf"\({n}\)</td><td>[^<]*</td><td>(\d+) horas</td>", (n.lower(),), 1)
+		for n in ("Start", "Smart", "Next", "One")),
+	("que-es-un-erp", r"una activación de (\d+) horas", ("start",), 1),
+	# La FAQ, en el HTML y en el JSON-LD
+	("que-es-un-erp", r"activación toma (\d+) horas(?: de trabajo)? en Univia Start y (\d+) horas en Univia One", ("start", "one"), 2),
+	("como-elegir-un-erp", r"desde (\d+) horas \(Start\) hasta (\d+) horas \(One\)", ("start", "one"), 1),
+	("excel-o-erp", r"Con el plan Start la activación toma (\d+) horas", ("start",), 1),
+)
+BOLSAS_DE_HORAS = re.compile(r"paquetes de \d+ y \d+ horas")
+
+
+def articulo(nombre: str) -> str:
+	return sitio.leer(sitio.RAIZ / "blog" / nombre / "index.html")
+
+
+def horas_ajenas(planes: dict) -> list[str]:
+	"""Horas escritas en los tres artículos que no son la `horasActivacion` de su plan (o frases que ya no están)."""
+	malas = []
+	for nombre, patron, ids, veces in HORAS_ESCRITAS:
+		hallazgos = list(re.finditer(patron, articulo(nombre)))
+		if len(hallazgos) != veces:
+			malas.append(f"{nombre}: «{patron}» aparece {len(hallazgos)} veces, se esperaban {veces}")
+		for m in hallazgos:
+			for escrita, plan in zip(m.groups(), ids):
+				if int(escrita) != int(planes[plan]["horasActivacion"]):
+					malas.append(f"{nombre}: {escrita} horas para {plan} en «{m.group(0)[:80]}»")
+	return malas
+
+
+class HorasDelBlogContraPlanes(unittest.TestCase):
+	# RN-1 · RN-12 · H-PUL criterio 8 (sin issue) · ADR 0003
+	def test_hpul_8_cada_hora_del_articulo_es_la_de_su_plan(self):
+		self.assertEqual(horas_ajenas(sitio.planes()), [])
+
+	# RN-1 · H-PUL criterio 8 (sin issue): si aparece otra cifra de horas que la tabla no cubre, hay que agregarla
+	def test_hpul_8_no_queda_ninguna_hora_sin_comparar(self):
+		for nombre in CON_HORAS:
+			texto_completo = BOLSAS_DE_HORAS.sub("", articulo(nombre))
+			escritas = len(re.findall(r"\b\d+ horas\b", texto_completo))
+			comparadas = sum(len(ids) * veces for n, _, ids, veces in HORAS_ESCRITAS if n == nombre)
+			with self.subTest(articulo=nombre):
+				self.assertEqual(escritas, comparadas)
+
+	# RN-1 · H-PUL criterio 8 (sin issue): si cambia PLANES y no el artículo, queda en rojo
+	def test_hpul_8_si_cambia_planes_y_no_el_articulo_se_detecta(self):
+		cambiados = {i: {**p, "horasActivacion": p["horasActivacion"] + 1} for i, p in sitio.planes().items()}
+		# 4 celdas + «activación de» + FAQ (2 cifras × 2) + como-elegir (2) + excel (1)
+		self.assertEqual(len(horas_ajenas(cambiados)), 12)
+
+
+def nodos(dato):
+	"""Todos los objetos de un JSON-LD, estén donde estén (p. ej. dentro de `@graph`)."""
+	if isinstance(dato, dict):
+		yield dato
+		dato = list(dato.values())
+	if isinstance(dato, list):
+		for d in dato:
+			yield from nodos(d)
+
+
+class PreguntaDelPlazo(unittest.TestCase):
+	# RN-12 · H-PUL criterio 9 (sin issue) · contenido.feature «las preguntas frecuentes del HTML y del JSON-LD coinciden»
+	def test_hpul_9_cuanto_tarda_dice_horas_de_trabajo_y_plazo(self):
+		pregunta = "¿Cuánto tarda en implementarse un ERP?"
+		planes = sitio.planes()
+		esperada = (f"Depende del alcance. En Univia Tech la activación toma {int(planes['start']['horasActivacion'])} horas "
+			f"de trabajo en Univia Start y {int(planes['one']['horasActivacion'])} horas en Univia One; el plazo se confirma "
+			"al terminar el análisis.")
+		pagina = sitio.RAIZ / "blog" / "que-es-un-erp" / "index.html"
+		en_html = re.search(rf"<summary>{re.escape(pregunta)}</summary><p>(.*?)</p>", sitio.leer(pagina), re.S)
+		en_json = [n["acceptedAnswer"]["text"] for n in nodos(sitio.json_ld(pagina)) if n.get("name") == pregunta]
+		self.assertIsNotNone(en_html, "No está la pregunta en el HTML")
+		self.assertEqual(len(en_json), 1, "No está la pregunta en el JSON-LD")
+		self.assertEqual({"html": html.unescape(en_html.group(1)), "json-ld": en_json[0]},
+			{"html": esperada, "json-ld": esperada})
+
+
 class BlogSinNomina(unittest.TestCase):
 	# H-TER criterio 5 · RN-2
 	def test_consejo_de_modulos(self):

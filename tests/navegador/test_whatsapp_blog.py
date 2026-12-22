@@ -60,6 +60,7 @@ class TestFlotanteEnBlogMovil(PruebaWhatsApp):
 		Tamaño y posición salen de la caja de diseño (offset*), que no cambia con el `scale(.8)` de `away`.
 		`cruza_control` repite, de forma independiente, el criterio H-DET de assets/js/wa-flotante.js
 		(controles visibles de menos de 120 px de alto, margen de 8 px, mismos selectores).
+		H-PUL: el enlace estirado de una tarjeta del blog se mide por la tarjeta.
 		"""
 		self.esperar_flotante(ESTABLE)
 		return self.pagina.evaluate(
@@ -71,7 +72,11 @@ class TestFlotanteEnBlogMovil(PruebaWhatsApp):
 				const m = margen;
 				const cruza = [...document.querySelectorAll(controles)].some(b => {
 					if (b === f || f.contains(b)) return false;
-					const r = b.getBoundingClientRect();
+					let r = b.getBoundingClientRect();
+					// H-PUL, OK de Joy 2026-12-21: solo el enlace estirado de una tarjeta se mide por la tarjeta
+					const despues = getComputedStyle(b, '::after');
+					if (b.matches('.card.post h3 a') && despues.position === 'absolute' && despues.content !== 'none')
+						r = b.closest('.card.post').getBoundingClientRect();
 					if (!r.width || !r.height || r.height >= grande) return false;
 					if (!(r.left < a.right + m && r.right > a.left - m && r.top < a.bottom + m && r.bottom > a.top - m)) return false;
 					return getComputedStyle(b).visibility !== 'hidden';

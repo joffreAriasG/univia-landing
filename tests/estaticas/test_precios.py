@@ -108,6 +108,33 @@ class TestPreciosDeLaFuenteUnica(unittest.TestCase):
 		self.assertEqual(ajenos, [], f"{len(ajenos)} montos que no salen de PLANES ni BOLSAS:\n" + "\n".join(ajenos))
 
 
+class TestMontosDelBlogPorPlan(unittest.TestCase):
+	# RN-1 · RN-8 · H-PUL criterio 7 (sin issue) · precios.feature «los precios escritos coinciden con PLANES»
+	def test_hpul_7_cada_monto_del_articulo_es_el_de_su_plan_y_lleva_iva(self):
+		start = sitio.planes()["start"]
+
+		def formas(n):
+			return {sitio.usd(n), sitio.usd(n).removesuffix(",00")}
+
+		# artículo: los montos de Start que debe escribir (ningún otro); como-elegir-un-erp no lleva montos
+		esperados = {
+			"que-es-un-erp": [start["activacion"]],
+			"como-elegir-un-erp": [],
+			"excel-o-erp": [start["mensual"], start["activacion"]],
+		}
+		for nombre, valores in esperados.items():
+			for donde, contenido in textos(sitio.RAIZ / "blog" / nombre / "index.html").items():
+				if donde == "meta" or (donde == "json-ld" and nombre == "que-es-un-erp"):
+					continue  # ahí no hay montos; los cubren las pruebas de todo el sitio
+				montos = MONTO.findall(contenido)
+				with self.subTest(articulo=nombre, donde=donde):
+					for v in valores:
+						self.assertTrue(formas(v) & set(montos), f"Falta {sitio.usd(v)} de Start")
+					permitidos = set().union(*(formas(v) for v in valores)) if valores else set()
+					self.assertEqual([m for m in montos if m not in permitidos], [], "Montos que no son de Start")
+					self.assertEqual(frases_con_monto_sin_iva(contenido), [])
+
+
 class TestReglaDeIva(unittest.TestCase):
 	"""La regla de la prueba, con ejemplos: si estas fallan, la prueba de arriba no es de fiar."""
 

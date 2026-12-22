@@ -14,6 +14,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from tests.estaticas import sitio
 from tests.navegador.erp_simulado import PruebaConErpSimulado
+from tests.navegador.test_flotante_y_asterisco import _SinRegresion
 from tests.navegador.servidor import RAIZ, PruebaEnNavegador
 from tests.navegador.test_medicion import IDS, LEAD_JS_SIMULADO
 
@@ -424,6 +425,12 @@ class TestAccesibilidad(PruebaConErpSimulado):
 							.filter(([, h]) => h < 44)"""
 					)
 					self.assertEqual(chicos, [], f"Miden menos de 44 px de alto: {chicos}")
+
+
+class TestFlotanteSinRegresion(_SinRegresion):
+	# RN-2 · H-PUL criterio 4 (sin issue): parte visible del flotante en /nosotros/ medida en `main` (2026-12-22)
+	def test_hpul_4_nosotros_no_empeora(self):
+		self.no_empeora({(375, 812): {"/nosotros/": 58}, (768, 1024): {"/nosotros/": 52}, (1440, 900): {"/nosotros/": 57}})
 
 
 if __name__ == "__main__":
