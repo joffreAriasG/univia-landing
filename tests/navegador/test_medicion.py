@@ -11,6 +11,7 @@ import re
 import unittest
 from urllib.parse import urlsplit
 
+from tests.navegador.test_pix import simular_dominio
 from tests.navegador.servidor import RAIZ, PruebaEnNavegador
 
 IDS = {
@@ -22,6 +23,7 @@ IDS = {
 	"LINKEDIN_DEMO": "302",
 	"LINKEDIN_WHATSAPP": "303",
 }
+PRODUCCION = "https://univiatech.com"
 RASTREADORES = ("googletagmanager", "google-analytics", "doubleclick", "facebook", "fbcdn", "linkedin", "licdn")
 # Google Fonts no es medición: queda fuera de esta historia (anotado en la revisión de diseño).
 
@@ -52,6 +54,16 @@ class PruebaDeMedicion(PruebaEnNavegador):
 			con_ids = re.sub(rf"(\b{clave}:\s*)''", rf"\g<1>'{valor}'", con_ids)
 		self.contexto.route("**/seguimiento.js*", lambda r: r.fulfill(body=con_ids, content_type="text/javascript"))
 		self.contexto.route("**/lead.js*", lambda r: r.fulfill(body=LEAD_JS_SIMULADO, content_type="text/javascript"))
+
+	# H-PIX (parada 2, 2026-12-22): seguimiento.js solo mide en univiatech.com, así que estas pruebas abren el sitio
+	# local bajo ese dominio (simulado, sin salir del navegador de prueba).
+	def abrir(self, camino: str):
+		if not getattr(self, "_simulado", False):
+			simular_dominio(self, PRODUCCION)
+			self._simulado = True
+		respuesta = self.pagina.goto(PRODUCCION + camino, wait_until="domcontentloaded")
+		self.assertLess(respuesta.status, 400, f"{camino} responde {respuesta.status}: la página no existe")
+		return self.pagina
 
 	def a_rastreadores(self) -> list[str]:
 		return [u for u in self.externas if any(r in urlsplit(u).netloc for r in RASTREADORES)]
