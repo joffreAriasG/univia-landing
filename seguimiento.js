@@ -7,24 +7,28 @@
      persona acepta en el aviso de cookies. Si rechaza, la web funciona igual.
    - Enlace "Cookies" al pie para cambiar la decisión.
 
-   IDs: se llenan aquí. Mientras estén todos vacíos no se carga nada, no aparece el aviso ni el enlace.
+   IDs: en el repo quedan vacíos. Meta y LinkedIn los escribe scripts/build_produccion.py solo para univiatech.com
+   (H-PIX); además, fuera de DOMINIOS no se carga nada, no aparece el aviso ni el enlace.
    Sin Google Tag Manager (ADR 0005): cada etiqueta se carga directo, para no duplicar eventos.
    Conversiones (H-37): lead → generate_lead / Lead; cita reservada → schedule_demo / Schedule;
    WhatsApp de contacto → whatsapp_click (página y campaña) / Contact. «Compartir por WhatsApp» no cuenta.
    ===================================================================== */
 var SEGUIMIENTO = {
   GA4: '',                  // [PENDIENTE] Google Analytics 4, ej. 'G-XXXXXXXXXX'
-  META_PIXEL: '',           // [PENDIENTE] Pixel de Meta, solo números
-  LINKEDIN: '',             // [PENDIENTE] LinkedIn Insight Tag (Partner ID), solo números
+  META_PIXEL: '',           // Pixel de Meta: lo escribe build_produccion.py (H-PIX)
+  LINKEDIN: '',             // Insight Tag (Partner ID): lo escribe build_produccion.py (H-PIX)
   LINKEDIN_CONVERSION: '',  // [PENDIENTE] id de conversión de LinkedIn para el lead del formulario (opcional)
   LINKEDIN_DEMO: '',        // [PENDIENTE] id de conversión de LinkedIn para la demo agendada (opcional)
-  LINKEDIN_WHATSAPP: ''     // [PENDIENTE] id de conversión de LinkedIn para el WhatsApp de contacto (opcional)
+  LINKEDIN_WHATSAPP: '',    // [PENDIENTE] id de conversión de LinkedIn para el WhatsApp de contacto (opcional)
+  // H-PIX: solo se mide en el sitio público. En la copia de prueba, el ERP, las vistas previas o local no carga nada.
+  DOMINIOS: ['univiatech.com', 'www.univiatech.com']
 };
 
 (function () {
   'use strict';
   var C = SEGUIMIENTO;
   if (!C.GA4 && !C.META_PIXEL && !C.LINKEDIN) return;
+  if (C.DOMINIOS.indexOf(location.hostname) === -1) return;
 
   var CLAVE = 'univia-cookies', VERSION = 1;
   var yo = document.currentScript || document.querySelector('script[src$="seguimiento.js"]');
