@@ -69,6 +69,7 @@ TIEMPOS = {
 	"test_medicion": 6.8,
 	"test_pendientes_diseno": 36.0,
 	"test_pestana_nueva": 1.8,
+	"test_redes_en_el_pie": 3.0,
 	"test_planes": 0.6,
 	"test_planes_activacion": 2.5,
 	"test_planes_anual_ahorro": 0.3,
@@ -110,14 +111,14 @@ NINGUNO = frozenset()
 ABREN_INICIO = frozenset({
 	"test_agenda_aviso", "test_agenda_aviso_accesible", "test_correcciones_top10", "test_demo_movil", "test_diseno_top10",
 	"test_errores_accesibles", "test_flotante_y_asterisco", "test_fuentes", "test_med2_compartir_planes_faq", "test_medicion", "test_nosotros", "test_origen_desde_el_blog",
-	"test_pendientes_diseno", "test_pestana_nueva", "test_planes_activacion", "test_planes_modulos", "test_planes_selector_anual",
+	"test_pendientes_diseno", "test_pestana_nueva", "test_redes_en_el_pie", "test_planes_activacion", "test_planes_modulos", "test_planes_selector_anual",
 	"test_planes_selector_una_linea", "test_planes_sin_saltos", "test_planes_tarjeta_v4", "test_planes_usuarios",
 	"test_vis_navegador", "test_whatsapp", "test_whatsapp_sin_js",
 })
 ABREN_PLANES = frozenset({
 	"test_agenda_aviso", "test_caminos_alternos", "test_contenido_lead", "test_cu3_cu5", "test_demo_movil",
 	"test_diseno_top10", "test_errores_accesibles", "test_flotante_y_asterisco", "test_fuentes", "test_med2_compartir_planes_faq",
-	"test_medicion", "test_nosotros", "test_origen_desde_el_blog", "test_pendientes_diseno", "test_pestana_nueva", "test_planes",
+	"test_medicion", "test_nosotros", "test_origen_desde_el_blog", "test_pendientes_diseno", "test_pestana_nueva", "test_redes_en_el_pie", "test_planes",
 	"test_planes_activacion", "test_planes_anual_ahorro",
 	"test_planes_encabezado", "test_planes_modulos", "test_planes_precio_visible", "test_planes_selector_anual",
 	"test_planes_selector_una_linea", "test_planes_sin_saltos", "test_planes_tarjeta_v4", "test_planes_usuarios",
@@ -125,19 +126,19 @@ ABREN_PLANES = frozenset({
 })
 ABREN_PLATAFORMA = frozenset({
 	"test_agenda_aviso", "test_agenda_tu_demo", "test_demo_movil", "test_diseno_top10", "test_errores_accesibles",
-	"test_flotante_y_asterisco", "test_nosotros", "test_pendientes_diseno", "test_pestana_nueva", "test_whatsapp",
+	"test_flotante_y_asterisco", "test_nosotros", "test_pendientes_diseno", "test_pestana_nueva", "test_redes_en_el_pie", "test_whatsapp",
 	"test_whatsapp_sin_js",
 })
 ABREN_BLOG = frozenset({  # /blog/ (índice)
-	"test_correcciones_top10", "test_diseno_top10", "test_flotante_y_asterisco", "test_pestana_nueva", "test_whatsapp",
+	"test_correcciones_top10", "test_diseno_top10", "test_flotante_y_asterisco", "test_pestana_nueva", "test_redes_en_el_pie", "test_whatsapp",
 	"test_whatsapp_blog", "test_origen_desde_el_blog",
 })
 ABREN_ARTICULOS = frozenset({  # /blog/<artículo>/
 	"test_correcciones_top10", "test_diseno_top10", "test_flotante_y_asterisco", "test_fuentes", "test_medicion",
-	"test_nosotros", "test_origen_desde_el_blog", "test_pestana_nueva", "test_whatsapp", "test_whatsapp_blog",
+	"test_nosotros", "test_origen_desde_el_blog", "test_pestana_nueva", "test_redes_en_el_pie", "test_whatsapp", "test_whatsapp_blog",
 })
 ABREN_NOSOTROS = frozenset({  # /nosotros/ (H-NOS)
-	"test_agenda_aviso", "test_demo_movil", "test_diseno_top10", "test_nosotros", "test_origen_desde_el_blog", "test_pestana_nueva", "test_whatsapp",
+	"test_agenda_aviso", "test_demo_movil", "test_diseno_top10", "test_nosotros", "test_origen_desde_el_blog", "test_pestana_nueva", "test_redes_en_el_pie", "test_whatsapp",
 	"test_whatsapp_sin_js",
 })
 ABREN_POLITICA = frozenset({"test_pestana_nueva"})  # recorre las 13 páginas del sitio
