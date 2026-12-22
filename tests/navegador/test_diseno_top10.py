@@ -7,7 +7,7 @@ import unittest
 
 from tests.estaticas import sitio
 from tests.navegador.erp_simulado import PruebaConErpSimulado
-from tests.navegador.servidor import PruebaEnNavegador
+from tests.navegador.servidor import RAIZ, PruebaEnNavegador
 
 
 def articulos() -> list[str]:
@@ -340,6 +340,127 @@ class TestVisualDeNosotros(PruebaEnNavegador):
 			+ p.locator(".page-intro .lead").bounding_box()["width"])
 		p.set_viewport_size({"width": 375, "height": 812})
 		self.assertFalse(visual.is_visible(), "En celular la composición no se muestra")
+
+
+# ---- H-PUL2 (sin issue) · logo en las imágenes para compartir, portada del blog y salidas de la 404 (criterios 1, 3, 4, 6)
+# Historia: specs/spec/historias/H-PUL2-imagenes-404-y-forma-de-pago.md. Van en este módulo porque ya figura en `AFECTA`.
+# Los JPG se leen con el `canvas` de Chromium (sin Pillow, que la CI no instala). El criterio 4 sobre el WhatsApp
+# flotante lo cubre test_flotante_y_asterisco.py. A mano: que el logo se lea en miniatura y la 404 en claro y oscuro.
+
+# Error medio (0-255) entre una zona del JPG y `media/logo-mask.png` puesto en alabastro sobre grafito, como en la pieza
+# aprobada: 196,7 × 64 en (64, 64). Sirve a la vez para «está», «en alabastro» y «sin redibujar ni deformar».
+COMPARAR_LOGO = """async ([jpg, zonas]) => {
+	const cargar = async src => { const i = new Image(); i.src = src; await i.decode(); return i; };
+	const [foto, logo] = await Promise.all([cargar(jpg), cargar('/media/logo-mask.png')]);
+	const lienzo = () => { const c = document.createElement('canvas'); c.width = foto.naturalWidth; c.height = foto.naturalHeight;
+		return c.getContext('2d', {willReadFrequently: true}); };
+	const real = lienzo(); real.drawImage(foto, 0, 0);
+	const tinta = lienzo(); tinta.imageSmoothingQuality = 'high'; tinta.drawImage(logo, 64, 64, 750 * 64 / 244, 64);
+	tinta.globalCompositeOperation = 'source-in'; tinta.fillStyle = '#E9E5DC'; tinta.fillRect(0, 0, 1200, 630);
+	const ref = lienzo(); ref.fillStyle = '#262626'; ref.fillRect(0, 0, 1200, 630); ref.drawImage(tinta.canvas, 0, 0);
+	return zonas.map(([x, y, w, h]) => {
+		const a = real.getImageData(x, y, w, h).data, b = ref.getImageData(x, y, w, h).data;
+		let suma = 0;
+		for (let i = 0; i < a.length; i += 4) suma += Math.abs(a[i] - b[i]) + Math.abs(a[i+1] - b[i+1]) + Math.abs(a[i+2] - b[i+2]);
+		return suma / (w * h * 3);
+	});
+}"""
+# Isotipo (x 64-140) y nombre (x 140-261): con el logo aprobado el error es ruido de JPG
+ZONAS = [[64, 64, 76, 64], [140, 64, 121, 64]]
+MAXIMO = 8
+
+# Medidas de la publicación destacada
+DESTACADA = """() => {
+	const f = document.querySelector('article.featured'), t = f.getBoundingClientRect().top;
+	const c = f.querySelector('.cover').getBoundingClientRect(), b = f.querySelector('.cover b').getBoundingClientRect();
+	return {razon: c.width / c.height, titulo: f.querySelector('h2').getBoundingClientRect().top - t,
+		boton: f.querySelector('.btn').getBoundingClientRect().top - t,
+		sigla: b.top >= c.top && b.bottom <= c.bottom && b.left >= c.left && b.right <= c.right};
+}"""
+RAZONES = """sel => [...document.querySelectorAll(sel)].map(e => { const r = e.getBoundingClientRect(); return r.width / r.height; })"""
+
+
+class ImagenesParaCompartir(PruebaEnNavegador):
+	# RN-2 · H-PUL2 criterio 1 (sin issue) · H-VIS 3.4, 3.5, 3.7
+	def test_las_13_llevan_el_logo_completo(self):
+		imagenes = sorted((RAIZ / "assets" / "img" / "og").glob("*.jpg"))
+		self.assertEqual(len(imagenes), 13)
+		self.abrir("/404.html")
+		for f in imagenes:
+			with self.subTest(f.name):
+				isotipo, nombre = self.pagina.evaluate(COMPARAR_LOGO, [f"/assets/img/og/{f.name}", ZONAS])
+				self.assertLess(nombre, MAXIMO, f"No está el nombre del logo en x 140-261 (error {nombre:.1f})")
+				self.assertLess(isotipo, MAXIMO, f"El isotipo no es el del logo completo (error {isotipo:.1f})")
+
+
+class PortadaDestacada(PruebaEnNavegador):
+	def medir(self, ancho):
+		self.pagina.set_viewport_size({"width": ancho, "height": 812})
+		self.abrir("/blog/").wait_for_load_state("load")
+		self.pagina.evaluate("document.fonts.ready.then(() => 0)")
+		return self.pagina.evaluate(DESTACADA)
+
+	# RN-2 · H-PUL2 criterio 3 (sin issue): 21:9 hasta 600 px, con la sigla entera
+	def test_21_9_en_celular(self):
+		for ancho in (375, 600):
+			with self.subTest(ancho=ancho):
+				m = self.medir(ancho)
+				self.assertAlmostEqual(m["razon"], 21 / 9, delta=0.02, msg=f"La portada mide {m['razon']:.3f}:1")
+				self.assertTrue(m["sigla"], "La sigla «ERP» se sale de la portada")
+
+	# RN-2 · H-PUL2 criterio 3: en main, a 375, el título está a 246 px y el botón a 466 px del inicio de la destacada
+	def test_titulo_y_boton_quedan_mas_arriba(self):
+		m = self.medir(375)
+		self.assertLess(m["titulo"], 246 - 30, f"El título sigue a {m['titulo']:.0f} px")
+		self.assertLess(m["boton"], 466 - 30, f"«Leer artículo» sigue a {m['boton']:.0f} px")
+
+	# RN-2 · H-PUL2 criterio 4 (sin issue): por encima de 600 px no cambia (resguardo: hoy ya pasa)
+	def test_16_9_por_encima_de_600(self):
+		for ancho in (601, 768, 1440):
+			with self.subTest(ancho=ancho):
+				self.assertAlmostEqual(self.medir(ancho)["razon"], 16 / 9, delta=0.02)
+
+	# RN-2 · H-PUL2 criterio 4: tarjetas y portadas de los artículos, iguales en todo ancho (resguardo: hoy ya pasa)
+	def test_las_demas_portadas_no_cambian(self):
+		casos = [("/blog/", ".card.post .cover", {375: 1, 768: 16 / 9, 1440: 16 / 9})]
+		casos.append(("/blog/que-es-un-erp/", "li .cover", {375: 16 / 9, 768: 16 / 9, 1440: 16 / 9}))
+		for camino, selector, anchos in casos:
+			for ancho, razon in anchos.items():
+				with self.subTest(pagina=camino, portada=selector, ancho=ancho):
+					self.pagina.set_viewport_size({"width": ancho, "height": 812})
+					self.abrir(camino).wait_for_load_state("load")
+					medidas = self.pagina.evaluate(RAZONES, selector)
+					self.assertTrue(medidas, "No hay portadas con ese selector")
+					for m in medidas:
+						self.assertAlmostEqual(m, razon, delta=0.02)
+
+
+class SalidasDe404(PruebaEnNavegador):
+	# RN-5 · H-PUL2 criterio 6 (sin issue): dos botones y, debajo, «Ir al inicio» como enlace de texto
+	def test_dos_botones_y_el_inicio_como_enlace(self):
+		for ancho, alto in ((375, 812), (1440, 900)):
+			with self.subTest(ancho=ancho):
+				self.pagina.set_viewport_size({"width": ancho, "height": alto})
+				p = self.abrir("/404.html")
+				p.wait_for_load_state("load")
+				botones = [t.split("\n")[0].strip() for t in p.locator("main .btn").all_inner_texts()]
+				self.assertEqual(botones, ["Agenda tu demo", "WhatsApp"], "Los botones no son solo la demo y WhatsApp")
+				inicio = p.locator("main a", has_text="Ir al inicio")
+				self.assertEqual(inicio.count(), 1)
+				self.assertEqual(inicio.get_attribute("href"), "/")
+				caja = inicio.bounding_box()
+				for b in p.locator("main .btn").all():
+					c = b.bounding_box()
+					self.assertGreaterEqual(caja["y"], c["y"] + c["height"], "«Ir al inicio» no va debajo de los botones")
+				self.assertGreaterEqual(caja["height"], 44, "Área de toque menor de 44 px de alto")
+				self.assertGreaterEqual(caja["width"], 44)
+				for _ in range(10):
+					p.keyboard.press("Tab")
+					if inicio.evaluate("e => e === document.activeElement"):
+						break
+				foco = inicio.evaluate("e => [e.matches(':focus-visible'), getComputedStyle(e).outlineStyle, getComputedStyle(e).boxShadow]")
+				self.assertTrue(foco[0] and (foco[1] != "none" or foco[2] != "none"), f"Sin foco visible: {foco}")
+
 
 if __name__ == "__main__":
 	unittest.main()
