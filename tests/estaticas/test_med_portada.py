@@ -96,15 +96,15 @@ class LoQueNoCambia(unittest.TestCase):
 			"$79,99al mes + IVA · Univia Start, usuariosActivación $280 + IVA, pago únicoVer plan →")
 
 	# RN-2 · H-MED criterio 7: metadatos para buscadores y para compartir
+	# Textos cambiados por H-MED2 (criterios 1, 2, 4 y 5), con OK de Joy en la parada 1 (2026-12-22)
 	def test_metadatos_del_inicio_no_cambian(self):
 		esperado = {
 			("name", "description"): "ERP para pymes ecuatorianas: contabilidad, facturación electrónica SRI, ATS, compras, "
-				"ventas e inventario en un solo sistema, con soporte local. Desde $79,99 + IVA al mes.",
-			("property", "og:title"): "Univia Tech: todo tu negocio, todo bajo control",
-			("property", "og:description"): "Contabilidad, facturación electrónica, inventario y ventas en un solo sistema, "
-				"alineado al SRI y con soporte local.",
+				"ventas e inventario con soporte local. Desde $79,99 + IVA al mes.",
+			("property", "og:title"): "Univia Tech: todo bajo control, a la medida de tu negocio",
+			("property", "og:description"): BAJADA,
 			("property", "og:image"): "https://landing.univiatech.com/assets/img/og/inicio.jpg",
-			("property", "og:image:alt"): "Univia Tech: Todo tu negocio, todo bajo control.",
+			("property", "og:image:alt"): "Univia Tech: Todo bajo control, a la medida de tu negocio.",
 		}
 		for (atributo, nombre), valor in esperado.items():
 			with self.subTest(meta=nombre):

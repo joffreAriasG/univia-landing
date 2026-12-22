@@ -26,9 +26,9 @@ RESPUESTA_INICIO = (
 	"5 % en Start, 10 % en Smart, 12 % en Next y 15 % en One."
 )
 
-# `og:image:alt` de hoy (main): la historia pide que no cambie
+# `og:image:alt` de hoy (main): la historia pide que no cambie (el del inicio cambió con H-MED2, OK de Joy)
 ALT = {
-	"/": "Univia Tech: Todo tu negocio, todo bajo control.",
+	"/": "Univia Tech: Todo bajo control, a la medida de tu negocio.",
 	"/planes/": "Univia Tech: Planes y precios de Univia",
 	"/plataforma/": "Univia Tech: El ERP que ordena tu operación desde la raíz.",
 	"/nosotros/": "Univia Tech: Tu empresa bajo control, sin complicaciones.",
