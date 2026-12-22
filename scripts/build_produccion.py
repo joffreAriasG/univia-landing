@@ -10,6 +10,8 @@ Cambios respecto del repo:
 - El ERP de QA pasa a ser el de producción (`lead.js` y `data-erp`, en las 13 páginas).
 - El dominio de la copia de prueba (landing.univiatech.com) pasa a https://univiatech.com en canonical, og:url,
   og:image y datos estructurados (#15).
+- Los IDs del Pixel de Meta y del Insight Tag de LinkedIn se escriben en `seguimiento.js` (H-PIX); además
+  `seguimiento.js` solo mide en univiatech.com y www.
 - Solo con la variable de entorno LANZAMIENTO=1 (Cloudflare Pages → Settings → Variables): se quita el `noindex` y se
   generan robots.txt y sitemap.xml. Sin ella el sitio sigue sin indexarse (además de Cloudflare Access).
 
@@ -38,6 +40,9 @@ NOINDEX = '<meta name="robots" content="noindex,nofollow">'
 # Lo que no se publica: herramientas del repo y el dominio de GitHub Pages.
 LEAD_JS = re.compile(r'<script[^>]*src="[^"]*lead\.js[^"]*"[^>]*>')
 CANAL = "landing-univia"
+# H-PIX (Joy, 2026-12-22): IDs de medición, solo en el build de producción (univiatech.com). El seguimiento.js del repo
+# y la copia de prueba quedan vacíos. Son identificadores públicos (se ven en el HTML), no credenciales.
+IDS_MEDICION = {"META_PIXEL": "2254797408582361", "LINKEDIN": "10331594"}
 FUERA = {".git", ".github", "scripts", "dist", "_site", "README.md", "CNAME", ".nojekyll", ".gitattributes", ".gitignore",
          ".claude", "CLAUDE.md", "tests", ".venv"}
 
@@ -128,6 +133,16 @@ def main(argv: list[str] | None = None) -> int:
 			'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n",
 			encoding="utf-8",
 		)
+
+	seguimiento = salida / "seguimiento.js"
+	if seguimiento.exists():  # es opcional (verificar_sitio.py): sin él la página funciona igual, sin medir
+		js = seguimiento.read_text(encoding="utf-8")
+		for clave, valor in IDS_MEDICION.items():
+			js, n = re.subn(rf"(\b{clave}:\s*)''", rf"\g<1>'{valor}'", js)
+			if n != 1:
+				print(f"ERROR: no se encontró {clave}: '' en seguimiento.js")
+				return 1
+		seguimiento.write_text(js, encoding="utf-8", newline="\n")
 
 	paginas = len(list(salida.rglob("index.html")))
 	print(f"{salida.name}/: {paginas} páginas, {cambiadas} apuntan ahora a {ERP_PRODUCCION}; dominio {SITIO}")
