@@ -89,11 +89,12 @@ class LaMedidaNoVaIncluida(unittest.TestCase):
 
 class LoQueNoCambia(unittest.TestCase):
 	# RN-12 · H-MED criterio 5: la línea de la oferta del hero
+	# H-USR (OK de Joy, 2026-12-22): el 5 de Start ya viene escrito en el HTML
 	def test_linea_de_la_oferta_no_cambia(self):
 		m = re.search(r'<a class="oferta" href="planes/">(.*?)</a>', hero(), re.S)
 		self.assertIsNotNone(m, "El hero no tiene la línea de la oferta")
 		self.assertEqual(texto_de(m.group(1)),
-			"$79,99al mes + IVA · Univia Start, usuariosActivación $280 + IVA, pago únicoVer plan →")
+			"$79,99al mes + IVA · Univia Start, 5 usuariosActivación $280 + IVA, pago únicoVer plan →")
 
 	# RN-2 · H-MED criterio 7: metadatos para buscadores y para compartir
 	# Textos cambiados por H-MED2 (criterios 1, 2, 4 y 5), con OK de Joy en la parada 1 (2026-12-22)
