@@ -53,7 +53,7 @@ class TestInicioMovil(PruebaEnNavegador):
 				p.wait_for_function("document.querySelectorAll('#plans .plan').length === 4")
 				p.evaluate("document.fonts.ready.then(() => true)")
 				y = p.evaluate("document.getElementById('agenda').getBoundingClientRect().top + scrollY")
-				self.assertLess(y, 7250 - holgura, f"A {ancho} px el calendario empieza a {y:.0f} px (tope {7250 - holgura}: 7.000 menos {holgura} de holgura)")
+				self.assertLess(y, 7250 - holgura, f"A {ancho} px el calendario empieza a {y:.0f} px (tope {7250 - holgura}: 7.250 menos {holgura} de holgura)")
 
 	# #62 · hallazgo 4 · 6 o 7 preguntas visibles y «Ver todas» muestra el resto
 	def test_preguntas_resumidas(self):
