@@ -7,6 +7,13 @@ bloquea todo lo que no es localhost.
 from tests.estaticas import sitio
 from tests.navegador.servidor import PruebaEnNavegador
 
+# Las 13 páginas por su ruta (así las encuentra la tabla AFECTA de scripts/pruebas_navegador.py).
+PAGINAS = (
+	"/", "/planes/", "/plataforma/", "/nosotros/", "/politica-de-datos/", "/blog/",
+	"/blog/cierre-contable-mensual/", "/blog/como-elegir-un-erp/", "/blog/control-de-inventario/", "/blog/excel-o-erp/",
+	"/blog/notas-de-credito-y-retenciones/", "/blog/que-es-el-ats/", "/blog/que-es-un-erp/",
+)
+
 MEDIR = """() => {
   const lista = document.querySelector('footer ul.redes');
   if (!lista) return null;
@@ -23,8 +30,8 @@ class TestRedesEnElPieMovil(PruebaEnNavegador):
 
 	# H-RED criterio 5: ≥ 44 px de alto a 375 px, alineados a la izquierda, sin desborde
 	def test_5_tamano_de_toque_y_sin_desborde(self):
-		for p in sitio.paginas():
-			camino = sitio.ruta(p)
+		self.assertEqual(sorted(PAGINAS), sorted(sitio.ruta(p) for p in sitio.paginas()))
+		for camino in PAGINAS:
 			with self.subTest(pagina=camino):
 				self.abrir(camino)
 				m = self.pagina.evaluate(MEDIR)
