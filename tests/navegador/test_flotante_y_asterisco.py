@@ -272,9 +272,13 @@ class _SinRegresion(_Recorrido):
 		for (ancho, alto), paginas in hoy.items():
 			self.pagina.set_viewport_size({"width": ancho, "height": alto})
 			for camino, minimo in paginas.items():
-				visible = porcentaje_alcanzable(self.recorrer(camino))
+				pasos = self.recorrer(camino)
+				visible = porcentaje_alcanzable(pasos)
+				# H-PUL, OK de Joy 2026-12-21 (tarjeta de la CI): se tolera una posición de diferencia, porque el
+				# Chromium de la CI mide distinto que el local (Nosotros 1440: 56,8 % en la CI, 57,14 % en local).
+				tolerancia = 100 / sum(1 for p in pasos if p["alcanzable"])
 				with self.subTest(pagina=camino, ancho=ancho):
-					self.assertGreaterEqual(visible * 100, minimo, f"Visible {visible:.1%}, en main {minimo} %")
+					self.assertGreaterEqual(visible * 100 + tolerancia, minimo, f"Visible {visible:.1%}, en main {minimo} %")
 
 
 class TestSinRegresionFueraDelBlogMovil(_SinRegresion):
