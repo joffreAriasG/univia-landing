@@ -43,6 +43,7 @@ class TestInicioMovil(PruebaEnNavegador):
 	# [H-118 criterio 1] Ampliada (cambio a una prueba aprobada, autorizado en la parada 1 de H-118): antes solo medía a
 	# 375 y sin holgura (pasaba por 28 px). Ahora mide a 360 y 375, en mensual, con 40 y 80 px de holgura. Motivo: a 360 px
 	# (Android común) el calendario ya empezaba en 7.028 y nadie lo vigilaba.
+	# H-MED2 (Joy, 2026-12-22): la fila de desarrollos a medida suma ~250 px; el tope base sube de 7.000 a 7.250.
 	def test_calendario_antes_de_7000(self):
 		for ancho, alto, holgura in ((360, 800, 40), (375, 812, 80)):
 			with self.subTest(ancho=ancho):
@@ -52,7 +53,7 @@ class TestInicioMovil(PruebaEnNavegador):
 				p.wait_for_function("document.querySelectorAll('#plans .plan').length === 4")
 				p.evaluate("document.fonts.ready.then(() => true)")
 				y = p.evaluate("document.getElementById('agenda').getBoundingClientRect().top + scrollY")
-				self.assertLess(y, 7000 - holgura, f"A {ancho} px el calendario empieza a {y:.0f} px (tope {7000 - holgura}: 7.000 menos {holgura} de holgura)")
+				self.assertLess(y, 7250 - holgura, f"A {ancho} px el calendario empieza a {y:.0f} px (tope {7250 - holgura}: 7.250 menos {holgura} de holgura)")
 
 	# #62 · hallazgo 4 · 6 o 7 preguntas visibles y «Ver todas» muestra el resto
 	def test_preguntas_resumidas(self):

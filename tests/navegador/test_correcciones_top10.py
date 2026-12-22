@@ -122,10 +122,11 @@ class TestInicioMovil(PruebaEnNavegador):
 		self.assertFalse(lima, "La oferta tiene un botón lima")
 
 	# Criterio 4 · el calendario sigue antes de 7.000 px
+	# H-MED2 (Joy, 2026-12-22): la fila de desarrollos a medida suma ~250 px; el tope base sube de 7.000 a 7.250.
 	def test_calendario_antes_de_7000(self):
 		p = self.planes()
 		y = p.evaluate("document.getElementById('agenda').getBoundingClientRect().top + scrollY")
-		self.assertLess(y, 7000, f"El calendario empieza a {y:.0f} px")
+		self.assertLess(y, 7250, f"El calendario empieza a {y:.0f} px")
 
 	# Criterio 5 y 7 · «Saltar al contenido» aparece con Tab y el contenido no queda bajo la cabecera
 	def test_saltar_con_tab(self):

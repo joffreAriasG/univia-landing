@@ -109,15 +109,16 @@ NINGUNO = frozenset()
 # Qué módulos abren cada página (si cambia algo que solo carga esa página, se corren estos).
 ABREN_INICIO = frozenset({
 	"test_agenda_aviso", "test_agenda_aviso_accesible", "test_correcciones_top10", "test_demo_movil", "test_diseno_top10",
-	"test_errores_accesibles", "test_flotante_y_asterisco", "test_fuentes", "test_medicion", "test_nosotros", "test_origen_desde_el_blog", "test_pendientes_diseno",
-	"test_pestana_nueva", "test_planes_activacion", "test_planes_modulos", "test_planes_selector_anual",
+	"test_errores_accesibles", "test_flotante_y_asterisco", "test_fuentes", "test_med2_compartir_planes_faq", "test_medicion", "test_nosotros", "test_origen_desde_el_blog",
+	"test_pendientes_diseno", "test_pestana_nueva", "test_planes_activacion", "test_planes_modulos", "test_planes_selector_anual",
 	"test_planes_selector_una_linea", "test_planes_sin_saltos", "test_planes_tarjeta_v4", "test_planes_usuarios",
 	"test_vis_navegador", "test_whatsapp", "test_whatsapp_sin_js",
 })
 ABREN_PLANES = frozenset({
 	"test_agenda_aviso", "test_caminos_alternos", "test_contenido_lead", "test_cu3_cu5", "test_demo_movil",
-	"test_diseno_top10", "test_errores_accesibles", "test_flotante_y_asterisco", "test_fuentes", "test_medicion",
-	"test_nosotros", "test_origen_desde_el_blog", "test_pendientes_diseno", "test_pestana_nueva", "test_planes", "test_planes_activacion", "test_planes_anual_ahorro",
+	"test_diseno_top10", "test_errores_accesibles", "test_flotante_y_asterisco", "test_fuentes", "test_med2_compartir_planes_faq",
+	"test_medicion", "test_nosotros", "test_origen_desde_el_blog", "test_pendientes_diseno", "test_pestana_nueva", "test_planes",
+	"test_planes_activacion", "test_planes_anual_ahorro",
 	"test_planes_encabezado", "test_planes_modulos", "test_planes_precio_visible", "test_planes_selector_anual",
 	"test_planes_selector_una_linea", "test_planes_sin_saltos", "test_planes_tarjeta_v4", "test_planes_usuarios",
 	"test_validacion_y_bots", "test_vis_navegador", "test_whatsapp", "test_whatsapp_sin_js",
