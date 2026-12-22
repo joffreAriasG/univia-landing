@@ -313,8 +313,11 @@ class TestSinMarcadoresNiPromesas(unittest.TestCase):
 	def test_4_sin_marcadores(self):
 		t = contenido()
 		publicado = BLOQUES.sub(lambda m: m.group(0) if "ld+json" in m.group(0) else " ", t)
-		for marcador in ("PENDIENTE", "[", "Nombre Apellido", "Lorem", "Próximamente"):
+		# H-RED (OK de Joy, 2026-12-22): los «[» de las listas del JSON-LD (sameAs) no son marcadores
+		sin_listas_json = BLOQUES.sub(lambda m: " " if "ld+json" in m.group(0) else m.group(0), publicado)
+		for marcador in ("PENDIENTE", "Nombre Apellido", "Lorem", "Próximamente"):
 			self.assertNotIn(marcador, publicado, f"Marcador «{marcador}» en el HTML publicado")
+		self.assertNotIn("[", sin_listas_json, "Marcador «[» en el HTML publicado")
 
 	# H-NOS criterio 5 · precios.feature «no se promete lo que no está decidido» · RN-2, RN-3, RN-9
 	def test_5_sin_cifras_clientes_ni_datos_legales_en_el_texto_visible(self):
@@ -386,7 +389,8 @@ class TestJsonLd(unittest.TestCase):
 	def test_17_sin_datos_legales_ni_personas(self):
 		contenido()
 		crudo = json.dumps(sitio.json_ld(PAGINA))
-		for prohibido in ("legalName", "taxID", "address", "founder", "employee", "sameAs", "Person"):
+		# H-RED (OK de Joy, 2026-12-22): `sameAs` con las redes de Univia Tech ya se permite
+		for prohibido in ("legalName", "taxID", "address", "founder", "employee", "Person"):
 			self.assertNotIn(prohibido, crudo, f"El JSON-LD de Nosotros no debe tener {prohibido}")
 
 

@@ -287,7 +287,8 @@ class TestSinRegresionFueraDelBlogMovil(_SinRegresion):
 	HOY = {
 		(375, 812): {"/": 60, "/planes/": 66, "/plataforma/": 72, "/blog/que-es-un-erp/": 77},
 		(768, 1024): {"/": 67, "/planes/": 62, "/plataforma/": 74, "/blog/que-es-un-erp/": 74, "/blog/": 55},
-		(1440, 900): {"/": 84, "/planes/": 68, "/plataforma/": 74, "/blog/que-es-un-erp/": 90, "/blog/": 71},
+		# /blog/ 1440: 71 → 69 con OK de Joy (2026-12-22, H-RED: el pie suma la fila de redes; medido 69,3 %)
+		(1440, 900): {"/": 84, "/planes/": 68, "/plataforma/": 74, "/blog/que-es-un-erp/": 90, "/blog/": 69},
 	}
 
 	# RN-2 · H-PUL criterio 4 (sin issue)
@@ -300,7 +301,8 @@ class TestEscritorio(_Recorrido):
 
 	# H-DET criterio 4 · #73 (visibilidad medida con este recorrido el 2026-12-01, antes del cambio: 71 %, 65 % y 44 %)
 	# Ajustado con OK de Joy (2026-12-21, H-VIS-1): /plataforma/ 64 % → 61 % (medido: 61,3 %)
-	HOY = {"/": 0.70, "/plataforma/": 0.61, "/blog/": 0.44, "/planes/": 0, "/blog/que-es-un-erp/": 0}
+	# Ajustado con OK de Joy (2026-12-22, H-RED: el pie suma la fila de redes): /plataforma/ 61 % → 60 % y /blog/ 44 % → 43 %
+	HOY = {"/": 0.70, "/plataforma/": 0.60, "/blog/": 0.43, "/planes/": 0, "/blog/que-es-un-erp/": 0}
 
 	def test_flotante_en_escritorio(self):
 		for camino, minimo in self.HOY.items():
