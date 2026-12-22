@@ -52,6 +52,7 @@ class TestCalendarioCerca(PruebaEnNavegador):
 
 	# RN-1 · H-VIS-1 criterio 1.2 · agendar_demo.feature «el calendario queda cerca en el celular»
 	# (el cambio de orden de M1 y la banda de M2 suman alto antes de la agenda: sigue con los márgenes de 40 y 80 px)
+	# H-MED2 (Joy, 2026-12-22): la fila de desarrollos a medida suma ~250 px; el tope base sube de 7.000 a 7.250.
 	def test_calendario_antes_de_7000(self):
 		for ancho, alto, holgura in ((360, 800, 40), (375, 812, 80)):
 			with self.subTest(ancho=ancho):
@@ -60,7 +61,7 @@ class TestCalendarioCerca(PruebaEnNavegador):
 				p.wait_for_function("document.querySelectorAll('#plans .plan').length === 4")
 				p.evaluate("document.fonts.ready.then(() => true)")
 				y = p.evaluate("document.getElementById('agenda').getBoundingClientRect().top + scrollY")
-				self.assertLess(y, 7000 - holgura, f"A {ancho} px el calendario empieza a {y:.0f} px (tope {7000 - holgura})")
+				self.assertLess(y, 7250 - holgura, f"A {ancho} px el calendario empieza a {y:.0f} px (tope {7250 - holgura})")
 
 
 class TestFilasAlineadas(PruebaEnNavegador):

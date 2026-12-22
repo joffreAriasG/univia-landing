@@ -190,7 +190,9 @@ class TestReescribe(CopiaDelSitio):
 		# [H-NOS] /nosotros/ suma 4 wa.me, 2 a la vista (#wa-val, #foot-contact) y ningún JSON-LD: [27, 18, 2], total 47.
 		# [H-VIS-1] la banda de cierre suma un .js-wa en inicio, planes y plataforma: [30, 18, 2], total 50.
 		# Ajustado con OK de Joy (2026-12-21, H-VIS-1).
-		self.assertEqual(list(conteo.values()), [30, 18, 2], "El sitio de partida no tiene las copias que describe H-108")
+		# [H-MED2] la fila de desarrollos a medida suma un wa.me en inicio y en planes: [32, 18, 2], total 52.
+		# Ajustado con OK de Joy (2026-12-22, H-MED2).
+		self.assertEqual(list(conteo.values()), [32, 18, 2], "El sitio de partida no tiene las copias que describe H-108")
 
 		self.sincronizar()
 

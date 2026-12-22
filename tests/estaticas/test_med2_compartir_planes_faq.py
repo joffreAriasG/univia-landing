@@ -6,6 +6,7 @@ botón está en tests/navegador/test_med2_compartir_planes_faq.py. El botón de 
 y NO la clase `js-wa`: esa clase marca los enlaces con el saludo general (pruebas de H-100 y H-108).
 """
 
+import functools
 import hashlib
 import re
 import unittest
@@ -33,6 +34,7 @@ NO_PROMETER = r"(?i)incluid|incluy|gratis|\$|%|\d+\s*(días?|semanas?|meses|hora
 PAGINAS_FILA = ("index.html", "planes/index.html")
 
 
+@functools.cache  # una sola lectura por página: fila() y nodos() comparan nodos del mismo árbol (OK de Joy, 2026-12-22)
 def nodos(camino: str) -> list:
 	arbol = marca._Arbol()
 	arbol.feed(pagina(camino))
