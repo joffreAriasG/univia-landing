@@ -2,7 +2,9 @@
    H-DET: en todo el sitio se esconde mientras queda sobre un control de menos de 120 px de alto (botón, enlace,
    pregunta, filtro, campo); sobre pósteres de video y portadas del blog sigue visible. landing.js usa
    univiaTapaControl en el inicio, planes y plataforma; aquí se aplica en el blog y los artículos, que además lo
-   esconden cuando la banda final con WhatsApp está a la vista (H-46). */
+   esconden cuando la banda final con WhatsApp está a la vista (H-46).
+   H-PUL: el enlace del título que se estira sobre toda la tarjeta del blog se mide por la tarjeta, salvo que el foco
+   visible esté dentro de ella (así el flotante no tapa el anillo de foco). */
 (function(){
   var CONTROLES='a[href],button,summary,select,input,textarea,[role=button]',MARGEN=8,GRANDE=120;
   window.univiaTapaControl=function(flo){
@@ -11,8 +13,10 @@
     var a={left:der-flo.offsetWidth,right:der,top:abajo-flo.offsetHeight,bottom:abajo};
     return [].some.call(document.querySelectorAll(CONTROLES),function(b){
       if(b===flo||flo.contains(b))return false;
-      var r=b.getBoundingClientRect();
-      if(!r.width||!r.height||r.height>=GRANDE)return false;
+      var d=b.matches('.card.post h3 a')&&getComputedStyle(b,'::after');
+      var tarjeta=d&&d.position==='absolute'&&d.content!=='none'&&b.closest('.card.post');
+      var r=(tarjeta||b).getBoundingClientRect(),foco=tarjeta&&tarjeta.querySelector(':focus-visible');
+      if(!r.width||!r.height||(r.height>=GRANDE&&!foco))return false;
       if(!(r.left<a.right+m&&r.right>a.left-m&&r.top<a.bottom+m&&r.bottom>a.top-m))return false;
       return getComputedStyle(b).visibility!=='hidden';
     });
