@@ -35,15 +35,19 @@ skill ni en documentos del repo.
   `implementacion` van al lado. Tarjetas, tabla y selector anual se pintan desde ahí.
 - Tras cambiar `PLANES` o `implementacion`: `python scripts/sincronizar_planes.py` reescribe las tarjetas (inicio y
   planes) y la tabla comparativa escritas en el HTML (H-156; nada de eso se edita a mano). `--comprobar` solo revisa
-  (sale con 1 y nombra las páginas con desfase); `--raiz <carpeta>` para otra copia del sitio. Después actualiza el
-  `og:updated_time` de `index.html` y `planes/index.html` con la fecha del día (hora de Ecuador) y corre
-  `python scripts/fechas_paginas.py --actualizar` (H-152).
+  (sale con 1 y nombra las páginas con desfase); `--raiz <carpeta>` para otra copia del sitio. Sale con 2, sin
+  escribir, si no puede leer `landing.js` o las páginas.
 - Copias escritas a mano que se prueban contra `PLANES` / `BOLSAS`. Búscalas con `grep -rn` en `*.html`, **blog
   incluido**, de cada forma del valor anterior: monto del sitio (`$1.234,56`), JSON-LD (`"price":"1234.56"`),
   descuento (`<n> %`) y horas (`<n> horas`). Suelen estar en `index.html` (preguntas frecuentes `#preguntas`,
   `FAQPage` y `Offer` del JSON-LD, franja de oferta), `planes/index.html` (horas adicionales y totales, notas),
   `plataforma/index.html` y artículos de `blog/` que citan la cifra (también en su `FAQPage`). Todo monto lleva
   «+ IVA» en la misma frase (RN-8).
+
+**Fechas (H-152), al final, con todo el HTML ya editado**
+- Si cambió `PLANES`, `implementacion` o `BOLSAS`, o el `<main>` de una página: actualiza su fecha con el día de hoy
+  (hora de Ecuador), `og:updated_time` en inicio, planes y plataforma, `dateModified` en un artículo, y corre
+  `python scripts/fechas_paginas.py --actualizar`. Sin eso falla `test_h152_sitemap_lastmod`.
 
 **WhatsApp** (nada se edita a mano en el HTML)
 1. `CONTACTO.whatsapp` y `CONTACTO.whatsappVisible` en `assets/js/landing.js` (el mismo número).
@@ -76,7 +80,8 @@ skill ni en documentos del repo.
 - Navegador, solo lo afectado desde `origin/main`:
   `../univia-landing/.venv/Scripts/python scripts/pruebas_navegador.py --cambios` (`--listar` muestra los grupos).
   La CI corre todo.
-- Lo que lleva `PYTHONUTF8=1`, `pruebas_navegador.py` y `sincronizar_contacto.py --comprobar` lo corre la sesión
+- Lo que lleva `PYTHONUTF8=1`, `pruebas_navegador.py`, `sincronizar_contacto.py --comprobar` y
+  `sincronizar_planes.py --comprobar` lo corre la sesión
   principal o el `dev`: el hook los bloquea al `qa` y al `revisor`. El `qa` usa
   `../univia-landing/.venv/Scripts/python -m unittest discover -s tests/estaticas -t .` y
   `../univia-landing/.venv/Scripts/python -m unittest discover -s tests/navegador -t .`.
