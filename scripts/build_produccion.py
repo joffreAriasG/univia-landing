@@ -41,9 +41,10 @@ ERP_PRODUCCION = "https://erp.univiatech.com"
 SITIO_PRUEBA = "https://landing.univiatech.com"
 SITIO = "https://univiatech.com"
 NOINDEX = '<meta name="robots" content="noindex,nofollow">'
-# Lo que no se publica: herramientas del repo y el dominio de GitHub Pages.
+# H-152: de dónde sale la fecha de cada página para el sitemap.
 META_FECHA = re.compile(r'<meta property="og:updated_time" content="([^"]*)">')
 JSON_LD = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
+# Lo que no se publica: herramientas del repo y el dominio de GitHub Pages.
 LEAD_JS = re.compile(r'<script[^>]*src="[^"]*lead\.js[^"]*"[^>]*>')
 CANAL = "landing-univia"
 # H-PIX (Joy, 2026-12-22): IDs de medición, solo en el build de producción (univiatech.com). El seguimiento.js del repo
@@ -80,8 +81,8 @@ def fecha_de_pagina(texto: str, ruta: str) -> str | None:
 			bloques = [json.loads(b) for b in JSON_LD.findall(texto)]
 		except ValueError:
 			return None
-		nodos = [n for b in bloques for n in b.get("@graph", [b])]
-		halladas = [n.get("dateModified") for n in nodos if n.get("@type") == "BlogPosting"]
+		nodos = [n for b in bloques if isinstance(b, dict) for n in (b.get("@graph") if isinstance(b.get("@graph"), list) else [b])]
+		halladas = [n.get("dateModified") for n in nodos if isinstance(n, dict) and n.get("@type") == "BlogPosting"]
 	else:
 		halladas = META_FECHA.findall(texto)
 	valor = halladas[0] if len(halladas) == 1 else None
@@ -143,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
 		if pagina.name == "index.html":
 			ruta = pagina.parent.relative_to(salida).as_posix()
 			ruta = "/" if ruta == "." else f"/{ruta}/"
-			fechas[ruta] = fecha_de_pagina(nuevo, ruta)
+			fechas[ruta] = fecha_de_pagina(nuevo, ruta) if lanzamiento else None  # sin lanzar no se lee ni se exige
 	for archivo in salida.rglob("*"):
 		if archivo.is_file() and archivo.suffix in (".html", ".js", ".css", ".json", ".xml", ".txt"):
 			contenido = archivo.read_text(encoding="utf-8", errors="ignore")
