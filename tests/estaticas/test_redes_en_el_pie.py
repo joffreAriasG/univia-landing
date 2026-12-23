@@ -130,7 +130,7 @@ class SameAs(unittest.TestCase):
 class SoloEnlaces(unittest.TestCase):
 	# H-RED criterio 4 · RN-4: nada de Meta ni LinkedIn se carga desde el HTML (la medición vive en seguimiento.js)
 	def test_4_sin_recursos_de_redes(self):
-		recurso = re.compile(r"<(?:script|iframe|img|link|source)\b[^>]*(?:facebook\.com|fbcdn|licdn|linkedin\.com)", re.I)
+		recurso = re.compile(r"<(?:script|iframe|img|link|source)\b[^>]*(?:facebook\.com|fbcdn|licdn|linkedin\.com|instagram\.com|cdninstagram)", re.I)
 		for p in sitio.paginas():
 			with self.subTest(pagina=sitio.ruta(p)):
 				self.assertEqual(recurso.findall(sitio.leer(p)), [])
