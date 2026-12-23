@@ -13,6 +13,7 @@ from tests.estaticas import sitio
 REDES = [
 	("LinkedIn", "https://www.linkedin.com/company/univiatech/"),
 	("Facebook", "https://www.facebook.com/univiatech/"),
+	("Instagram", "https://www.instagram.com/univiatech/"),  # Joy, 2026-12-23
 ]
 ETIQUETA = "Univia Tech en redes sociales"
 AVISO = "(se abre en una pestaña nueva)"
