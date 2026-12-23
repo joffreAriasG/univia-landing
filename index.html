@@ -17,7 +17,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Univia Tech: Todo bajo control, a la medida de tu negocio.">
-<meta property="og:updated_time" content="2026-12-22">
+<meta property="og:updated_time" content="2026-12-23">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#262626">
 <link rel="icon" href="assets/img/icono/favicon.svg" type="image/svg+xml">
@@ -25,6 +25,8 @@
 <link rel="apple-touch-icon" href="assets/img/icono/apple-touch-icon.png">
 <link rel="preload" href="assets/fuentes/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="robots" content="noindex,nofollow">
+<!-- H-156: sin JavaScript el selector de pago no haría nada -->
+<noscript><style>.billing{display:none!important}</style></noscript>
 </head>
 <body>
 <a class="saltar" href="#inicio">Saltar al contenido</a>
@@ -279,7 +281,71 @@
         <button type="button" id="bill-y" aria-pressed="false">Pago anual (con descuento)</button>
       </div>
 
-      <div class="plans" id="plans"></div>
+      <div class="plans" id="plans">
+      	<article class="plan">
+      		<h3>Univia Start</h3>
+      		<p class="for">Micro y pequeñas empresas que quieren orden desde ya.</p>
+      		<div class="price"><b>$79,99</b><small>al mes + IVA</small></div>
+      		<div class="arranque" role="group" aria-label="Costo de implementación: $0,00. Activación: $280,00 + IVA, pago único.">
+      			<p class="et">Costo de implementación</p>
+      			<p class="cero"><span class="rayo" aria-hidden="true">⚡︎</span>$0,00</p>
+      			<p class="costo">Activación: <span class="nw">$280,00 + IVA<a class="ast" href="#nota-activacion" aria-label="Ver la nota sobre la activación">*</a></span>, <span class="nw">pago único</span></p>
+      		</div>
+      		<div class="cola">
+      			<ul class="datos"><li>5 usuarios · 1 empresa (RUC)</li><li>8 h de activación</li></ul>
+      			<ul><li>Contabilidad</li><li>Facturación electrónica</li><li>Anexo Transaccional ATS</li><li>Formularios 103 y 104</li><li>Plan de cuentas NIIF/SRI</li><li>Conciliación bancaria</li><li>Comisiones de vendedores y liquidación de tarjetas</li><li>Compras</li><li>Ventas</li><li>Inventario (stock)</li></ul>
+      			<a class="btn btn-ghost" href="#contacto">Quiero Start</a>
+      		</div>
+      	</article>
+      	<article class="plan featured">
+      		<h3>Univia Smart</h3>
+      		<p class="for">Pymes que ya crecieron y necesitan decidir con datos.</p>
+      		<div class="price"><b>$149,99</b><small>al mes + IVA</small></div>
+      		<div class="arranque" role="group" aria-label="Costo de implementación: $0,00. Activación: $840,00 + IVA, pago único.">
+      			<p class="et">Costo de implementación</p>
+      			<p class="cero"><span class="rayo" aria-hidden="true">⚡︎</span>$0,00</p>
+      			<p class="costo">Activación: <span class="nw">$840,00 + IVA<a class="ast" href="#nota-activacion" aria-label="Ver la nota sobre la activación">*</a></span>, <span class="nw">pago único</span></p>
+      		</div>
+      		<div class="cola">
+      			<ul class="datos"><li>10 usuarios · 1 empresa (RUC)</li><li>24 h de activación</li></ul>
+      			<ul><li class="inherit">Todo Univia Start</li><li>Gestión de activos fijos</li><li>Gestión de clientes (CRM)</li><li>WhatsApp integrado al CRM</li><li>Tableros de BI</li></ul>
+      			<a class="btn btn-primary" href="#contacto">Quiero Smart</a>
+      		</div>
+      	</article>
+      	<article class="plan">
+      		<h3>Univia Next</h3>
+      		<p class="for">Empresas en expansión (retail, comercio electrónico) con operación más compleja.</p>
+      		<div class="price"><b>$274,99</b><small>al mes + IVA</small></div>
+      		<div class="arranque" role="group" aria-label="Costo de implementación: $0,00. Activación: $2.170,00 + IVA, pago único.">
+      			<p class="et">Costo de implementación</p>
+      			<p class="cero"><span class="rayo" aria-hidden="true">⚡︎</span>$0,00</p>
+      			<p class="costo">Activación: <span class="nw">$2.170,00 + IVA<a class="ast" href="#nota-activacion" aria-label="Ver la nota sobre la activación">*</a></span>, <span class="nw">pago único</span></p>
+      		</div>
+      		<div class="cola">
+      			<ul class="datos"><li>25 usuarios · 1 empresa (RUC)</li><li>62 h de activación</li></ul>
+      			<ul><li class="inherit">Todo Univia Smart</li><li>Punto de venta en línea y sin conexión</li><li>Integración con plataformas de pago</li><li>Portal de clientes y proveedores</li><li>Manufactura y calidad del producto</li><li>Subcontratación</li><li>Tickets de soporte</li><li>RR. HH.: reclutamiento, asistencia, turnos y evaluaciones</li><li>Nómina</li></ul>
+      			<a class="btn btn-ghost" href="#contacto">Quiero Next</a>
+      		</div>
+      	</article>
+      	<article class="plan">
+      		<h3>Univia One</h3>
+      		<p class="for">Empresas grandes con más usuarios, más acompañamiento y módulos por industria.</p>
+      		<div class="price"><b>$499,99</b><small>al mes + IVA</small></div>
+      		<div class="arranque" role="group" aria-label="Costo de implementación: $0,00. Activación: $3.500,00 + IVA, pago único.">
+      			<p class="et">Costo de implementación</p>
+      			<p class="cero"><span class="rayo" aria-hidden="true">⚡︎</span>$0,00</p>
+      			<p class="costo">Activación: <span class="nw">$3.500,00 + IVA<a class="ast" href="#nota-activacion" aria-label="Ver la nota sobre la activación">*</a></span>, <span class="nw">pago único</span></p>
+      		</div>
+      		<div class="cola">
+      			<ul class="datos"><li>50 usuarios · 1 empresa (RUC)</li><li>100 h de activación</li></ul>
+      			<ul><li class="inherit">Todo Univia Next</li><li>Proyectos</li><li>Integraciones por API REST</li><li>Webhooks y datos en tiempo real</li></ul>
+      			<p class="grupo-titulo">Módulos por industria incluidos</p>
+      			<ul class="industrias"><li>Educación: colegios e institutos</li><li>Cursos en línea y academias</li><li>Salud: clínicas y consultorios</li><li>Restaurantes</li></ul>
+      			<p class="industrias-cierre">¿Tu sector es otro? Lo revisamos en la demo.</p>
+      			<a class="btn btn-ghost" href="#contacto">Quiero One</a>
+      		</div>
+      	</article>
+      </div>
       <p class="nota-activacion" id="nota-activacion">* Confirmamos el valor y el plazo de la activación al revisar tu información. Pueden variar si empiezas desde cero o migras datos de otro sistema.</p>
 
       <p class="ver-detalle"><a class="btn btn-ghost" href="planes/">Ver la comparativa completa y los paquetes de horas</a></p>

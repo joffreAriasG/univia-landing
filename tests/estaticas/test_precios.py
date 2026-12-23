@@ -44,9 +44,20 @@ def frases_con_monto_sin_iva(texto: str) -> list[str]:
 	return list(dict.fromkeys(malos))  # una vez por frase, aunque tenga varios montos
 
 
-def textos(pagina) -> dict[str, str]:
-	"""Texto visible, metadatos y textos del JSON-LD de una página."""
+def sin_filas_con_iva_en_el_rotulo(pagina) -> str:
+	"""[H-156] En la tabla escrita desde PLANES, el «+ IVA» de las celdas está en el rótulo de su fila."""
 	crudo = sitio.leer(pagina)
+	if sitio.ruta(pagina) != "/planes/":
+		return crudo
+	inicio, fin = sitio.interior(crudo, "plan-table")
+	tabla = re.sub(r'<tr\b[^>]*><th\b[^>]*>(?:(?!</th>).)*\+\sIVA(?:(?!</th>).)*</th>.*?</tr>', "", crudo[inicio:fin], flags=re.S)
+	return crudo[:inicio] + tabla + crudo[fin:]
+
+
+def textos(pagina, crudo: str | None = None) -> dict[str, str]:
+	"""Texto visible, metadatos y textos del JSON-LD de una página."""
+	if crudo is None:
+		crudo = sitio.leer(pagina)
 	visible = EN_LINEA.sub(" ", NO_VISIBLE.sub("\n", crudo))
 	visible = html.unescape(ETIQUETA.sub("\n", visible))
 	partes = {"visible": visible, "meta": "\n".join(html.unescape(c) for c in META.findall(crudo))}
@@ -70,7 +81,7 @@ class TestPreciosConIva(unittest.TestCase):
 	def test_todo_precio_dice_iva(self):
 		faltan = []
 		for pagina in sitio.paginas():
-			for donde, texto in textos(pagina).items():
+			for donde, texto in textos(pagina, sin_filas_con_iva_en_el_rotulo(pagina)).items():
 				faltan += [f"{sitio.ruta(pagina)} ({donde}): {f}" for f in frases_con_monto_sin_iva(texto)]
 		self.assertEqual(faltan, [], f"{len(faltan)} precios sin «+ IVA»:\n" + "\n".join(faltan))
 

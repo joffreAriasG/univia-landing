@@ -3,10 +3,11 @@
 Escenarios: precios.feature (repo privado univia-landing-specs). Textos: specs/textos/planes-act.md.
 """
 
+import json
 import unittest
 
 from tests.estaticas import sitio
-from tests.estaticas.test_promesas import hallazgos, texto
+from tests.estaticas.test_promesas import BLOQUES, ETIQUETAS, hallazgos, texto
 
 PLANES = {  # id: (activación, horas de activación)
 	"start": (280, 8), "smart": (840, 24), "next": (2170, 62), "one": (3500, 100),
@@ -47,7 +48,11 @@ class FuenteUnica(unittest.TestCase):
 	def test_horas_de_capacitacion_no_se_repiten_a_mano(self):
 		for camino in ("index.html", "planes/index.html", "plataforma/index.html", "blog/como-elegir-un-erp/index.html"):
 			with self.subTest(pagina=camino):
-				self.assertNotRegex(visible(camino), r"\b\d+ de \d+ horas\b")
+				# [H-156] sin el bloque que sincronizar_planes.py escribe desde PLANES
+				pagina = sitio.RAIZ / camino
+				a_mano = ETIQUETAS.sub(" ", BLOQUES.sub(" ", sitio.sin_planes_escritos(pagina, sitio.leer(pagina))))
+				a_mano = " ".join((a_mano + " " + json.dumps(sitio.json_ld(pagina), ensure_ascii=False)).split())
+				self.assertNotRegex(a_mano, r"\b\d+ de \d+ horas\b")
 		self.assertNotRegex(sitio.landing_js(), r"['\"]\s*\d+ de \d+ horas")
 
 	# H-ACT criterio 1
