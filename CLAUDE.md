@@ -40,6 +40,7 @@ Antes de construir algo nuevo usa la skill `revisar-contra-prd`. Para hacer un i
 | `disenador-grafico` | crea piezas visuales de marca (íconos, ilustraciones, imágenes para redes) en SVG y las propone | `../univia-landing-specs/specs/grafico/` | opus |
 | `analista-conversion` | mide el embudo visita → demo / WhatsApp por página, canal y UTM contra PRD §8 | `../univia-landing-specs/specs/analitica/` | opus |
 | `auditor-rendimiento` | mide rendimiento (LCP, CLS, peso) y accesibilidad AA por página en el navegador | `../univia-landing-specs/specs/auditoria/` | opus |
+| `auditor-seo` | audita el posicionamiento (indexación, títulos, datos estructurados, sitemap) contra las guías de Google | `../univia-landing-specs/specs/seo/` | opus |
 | `investigador-mercado` | competencia, precios publicados y mensajes de otros ERP con fuentes citadas | `../univia-landing-specs/specs/mercado/` | opus |
 | `redactor` | textos, preguntas frecuentes, SEO y artículos del blog | `../univia-landing-specs/specs/textos/`, `blog/` | sonnet |
 | `dev` | primero la prueba roja; el cambio solo con la prueba aprobada | `tests/`, `assets/`, `scripts/`, `seguimiento.js`, `*.html` | sonnet |
