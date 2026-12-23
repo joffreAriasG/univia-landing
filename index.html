@@ -106,13 +106,14 @@
   "@context":"https://schema.org",
   "@graph":[
     {"@type":"Organization","@id":"https://univiatech.com/#org","name":"Univia Tech","sameAs":["https://www.linkedin.com/company/univiatech/","https://www.facebook.com/univiatech/","https://www.instagram.com/univiatech/"],"url":"https://univiatech.com/","logo":"https://univiatech.com/media/logo-mask.png","email":"conversemos@univiatech.com","telephone":"+593967364449","areaServed":"EC","slogan":"Todo bajo control"},
+    {"@type":"WebSite","@id":"https://univiatech.com/#website","name":"Univia Tech","url":"https://univiatech.com/","inLanguage":"es-EC","publisher":{"@id":"https://univiatech.com/#org"}},
     {"@type":"SoftwareApplication","name":"Univia Tech ERP","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"es-EC","publisher":{"@id":"https://univiatech.com/#org"},
      "description":"ERP para pymes ecuatorianas: contabilidad, facturación electrónica, ATS, compras, ventas e inventario en un solo sistema.",
      "offers":[
-       {"@type":"Offer","name":"Univia Start","price":"79.99","priceCurrency":"USD"},
-       {"@type":"Offer","name":"Univia Smart","price":"149.99","priceCurrency":"USD"},
-       {"@type":"Offer","name":"Univia Next","price":"274.99","priceCurrency":"USD"},
-       {"@type":"Offer","name":"Univia One","price":"499.99","priceCurrency":"USD"}]}
+       {"@type":"Offer","name":"Univia Start","price":"79.99","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"79.99","priceCurrency":"USD","valueAddedTaxIncluded":false}},
+       {"@type":"Offer","name":"Univia Smart","price":"149.99","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"149.99","priceCurrency":"USD","valueAddedTaxIncluded":false}},
+       {"@type":"Offer","name":"Univia Next","price":"274.99","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"274.99","priceCurrency":"USD","valueAddedTaxIncluded":false}},
+       {"@type":"Offer","name":"Univia One","price":"499.99","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"499.99","priceCurrency":"USD","valueAddedTaxIncluded":false}}]}
   ]
 }
 </script>
