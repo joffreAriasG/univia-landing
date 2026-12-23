@@ -35,6 +35,7 @@ Para commits, usa el correo noreply de GitHub en vez del personal.
 | `scripts/sincronizar_contacto.py` | Copia el número de WhatsApp y el correo de `CONTACTO` a las páginas (H-106, H-122) |
 | `scripts/sincronizar_planes.py` | Escribe en inicio y planes las tarjetas y la tabla desde `PLANES`, para que se vean sin JavaScript; correrlo tras cambiar `PLANES` (H-156) |
 | `scripts/fechas_paginas.py` | Fechas del sitemap: si cambias el contenido de una página, actualiza su fecha (`og:updated_time`, o `dateModified` en los artículos) y corre `python scripts/fechas_paginas.py --actualizar` (H-152) |
+| `scripts/exportar_portadas.py` | Exporta a WebP las portadas de los artículos desde sus SVG (las rutas van por argumento) (H-167) |
 | `scripts/bajar_imagen.py` | En la CI, baja la imagen de Playwright con tope y reintentos (H-112) |
 
 Cada página es un `index.html` con su contenido y sus datos estructurados (JSON-LD); estilos y scripts comunes

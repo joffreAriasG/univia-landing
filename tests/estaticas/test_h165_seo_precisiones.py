@@ -65,16 +65,18 @@ class TestFechaDelTexto(unittest.TestCase):
 		for ruta in ACTUALIZADOS:
 			texto = texto_de(sitio.RAIZ, ruta)
 			with self.subTest(pagina=ruta, dato="dateModified"):
-				self.assertEqual(blog_posting(texto)["dateModified"], FECHA_DEL_TEXTO)
+				self.assertGreaterEqual(blog_posting(texto)["dateModified"], FECHA_DEL_TEXTO)
 			with self.subTest(pagina=ruta, dato="article:modified_time"):
-				self.assertEqual(MODIFICADO.findall(texto), [FECHA_DEL_TEXTO])
+				self.assertEqual(MODIFICADO.findall(texto), [blog_posting(texto)["dateModified"]])
 
 	# RN-2 · H-165 (criterio 5)
 	def test_criterio_5_el_registro_anota_el_dia_del_texto(self):
 		registro = json.loads((sitio.RAIZ / REGISTRO).read_text(encoding="utf-8"))
 		for ruta in ACTUALIZADOS:
 			with self.subTest(pagina=ruta):
-				self.assertEqual(registro[ruta]["fecha"], FECHA_DEL_TEXTO)
+				modificado = blog_posting(texto_de(sitio.RAIZ, ruta))["dateModified"]
+				self.assertGreaterEqual(modificado, FECHA_DEL_TEXTO)
+				self.assertEqual(registro[ruta]["fecha"], modificado)
 
 	# RN-2 · H-165 (criterio 5): guarda, pasa también hoy
 	def test_criterio_5_la_fecha_de_publicacion_no_cambia(self):
@@ -93,7 +95,9 @@ class TestFechaDelTexto(unittest.TestCase):
 			publicado = sitemap(salida)
 		for ruta in ACTUALIZADOS:
 			with self.subTest(pagina=ruta):
-				self.assertEqual(publicado[ruta], FECHA_DEL_TEXTO)
+				modificado = blog_posting(texto_de(sitio.RAIZ, ruta))["dateModified"]
+				self.assertGreaterEqual(modificado, FECHA_DEL_TEXTO)
+				self.assertEqual(publicado[ruta], modificado)
 
 
 if __name__ == "__main__":

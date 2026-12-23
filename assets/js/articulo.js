@@ -24,7 +24,9 @@
        con enlace, sin caja oscura, antes del 3.er H2 o, si ese queda pasada la mitad de la página, antes del 2.º.
        La caja de demo del final se mantiene. */
     var alto=document.documentElement.scrollHeight,cta=document.querySelector('.inline-cta a[href$="#agenda"]');
-    var h2Tercero=hs[2]&&hs[2].getBoundingClientRect().top+window.scrollY<alto*.42?hs[2]:hs[1];
+    /* H-167: la portada no cuenta, para que la línea no cambie de H2 por ella */
+    var portada=prose.querySelector('.art-portada'),extra=portada?portada.offsetHeight+parseFloat(getComputedStyle(portada).marginBottom):0;
+    var h2Tercero=hs[2]&&hs[2].getBoundingClientRect().top+window.scrollY-extra<(alto-extra)*.42?hs[2]:hs[1];
     if(h2Tercero&&cta){
       var dl=document.createElement('p'),ir=document.createElement('a');
       dl.className='demo-linea';dl.appendChild(document.createTextNode('¿Lo ves en tu empresa? '));

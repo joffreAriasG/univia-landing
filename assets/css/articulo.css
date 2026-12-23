@@ -4,9 +4,9 @@
 .art-head .meta{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;color:var(--muted);font-size:.9rem;margin-top:18px}
 .art-head h1{font-size:clamp(2rem,5vw,3.3rem);font-weight:700;letter-spacing:-.025em;margin-top:14px}
 .art-head .dek{font-size:1.18rem;color:var(--muted);margin-top:16px}
-.hero-cover{margin-bottom:40px}
-.hero-cover .cover{aspect-ratio:21/9}
-@media (max-width:600px){.hero-cover .cover{aspect-ratio:16/10}}
+/* H-167: portada del artículo, en la columna de texto y siempre en 21:9 */
+.art-portada{display:block;width:100%;height:auto;margin-bottom:32px;border:1px solid var(--line);border-radius:var(--r)}
+@media (max-width:900px){.art-portada{margin-bottom:24px}}
 .layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:56px;align-items:start;padding-bottom:72px}
 .toc{position:sticky;top:96px;font-size:.92rem}
 .toc h2{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--muted);margin-bottom:10px}
