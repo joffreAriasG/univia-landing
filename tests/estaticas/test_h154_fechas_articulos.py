@@ -14,7 +14,7 @@ import unittest
 from tests.estaticas import sitio
 from tests.estaticas.test_h152_sitemap_lastmod import REGISTRO, es_articulo, rutas, texto_de
 
-FECHA_DEL_CAMBIO = "2026-12-22"
+FECHA_DEL_CAMBIO = "2026-12-21"
 ACTUALIZADOS = ("/blog/como-elegir-un-erp/", "/blog/que-es-un-erp/")
 # {ruta: (fecha de publicación, la misma como se lee en la página)}
 PUBLICADOS = {
