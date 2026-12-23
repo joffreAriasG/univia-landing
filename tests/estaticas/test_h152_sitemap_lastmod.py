@@ -107,7 +107,7 @@ def problemas_de_fechas(raiz: Path, registro: dict) -> list[str]:
 			problemas.append(f"{nombre}: no declara una fecha AAAA-MM-DD válida (declara {fecha!r})")
 		elif not anotada:
 			problemas.append(f"{nombre}: no está en {REGISTRO.as_posix()}; corre `{COMANDO}`")
-		elif huella(raiz, ruta) != anotada.get("huella") and fecha == anotada.get("fecha") and fecha < hoy_ec():
+		elif huella(raiz, ruta) != anotada.get("huella") and fecha == anotada.get("fecha") and fecha != hoy_ec():
 			problemas.append(f"{nombre}: cambió el contenido principal y la fecha sigue en {fecha}; actualiza la fecha de la página y corre `{COMANDO}`")
 		elif fecha != anotada.get("fecha"):
 			problemas.append(f"{nombre}: declara {fecha} y el registro dice {anotada.get('fecha')}; corre `{COMANDO}`")

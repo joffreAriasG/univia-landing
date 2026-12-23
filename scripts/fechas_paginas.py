@@ -30,7 +30,7 @@ def actualizar(registro: dict) -> int:
 		fecha, marca, anotada = fecha_declarada(RAIZ, ruta), huella(RAIZ, ruta), registro.get(ruta)
 		if not fecha_valida(fecha):
 			problemas.append(f"{archivo(ruta)}: no declara una fecha AAAA-MM-DD válida (declara {fecha!r})")
-		elif anotada and marca != anotada.get("huella") and fecha == anotada.get("fecha") and fecha < hoy_ec():
+		elif anotada and marca != anotada.get("huella") and fecha == anotada.get("fecha") and fecha != hoy_ec():
 			problemas.append(f"{archivo(ruta)}: cambió el contenido principal y la fecha sigue en {fecha}; actualízala en la página")
 		nuevo[ruta] = {"fecha": fecha, "huella": marca}
 	if problemas:
