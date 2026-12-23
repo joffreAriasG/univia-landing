@@ -34,8 +34,12 @@
       h2Tercero.parentNode.insertBefore(dl,h2Tercero);
     }
 
-    /* Tiempo de lectura: 200 palabras por minuto */
+    /* Tiempo de lectura: 200 palabras por minuto. H-170: el índice del celular no cuenta, así da lo mismo en
+       cualquier ancho (se oculta solo mientras se lee innerText). */
+    var indice=tocm.closest('.toc-mobile'),antes=indice.style.display;
+    indice.style.display='none';
     var words=(prose.innerText||'').trim().split(/\s+/).length;
+    indice.style.display=antes;
     document.getElementById('rt').textContent=Math.max(1,Math.round(words/200))+' min de lectura';
 
     /* Compartir */
