@@ -285,8 +285,9 @@ class TestSinRegresionFueraDelBlogMovil(_SinRegresion):
 	# H-PUL criterio 4: porcentaje visible medido en `main` (2026-12-22), antes del cambio. Es un piso: «no empeora».
 	# `/` a 375 mide 61,5 %; el piso es 60 porque el texto más corto de Compromiso (criterio 5) lo deja en 60,5 %.
 	HOY = {
-		(375, 812): {"/": 60, "/planes/": 66, "/plataforma/": 72, "/blog/que-es-un-erp/": 77},
+		(375, 812): {"/": 60, "/planes/": 66, "/plataforma/": 72, "/blog/que-es-un-erp/": 76},
 		(768, 1024): {"/": 67, "/planes/": 62, "/plataforma/": 74, "/blog/que-es-un-erp/": 74, "/blog/": 55},
+		# /blog/que-es-un-erp/ 375: 77 → 76 con OK de Joffre (2026-12-23, H-167: la portada del artículo)
 		# /blog/ 1440: 71 → 69 con OK de Joy (2026-12-22, H-RED: el pie suma la fila de redes; medido 69,3 %)
 		(1440, 900): {"/": 84, "/planes/": 68, "/plataforma/": 74, "/blog/que-es-un-erp/": 90, "/blog/": 69},
 	}

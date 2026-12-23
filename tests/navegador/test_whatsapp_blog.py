@@ -16,6 +16,7 @@ from tests.navegador.test_whatsapp import PruebaWhatsApp
 FLOTANTE = ".wa-float"
 # #97: el flotante ya terminó de esconderse (la misma opacidad que mide `medir_flotante`).
 SE_ESCONDIO = "() => { const f = document.querySelector('.wa-float'); return !f || +getComputedStyle(f).opacity <= .5; }"
+SE_VE = "() => { const f = document.querySelector('.wa-float'); return !!f && !f.classList.contains('away') && +getComputedStyle(f).opacity >= .99; }"
 # H-46 criterio 1: el flotante ya no se mueve (cargada, sin transición; visible con opacidad final o con `away`).
 ESTABLE = (
 	"() => { const f = document.querySelector('.wa-float'); if (!f) return true;"
@@ -114,6 +115,9 @@ class TestFlotanteEnBlogMovil(PruebaWhatsApp):
 	def test_flotante_con_etiqueta_de_origen(self):
 		self.abrir("/blog/que-es-el-ats/?utm_source=meta&utm_campaign=meta-dic")
 		self.assertEqual(self.pagina.locator(FLOTANTE).count(), 1, "La página no tiene el botón flotante de WhatsApp")
+		if self.puede_ocultarse_por_control:  # móvil (H-167): al abrir puede cruzar un control; se baja un poco
+			self.pagina.evaluate("window.scrollBy(0, 200)")
+			self.esperar_flotante(SE_VE)
 		mensaje = self.mensaje_al_tocar(FLOTANTE)
 		self.assertTrue(mensaje.endswith("[ref: blog/que-es-el-ats · meta-dic]"), f"Mensaje: {mensaje!r}")
 

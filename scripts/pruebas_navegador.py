@@ -69,6 +69,7 @@ TIEMPOS = {
 	"test_fuentes": 1.9,
 	"test_h161_contacto_sin_javascript": 22.0,  # [H-161] estimado en local; reemplazar por la mediana de la CI al rehacer la tabla
 	"test_h163_contraste_smart_movil": 6.0,  # [H-163] estimado en local; reemplazar por la mediana de la CI al rehacer la tabla
+	"test_h167_portada_en_articulos": 30.0,  # [H-167] estimado en local; reemplazar por la mediana de la CI al rehacer la tabla
 	"test_iconos_redes": 4.0,  # [H-RED-2] estimado en local; reemplazar por la mediana de la CI al rehacer la tabla
 	"test_medicion": 6.8,
 	"test_pix": 5.0,
@@ -143,6 +144,7 @@ ABREN_BLOG = frozenset({  # /blog/ (índice)
 ABREN_ARTICULOS = frozenset({  # /blog/<artículo>/
 	"test_correcciones_top10", "test_diseno_top10", "test_flotante_y_asterisco", "test_fuentes", "test_medicion",
 	"test_nosotros", "test_origen_desde_el_blog", "test_pestana_nueva", "test_color_redes", "test_iconos_redes", "test_redes_en_el_pie", "test_whatsapp", "test_whatsapp_blog", "test_h161_contacto_sin_javascript",
+	"test_h167_portada_en_articulos",
 })
 ABREN_NOSOTROS = frozenset({  # /nosotros/ (H-NOS)
 	"test_agenda_aviso", "test_demo_movil", "test_diseno_top10", "test_nosotros", "test_origen_desde_el_blog", "test_pestana_nueva", "test_color_redes", "test_iconos_redes", "test_redes_en_el_pie", "test_whatsapp",

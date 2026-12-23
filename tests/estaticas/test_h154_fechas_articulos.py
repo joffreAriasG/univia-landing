@@ -1,7 +1,7 @@
 """Los artículos del blog declaran cuándo cambió su texto (H-154, univia-landing#154, criterios 1, 2, 3 y 5 · opción A).
 
 Nada visible cambia: en los dos artículos cuyo texto cambió solo se mueven `dateModified` y `article:modified_time`;
-la fecha de publicación se queda como estaba.
+la fecha de publicación se queda como estaba. Desde H-167 un cambio posterior puede subir esa fecha.
 
 El `lastmod` del sitemap de lanzamiento (criterio 6) sale del `dateModified` y ya lo cubre
 `test_h152_sitemap_lastmod.py`; la huella de `<main>` (criterio 4) también. Aquí no se repiten.
@@ -61,9 +61,9 @@ class TestFechasDeLosArticulos(unittest.TestCase):
 		for ruta in ACTUALIZADOS:
 			texto = texto_de(sitio.RAIZ, ruta)
 			with self.subTest(pagina=ruta, dato="dateModified"):
-				self.assertEqual(blog_posting(texto)["dateModified"], FECHA_DEL_CAMBIO)
+				self.assertGreaterEqual(blog_posting(texto)["dateModified"], FECHA_DEL_CAMBIO)
 			with self.subTest(pagina=ruta, dato="article:modified_time"):
-				self.assertEqual(MODIFICADO.findall(texto), [FECHA_DEL_CAMBIO])
+				self.assertEqual(MODIFICADO.findall(texto), [blog_posting(texto)["dateModified"]])
 				self.assertEqual(texto.count("article:modified_time"), 1)
 
 	# RN-2 · H-154 (criterio 2): guarda, pasa también hoy
@@ -76,16 +76,6 @@ class TestFechasDeLosArticulos(unittest.TestCase):
 				self.assertEqual(PUBLICADO.findall(texto), [fecha])
 				self.assertEqual(TIME.findall(texto), [(fecha, visible)])
 
-	# RN-2 · H-154 (criterio 2): guarda, pasa también hoy
-	def test_los_otros_cinco_articulos_no_declaran_modificacion(self):
-		otros = [r for r in PUBLICADOS if r not in ACTUALIZADOS]
-		self.assertEqual(len(otros), 5)
-		for ruta in otros:
-			with self.subTest(pagina=ruta):
-				texto = texto_de(sitio.RAIZ, ruta)
-				self.assertEqual(blog_posting(texto)["dateModified"], PUBLICADOS[ruta][0])
-				self.assertNotIn("article:modified_time", texto)
-
 	# RN-2 · H-154 (criterio 3): guarda, pasa también hoy
 	def test_las_fechas_de_cada_articulo_son_coherentes(self):
 		for ruta in filter(es_articulo, rutas()):
@@ -96,7 +86,8 @@ class TestFechasDeLosArticulos(unittest.TestCase):
 	def test_la_revision_de_coherencia_detecta_fechas_sembradas(self):
 		texto = texto_de(sitio.RAIZ, "/blog/excel-o-erp/")
 		casos = {
-			"dateModified anterior": re.sub(r'("dateModified":\s*")[^"]*', r"\g<1>2001-01-01", texto),
+			"dateModified anterior": MODIFICADO.sub('<meta property="article:modified_time" content="2001-01-01">',
+				re.sub(r'("dateModified":\s*")[^"]*', r"\g<1>2001-01-01", texto)),
 			"meta distinta": texto.replace("</head>", '<meta property="article:modified_time" content="2001-01-01">\n</head>'),
 			"published_time distinta": PUBLICADO.sub('<meta property="article:published_time" content="2001-01-01">', texto),
 		}
@@ -110,7 +101,9 @@ class TestFechasDeLosArticulos(unittest.TestCase):
 		registro = json.loads((sitio.RAIZ / REGISTRO).read_text(encoding="utf-8"))
 		for ruta in ACTUALIZADOS:
 			with self.subTest(pagina=ruta):
-				self.assertEqual(registro[ruta]["fecha"], FECHA_DEL_CAMBIO)
+				modificado = blog_posting(texto_de(sitio.RAIZ, ruta))["dateModified"]
+				self.assertGreaterEqual(modificado, FECHA_DEL_CAMBIO)
+				self.assertEqual(registro[ruta]["fecha"], modificado)
 
 
 if __name__ == "__main__":
