@@ -13,6 +13,7 @@ from tests.estaticas import sitio
 REDES = [
 	("LinkedIn", "https://www.linkedin.com/company/univiatech/"),
 	("Facebook", "https://www.facebook.com/univiatech/"),
+	("Instagram", "https://www.instagram.com/univiatech/"),  # Joy, 2026-12-23
 ]
 ETIQUETA = "Univia Tech en redes sociales"
 AVISO = "(se abre en una pestaña nueva)"
@@ -129,7 +130,7 @@ class SameAs(unittest.TestCase):
 class SoloEnlaces(unittest.TestCase):
 	# H-RED criterio 4 · RN-4: nada de Meta ni LinkedIn se carga desde el HTML (la medición vive en seguimiento.js)
 	def test_4_sin_recursos_de_redes(self):
-		recurso = re.compile(r"<(?:script|iframe|img|link|source)\b[^>]*(?:facebook\.com|fbcdn|licdn|linkedin\.com)", re.I)
+		recurso = re.compile(r"<(?:script|iframe|img|link|source)\b[^>]*(?:facebook\.com|fbcdn|licdn|linkedin\.com|instagram\.com|cdninstagram)", re.I)
 		for p in sitio.paginas():
 			with self.subTest(pagina=sitio.ruta(p)):
 				self.assertEqual(recurso.findall(sitio.leer(p)), [])
