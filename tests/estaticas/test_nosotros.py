@@ -119,7 +119,7 @@ class TestMetadatos(unittest.TestCase):
 
 	def test_1_idioma_noindex_un_solo_h1_titulo_y_descripcion(self):
 		t = contenido()
-		self.assertIn('<html lang="es">', t)
+		self.assertIn('<html lang="es-EC">', t)
 		self.assertIn('<meta name="robots" content="noindex,nofollow">', t)
 		self.assertEqual(len(re.findall(r"<h1\b", t)), 1, "Debe haber un solo h1")
 		self.assertEqual(re.search(r"<title>(.*?)</title>", t, re.S).group(1).strip(), TITULO)
