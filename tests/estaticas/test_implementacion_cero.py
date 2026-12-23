@@ -70,7 +70,8 @@ class ImplementacionEnUnSoloLugar(unittest.TestCase):
 	def test_nadie_escribe_el_cero_a_mano(self):
 		self.assertNotIn(CERO, sitio.landing_js(), "landing.js escribe «$0,00» a mano en vez de tomarlo del valor único")
 		for pagina in sitio.paginas():
-			crudo = sitio.leer(pagina).replace(respuesta(), "")  # el FAQ lo compara la prueba de abajo con PLANES
+			# [H-156] sin el bloque que sincronizar_planes.py escribe desde la fuente única
+			crudo = sitio.sin_planes_escritos(pagina, sitio.leer(pagina)).replace(respuesta(), "")  # el FAQ lo compara la prueba de abajo con PLANES
 			with self.subTest(pagina=sitio.ruta(pagina)):
 				self.assertNotIn(CERO, crudo)
 

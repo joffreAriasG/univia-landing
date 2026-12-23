@@ -11,7 +11,6 @@ import unittest
 
 from tests.estaticas import sitio
 from tests.estaticas.sitio import landing_js
-from tests.estaticas.test_promesas import texto
 
 ESPERADO = {"start": 5, "smart": 10, "next": 25, "one": 50}
 SPAN_USUARIOS = re.compile(r'<span data-usuarios="(\w+)">([^<]*)</span>')
@@ -48,7 +47,9 @@ class UsuariosPorPlan(unittest.TestCase):
 class MasEmpresasEnLaDemo(unittest.TestCase):
 	# H-RN11 criterio 4 · RN-2: «más empresas» se remite a la demo, sin cifra
 	def test_nota_de_mas_empresas_sin_cifra(self):
-		visible = texto(sitio.RAIZ / "planes" / "index.html")
+		pagina = sitio.RAIZ / "planes" / "index.html"
+		# [H-156] sin el bloque generado: dos celdas vecinas de la tabla se leen como «50 Empresas»
+		visible = texto_de(pagina, sitio.sin_planes_escritos(pagina, sitio.leer(pagina)))
 		self.assertIn("¿Necesitas operar más empresas? Lo conversamos en tu demo.", visible)
 		self.assertEqual(re.findall(r"\d+\s+(?:empresas|compañías)|(?:empresas|compañías)\s+adicionales", visible, re.I), [])
 
@@ -61,7 +62,7 @@ class SinUsuariosEscritosAMano(unittest.TestCase):
 		planes = usuarios_por_plan()
 
 		def sin_cifras_de_planes(pagina):
-			html = sitio.leer(pagina)
+			html = sitio.sin_planes_escritos(pagina, sitio.leer(pagina))  # [H-156]
 			return SPAN_USUARIOS.sub(lambda m: m.group(0) if m.group(2) != str(planes.get(m.group(1))) else "", html)
 
 		fuentes = [(sitio.ruta(p), texto_de(p, sin_cifras_de_planes(p))) for p in sitio.paginas()]

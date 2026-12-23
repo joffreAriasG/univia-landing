@@ -95,6 +95,31 @@ def usd(n: float) -> str:
 	return "$" + f"{int(entero):,}".replace(",", ".") + "," + decimales
 
 
+def interior(html: str, identificador: str) -> tuple[int, int]:
+	"""[H-156] (inicio, fin) del contenido del único elemento con ese `id`."""
+	aperturas = list(re.finditer(rf'<([a-z][\w-]*)\b[^>]*\sid="{re.escape(identificador)}"[^>]*>', html))
+	if len(aperturas) != 1:
+		raise ValueError(f"Debe haber un solo #{identificador}; hay {len(aperturas)}")
+	abre, nivel = aperturas[0], 1
+	for m in re.compile(rf"<(/?){abre.group(1)}\b[^>]*>").finditer(html, abre.end()):
+		nivel += -1 if m.group(1) else 1
+		if nivel == 0:
+			return abre.end(), m.start()
+	raise ValueError(f"#{identificador} no se cierra")
+
+
+# [H-156] Bloques que escribe `scripts/sincronizar_planes.py` desde PLANES (los vigila su `--comprobar`).
+PLANES_ESCRITOS = {"/": ("plans",), "/planes/": ("plans", "plan-table")}
+
+
+def sin_planes_escritos(pagina: Path, html: str) -> str:
+	"""El HTML sin el bloque generado, para las reglas sobre lo que alguien escribe a mano."""
+	for identificador in PLANES_ESCRITOS.get(ruta(pagina), ()):
+		inicio, fin = interior(html, identificador)
+		html = html[:inicio] + html[fin:]
+	return html
+
+
 def analizar_contacto(texto_landing_js: str) -> dict[str, str]:
 	"""[H-106] El analizador ÚNICO de `var CONTACTO={...}`: lo usan las pruebas (`contacto()`) y
 	`scripts/sincronizar_contacto.py` (criterio 7), así ambos leen el mismo número del texto de `landing.js` que se les dé.

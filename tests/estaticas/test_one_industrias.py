@@ -76,6 +76,11 @@ def faq_ld() -> str:
 def sin_lugares_permitidos(camino: str) -> str:
 	"""El contenido de la página sin los lugares donde las industrias sí pueden aparecer (criterio 4)."""
 	h = html(camino)
+	# [H-156] La tarjeta de One y su celda de la tabla, escritas desde PLANES
+	escritas = {"index.html": (("plans", "industrias"),), "planes/index.html": (("plans", "industrias"), ("plan-table", "ind-lista"))}
+	for bloque, clase in escritas.get(camino, ()):
+		inicio, fin = sitio.interior(h, bloque)
+		h = h[:inicio] + re.sub(rf'<ul class="{clase}">.*?</ul>', " ", h[inicio:fin], flags=re.S) + h[fin:]
 	if camino == "index.html":
 		h = re.sub(rf"<details><summary>{re.escape(PREGUNTA)}</summary>.*?</details>", " ", h, flags=re.S)
 		bloques = sitio.json_ld(sitio.RAIZ / "index.html")
