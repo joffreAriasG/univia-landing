@@ -31,6 +31,7 @@ CARRILES = {
 	"disenador-grafico": [DOCS + "grafico/"],
 	"analista-conversion": [DOCS + "analitica/"],
 	"auditor-rendimiento": [DOCS + "auditoria/"],
+	"auditor-seo": [DOCS + "seo/"],
 	"investigador-mercado": [DOCS + "mercado/"],
 	"redactor": [DOCS + "textos/", "blog/"],
 	"dev": ["tests/", "assets/", "scripts/", "seguimiento.js", "*.html"],
