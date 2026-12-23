@@ -25,6 +25,7 @@ class PruebaWhatsApp(PruebaEnNavegador):
 	def mensaje_al_tocar(self, selector: str) -> str:
 		"""Toca el enlace y devuelve el texto con el que se abre WhatsApp (la petición a wa.me se bloquea y se anota)."""
 		self.pagina.wait_for_selector(selector)
+		self.externas.clear()  # si queda el wa.me de un toque anterior, esperar_externa no espera al de este
 		self.pagina.locator(selector).first.click()
 		self.esperar_externa(("wa.me", "api.whatsapp.com"))
 		hacia_wa = [u for u in self.externas if urlsplit(u).netloc in ("wa.me", "api.whatsapp.com")]
