@@ -67,6 +67,7 @@ TIEMPOS = {
 	"test_flotante_y_asterisco.TestSaltoEscritorio.test_asterisco_de_la_tabla_muestra_nota_y_fila": 0.6,
 	"test_flotante_y_asterisco.TestSaltoMovil.test_asterisco_de_la_tabla_muestra_nota_y_fila": 0.6,
 	"test_fuentes": 1.9,
+	"test_h161_contacto_sin_javascript": 22.0,  # [H-161] estimado en local; reemplazar por la mediana de la CI al rehacer la tabla
 	"test_iconos_redes": 4.0,  # [H-RED-2] estimado en local; reemplazar por la mediana de la CI al rehacer la tabla
 	"test_medicion": 6.8,
 	"test_pix": 5.0,
@@ -116,7 +117,7 @@ ABREN_INICIO = frozenset({
 	"test_errores_accesibles", "test_flotante_y_asterisco", "test_fuentes", "test_med2_compartir_planes_faq", "test_medicion", "test_pix", "test_nosotros", "test_origen_desde_el_blog",
 	"test_pendientes_diseno", "test_pestana_nueva", "test_color_redes", "test_iconos_redes", "test_redes_en_el_pie", "test_planes_activacion", "test_planes_modulos", "test_planes_selector_anual",
 	"test_planes_selector_una_linea", "test_planes_sin_saltos", "test_planes_tarjeta_v4", "test_planes_usuarios",
-	"test_vis_navegador", "test_whatsapp", "test_whatsapp_sin_js", "test_h156_planes_sin_javascript",
+	"test_vis_navegador", "test_whatsapp", "test_whatsapp_sin_js", "test_h156_planes_sin_javascript", "test_h161_contacto_sin_javascript",
 })
 ABREN_PLANES = frozenset({
 	"test_agenda_aviso", "test_caminos_alternos", "test_contenido_lead", "test_cu3_cu5", "test_demo_movil",
@@ -125,24 +126,24 @@ ABREN_PLANES = frozenset({
 	"test_planes_activacion", "test_planes_anual_ahorro",
 	"test_planes_encabezado", "test_planes_modulos", "test_planes_precio_visible", "test_planes_selector_anual",
 	"test_planes_selector_una_linea", "test_planes_sin_saltos", "test_planes_tarjeta_v4", "test_planes_usuarios",
-	"test_validacion_y_bots", "test_vis_navegador", "test_whatsapp", "test_whatsapp_sin_js", "test_h156_planes_sin_javascript",
+	"test_validacion_y_bots", "test_vis_navegador", "test_whatsapp", "test_whatsapp_sin_js", "test_h156_planes_sin_javascript", "test_h161_contacto_sin_javascript",
 })
 ABREN_PLATAFORMA = frozenset({
 	"test_agenda_aviso", "test_agenda_tu_demo", "test_demo_movil", "test_diseno_top10", "test_errores_accesibles",
 	"test_flotante_y_asterisco", "test_nosotros", "test_pendientes_diseno", "test_pestana_nueva", "test_color_redes", "test_iconos_redes", "test_redes_en_el_pie", "test_whatsapp",
-	"test_whatsapp_sin_js",
+	"test_whatsapp_sin_js", "test_h161_contacto_sin_javascript",
 })
 ABREN_BLOG = frozenset({  # /blog/ (índice)
 	"test_correcciones_top10", "test_diseno_top10", "test_flotante_y_asterisco", "test_pestana_nueva", "test_color_redes", "test_iconos_redes", "test_redes_en_el_pie", "test_whatsapp",
-	"test_whatsapp_blog", "test_origen_desde_el_blog",
+	"test_whatsapp_blog", "test_origen_desde_el_blog", "test_h161_contacto_sin_javascript",
 })
 ABREN_ARTICULOS = frozenset({  # /blog/<artículo>/
 	"test_correcciones_top10", "test_diseno_top10", "test_flotante_y_asterisco", "test_fuentes", "test_medicion",
-	"test_nosotros", "test_origen_desde_el_blog", "test_pestana_nueva", "test_color_redes", "test_iconos_redes", "test_redes_en_el_pie", "test_whatsapp", "test_whatsapp_blog",
+	"test_nosotros", "test_origen_desde_el_blog", "test_pestana_nueva", "test_color_redes", "test_iconos_redes", "test_redes_en_el_pie", "test_whatsapp", "test_whatsapp_blog", "test_h161_contacto_sin_javascript",
 })
 ABREN_NOSOTROS = frozenset({  # /nosotros/ (H-NOS)
 	"test_agenda_aviso", "test_demo_movil", "test_diseno_top10", "test_nosotros", "test_origen_desde_el_blog", "test_pestana_nueva", "test_color_redes", "test_iconos_redes", "test_redes_en_el_pie", "test_whatsapp",
-	"test_whatsapp_sin_js",
+	"test_whatsapp_sin_js", "test_h161_contacto_sin_javascript",
 })
 ABREN_POLITICA = frozenset({"test_pestana_nueva"})  # recorre las 13 páginas del sitio
 ABREN_LANDING = ABREN_INICIO | ABREN_PLANES | ABREN_PLATAFORMA | ABREN_NOSOTROS  # las cuatro páginas con landing.js, agenda.js y landing.css
@@ -175,7 +176,7 @@ AFECTA = (  # (patrones, módulos, por qué); vale la primera entrada que coinci
 	(("nosotros/*",), ABREN_NOSOTROS, "página Nosotros"),
 	(("blog/index.html",), ABREN_BLOG, "índice del blog"),
 	(("blog/*",), ABREN_ARTICULOS, "artículo del blog"),
-	(("politica-de-datos/*",), ABREN_POLITICA | {"test_origen_desde_el_blog"}, "política de datos (carga origen.js)"),
+	(("politica-de-datos/*",), ABREN_POLITICA | {"test_origen_desde_el_blog", "test_h161_contacto_sin_javascript"}, "política de datos (carga origen.js)"),
 	(("assets/js/landing.js", "assets/css/landing.css"), ABREN_LANDING, "inicio, planes, plataforma y nosotros"),
 	(("assets/js/agenda.js",), PRUEBAN_AGENDA | PAGINA_ENTERA, "agenda de la demo"),
 	(("assets/js/wa-flotante.js",), PRUEBAN_FLOTANTE | PAGINA_ENTERA, "botón flotante de WhatsApp"),

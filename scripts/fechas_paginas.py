@@ -5,8 +5,9 @@ Cada página declara su fecha: los artículos en `dateModified` del JSON-LD; las
 del contenido principal (`<main>`; en inicio y planes también `PLANES` y `BOLSAS`) para saber cuándo quedó atrasada.
 
 Si cambias el contenido de una página: actualiza su fecha y corre `python scripts/fechas_paginas.py --actualizar`.
-Sin argumentos solo comprueba y lista los problemas. `--actualizar` no escribe nada si una página cambió y conserva la
-fecha registrada, o si le falta una fecha válida.
+Si la página ya declara la fecha de hoy en Ecuador, no hay que subirla otra vez: basta con `--actualizar`.
+Sin argumentos solo comprueba y lista los problemas. `--actualizar` no escribe nada si una página cambió y conserva una
+fecha registrada anterior a hoy (en Ecuador), o si le falta una fecha válida.
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
 from tests.estaticas.test_h152_sitemap_lastmod import (  # noqa: E402 (la huella y las reglas viven en la prueba)
-	REGISTRO, archivo, fecha_declarada, fecha_valida, huella, problemas_de_fechas, rutas)
+	REGISTRO, archivo, fecha_declarada, fecha_valida, hoy_ec, huella, problemas_de_fechas, rutas)
 
 
 def actualizar(registro: dict) -> int:
@@ -29,7 +30,7 @@ def actualizar(registro: dict) -> int:
 		fecha, marca, anotada = fecha_declarada(RAIZ, ruta), huella(RAIZ, ruta), registro.get(ruta)
 		if not fecha_valida(fecha):
 			problemas.append(f"{archivo(ruta)}: no declara una fecha AAAA-MM-DD válida (declara {fecha!r})")
-		elif anotada and marca != anotada.get("huella") and fecha == anotada.get("fecha"):
+		elif anotada and marca != anotada.get("huella") and fecha == anotada.get("fecha") and fecha < hoy_ec():
 			problemas.append(f"{archivo(ruta)}: cambió el contenido principal y la fecha sigue en {fecha}; actualízala en la página")
 		nuevo[ruta] = {"fecha": fecha, "huella": marca}
 	if problemas:
