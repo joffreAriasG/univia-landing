@@ -46,8 +46,10 @@ skill ni en documentos del repo.
 
 **Fechas (H-152), al final, con todo el HTML ya editado**
 - Si cambió `PLANES`, `implementacion` o `BOLSAS`, o el `<main>` de una página: actualiza su fecha con el día de hoy
-  (hora de Ecuador), `og:updated_time` en inicio, planes y plataforma, `dateModified` en un artículo, y corre
-  `python scripts/fechas_paginas.py --actualizar`. Sin eso falla `test_h152_sitemap_lastmod`.
+  (hora de Ecuador), `og:updated_time` en las páginas que no son artículos y `dateModified` en un artículo, y corre
+  `python scripts/fechas_paginas.py --actualizar`. Sin eso falla `test_h152_sitemap_lastmod`, que nombra cada página
+  que falte (un cambio de WhatsApp o correo toca casi todas). Si la página ya tenía la fecha de hoy, el script se
+  niega: no cambies la fecha y pregunta a Joffre cómo registrar el segundo cambio del día.
 
 **WhatsApp** (nada se edita a mano en el HTML)
 1. `CONTACTO.whatsapp` y `CONTACTO.whatsappVisible` en `assets/js/landing.js` (el mismo número).
