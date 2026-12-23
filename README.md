@@ -33,6 +33,7 @@ Para commits, usa el correo noreply de GitHub en vez del personal.
 | `media/` | Videos, portadas y logo (`logo-mask.png`, usado por todos los CSS) |
 | `scripts/verificar_sitio.py` | Revisión antes de publicar (también corre en cada PR) |
 | `scripts/sincronizar_contacto.py` | Copia el número de WhatsApp y el correo de `CONTACTO` a las páginas (H-106, H-122) |
+| `scripts/fechas_paginas.py` | Fechas del sitemap: si cambias el contenido de una página, actualiza su fecha (`og:updated_time`, o `dateModified` en los artículos) y corre `python scripts/fechas_paginas.py --actualizar` (H-152) |
 | `scripts/bajar_imagen.py` | En la CI, baja la imagen de Playwright con tope y reintentos (H-112) |
 
 Cada página es un `index.html` con su contenido y sus datos estructurados (JSON-LD); estilos y scripts comunes
