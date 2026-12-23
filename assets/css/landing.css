@@ -495,6 +495,23 @@ footer .fcontact{display:grid;gap:4px;text-align:right;min-width:0;overflow-wrap
 footer .redes{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 1.1em}
 footer .redes a{display:inline-flex;align-items:center;gap:.45em;padding-block:4px;text-underline-offset:3px}
 footer .redes svg{width:1.125em;height:1.125em;flex:none}
+/* H-RED-3: color de cada red solo al apuntar o con foco. Colores de marca: LinkedIn (brand.linkedin.com);
+   Facebook e Instagram (meta.com, brand resources). Con colores forzados no se aplican. */
+footer .redes{--red-linkedin:#0A66C2;--red-facebook:#0866FF;--red-instagram:#D62976}
+@media (hover:hover) and (forced-colors:none){
+  footer .redes a:hover .red-li .forma{fill:var(--red-linkedin)}
+  footer .redes a:hover .red-fb .forma{fill:var(--red-facebook)}
+  footer .redes a:hover .relleno{fill:#fff}
+  footer .redes a:hover .red-ig{stroke:var(--red-instagram)}
+  footer .redes a:hover .red-ig .punto{fill:var(--red-instagram)}
+}
+@media (forced-colors:none){
+  footer .redes a:focus-visible .red-li .forma{fill:var(--red-linkedin)}
+  footer .redes a:focus-visible .red-fb .forma{fill:var(--red-facebook)}
+  footer .redes a:focus-visible .relleno{fill:#fff}
+  footer .redes a:focus-visible .red-ig{stroke:var(--red-instagram)}
+  footer .redes a:focus-visible .red-ig .punto{fill:var(--red-instagram)}
+}
 @media (max-width:600px){footer .redes{justify-content:flex-start}footer .redes a{min-height:44px;padding-block:0}}
 @media (max-width:600px){footer .wrap{flex-direction:column;align-items:flex-start}footer .fcontact{text-align:left}footer{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
 @media (hover:none){.btn:hover{transform:none}}
