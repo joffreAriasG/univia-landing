@@ -33,6 +33,11 @@ skill ni en documentos del repo.
 **Precios, activación, horas, descuento, bolsas**
 - `assets/js/landing.js`: `PLANES` es la **fuente única** (RN-1, ADR 0003); `BOLSAS` (horas adicionales) e
   `implementacion` van al lado. Tarjetas, tabla y selector anual se pintan desde ahí.
+- Tras cambiar `PLANES` o `implementacion`: `python scripts/sincronizar_planes.py` reescribe las tarjetas (inicio y
+  planes) y la tabla comparativa escritas en el HTML (H-156; nada de eso se edita a mano). `--comprobar` solo revisa
+  (sale con 1 y nombra las páginas con desfase); `--raiz <carpeta>` para otra copia del sitio. Después actualiza el
+  `og:updated_time` de `index.html` y `planes/index.html` con la fecha del día (hora de Ecuador) y corre
+  `python scripts/fechas_paginas.py --actualizar` (H-152).
 - Copias escritas a mano que se prueban contra `PLANES` / `BOLSAS`. Búscalas con `grep -rn` en `*.html`, **blog
   incluido**, de cada forma del valor anterior: monto del sitio (`$1.234,56`), JSON-LD (`"price":"1234.56"`),
   descuento (`<n> %`) y horas (`<n> horas`). Suelen estar en `index.html` (preguntas frecuentes `#preguntas`,
@@ -67,6 +72,7 @@ skill ni en documentos del repo.
 - Estáticas (≈ 3 min): `PYTHONUTF8=1 ../univia-landing/.venv/Scripts/python -m unittest discover -s tests/estaticas -t .`
 - Revisión del sitio: `python scripts/verificar_sitio.py` (0 errores).
 - Contacto: `python scripts/sincronizar_contacto.py --comprobar` sale con 0.
+- Planes escritos en el HTML: `python scripts/sincronizar_planes.py --comprobar` sale con 0.
 - Navegador, solo lo afectado desde `origin/main`:
   `../univia-landing/.venv/Scripts/python scripts/pruebas_navegador.py --cambios` (`--listar` muestra los grupos).
   La CI corre todo.
