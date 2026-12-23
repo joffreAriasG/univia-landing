@@ -1,0 +1,54 @@
+{
+  "/blog/cierre-contable-mensual/": {
+    "fecha": "2026-11-15",
+    "huella": "ff8057d1576ea910641446623b68a4cc1f0451a449a953738db356f1a872d53c"
+  },
+  "/blog/como-elegir-un-erp/": {
+    "fecha": "2026-11-06",
+    "huella": "009059f2b083a76c4ff0f4df712735c744644e6620d449421fa20da8da0f7c0c"
+  },
+  "/blog/control-de-inventario/": {
+    "fecha": "2026-11-15",
+    "huella": "ed76b441fc41c78723a7fb3912518a4e33ae2b002f98b0d9964656726b17d055"
+  },
+  "/blog/excel-o-erp/": {
+    "fecha": "2026-11-06",
+    "huella": "265bee978e2eb7f9479ff2f68baf96049af9e6c027c07d1818f38ed87cc77ec1"
+  },
+  "/blog/": {
+    "fecha": "2026-12-21",
+    "huella": "15eb1b6aea9372b1085998ee7610871cb5f9fe7f1791368806cd3115348827da"
+  },
+  "/blog/notas-de-credito-y-retenciones/": {
+    "fecha": "2026-11-15",
+    "huella": "982bba5bd9ed4c2cb2869380407fe3b398707e68ce8b8158de718641aa7a6b0b"
+  },
+  "/blog/que-es-el-ats/": {
+    "fecha": "2026-11-15",
+    "huella": "62c794241d4ef45a710062b2db0fec047073d9e9e577357745ddf9832bb018f2"
+  },
+  "/blog/que-es-un-erp/": {
+    "fecha": "2026-11-06",
+    "huella": "9b270a338a651f1adeadfdff391fe8eec962abc5d0a52965a7a5721983ff229c"
+  },
+  "/": {
+    "fecha": "2026-12-22",
+    "huella": "2f431af00fb4f027de8833e7ff84c28e4b2b739b34b7b914545b2739e70bf393"
+  },
+  "/nosotros/": {
+    "fecha": "2026-12-22",
+    "huella": "e9583e57f97742b0fd8c5fa0c89c61d5b8e56676934eb65229efd0af09d1d3be"
+  },
+  "/planes/": {
+    "fecha": "2026-12-22",
+    "huella": "56da7bcd43565adc7df45c343434fe600022590b9295d013e0eaff584516de07"
+  },
+  "/plataforma/": {
+    "fecha": "2026-12-21",
+    "huella": "261c7cc6fab36cfb19ba7f55f2367c5451cb8d02f31bf693e27b25b74fad9f7a"
+  },
+  "/politica-de-datos/": {
+    "fecha": "2026-12-21",
+    "huella": "cc109f260dfcb9951969c77a07f428e62d86ec237ddfaefa52ecd0a3cf76bdac"
+  }
+}
