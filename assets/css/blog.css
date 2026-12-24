@@ -146,6 +146,7 @@ footer .redes{--red-linkedin:#0A66C2;--red-facebook:#0866FF;--red-instagram:#D62
 .wa-float:focus-visible{box-shadow:0 0 0 3px var(--bg),0 10px 24px rgba(0,0,0,.25)}
 .wa-float svg{width:28px;height:28px}
 .wa-float.away{opacity:0;transform:scale(.8);pointer-events:none}
+.wa-float.away:focus-visible{opacity:1;transform:none;pointer-events:auto}
 @media (max-width:480px){.wa-float{width:52px;height:52px;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px))}}
 
 /* ===== Revisión de diseño 2026-12-01 (top 10, univia-landing#65) ===== */

@@ -72,6 +72,7 @@ TIEMPOS = {
 	"test_h167_portada_en_articulos": 30.0,  # [H-167] estimado en local; reemplazar por la mediana de la CI al rehacer la tabla
 	"test_h170_flotante_y_minutos": 12.0,  # [H-170] estimado en local; reemplazar por la mediana de la CI al rehacer la tabla
 	"test_h173_foco_flotante": 8.0,  # [H-173] estimado en local; reemplazar por la mediana de la CI al rehacer la tabla
+	"test_h175_foco_flotante_escondido": 10.0,  # [H-175] estimado en local; reemplazar por la mediana de la CI al rehacer la tabla
 	"test_iconos_redes": 4.0,  # [H-RED-2] estimado en local; reemplazar por la mediana de la CI al rehacer la tabla
 	"test_medicion": 6.8,
 	"test_pix": 5.0,
@@ -122,7 +123,7 @@ ABREN_INICIO = frozenset({
 	"test_pendientes_diseno", "test_pestana_nueva", "test_color_redes", "test_iconos_redes", "test_redes_en_el_pie", "test_planes_activacion", "test_planes_modulos", "test_planes_selector_anual",
 	"test_planes_selector_una_linea", "test_planes_sin_saltos", "test_planes_tarjeta_v4", "test_planes_usuarios",
 	"test_vis_navegador", "test_whatsapp", "test_whatsapp_sin_js", "test_h156_planes_sin_javascript", "test_h161_contacto_sin_javascript",
-	"test_h163_contraste_smart_movil",
+	"test_h163_contraste_smart_movil", "test_h175_foco_flotante_escondido",
 })
 ABREN_PLANES = frozenset({
 	"test_agenda_aviso", "test_caminos_alternos", "test_contenido_lead", "test_cu3_cu5", "test_demo_movil",
@@ -133,7 +134,7 @@ ABREN_PLANES = frozenset({
 	"test_planes_selector_una_linea", "test_planes_sin_saltos", "test_planes_tarjeta_v4", "test_planes_usuarios",
 	"test_validacion_y_bots", "test_vis_navegador", "test_whatsapp", "test_whatsapp_sin_js", "test_h156_planes_sin_javascript", "test_h161_contacto_sin_javascript",
 	"test_h163_contraste_smart_movil",
-	"test_h170_flotante_y_minutos", "test_h173_foco_flotante",
+	"test_h170_flotante_y_minutos", "test_h173_foco_flotante", "test_h175_foco_flotante_escondido",
 })
 ABREN_PLATAFORMA = frozenset({
 	"test_agenda_aviso", "test_agenda_tu_demo", "test_demo_movil", "test_diseno_top10", "test_errores_accesibles",
@@ -147,7 +148,7 @@ ABREN_BLOG = frozenset({  # /blog/ (índice)
 ABREN_ARTICULOS = frozenset({  # /blog/<artículo>/
 	"test_correcciones_top10", "test_diseno_top10", "test_flotante_y_asterisco", "test_fuentes", "test_medicion",
 	"test_nosotros", "test_origen_desde_el_blog", "test_pestana_nueva", "test_color_redes", "test_iconos_redes", "test_redes_en_el_pie", "test_whatsapp", "test_whatsapp_blog", "test_h161_contacto_sin_javascript",
-	"test_h167_portada_en_articulos", "test_h170_flotante_y_minutos", "test_h173_foco_flotante",
+	"test_h167_portada_en_articulos", "test_h170_flotante_y_minutos", "test_h173_foco_flotante", "test_h175_foco_flotante_escondido",
 })
 ABREN_NOSOTROS = frozenset({  # /nosotros/ (H-NOS)
 	"test_agenda_aviso", "test_demo_movil", "test_diseno_top10", "test_nosotros", "test_origen_desde_el_blog", "test_pestana_nueva", "test_color_redes", "test_iconos_redes", "test_redes_en_el_pie", "test_whatsapp",
