@@ -86,8 +86,9 @@ Dura toda la sesión del navegador; `?prueba=0` lo quita. Los botones sueltos de
 
 ## Calendario de la demo
 
-`assets/js/agenda.js` pide los horarios libres al ERP del canal (citas de ERPNext en QA: horarios, agentes,
-feriados y lo ya reservado). Al enviar, el horario queda reservado como cita del lead; si se ocupó justo antes, el lead
+`assets/js/agenda.js` pide los horarios libres al ERP del canal (la agenda propia de la plataforma en QA: horarios,
+agentes, feriados y lo ya reservado). Al enviar, el horario queda reservado como cita del lead (documento «Cita de
+Agenda», no `Appointment` de ERPNext); si se ocupó justo antes, el lead
 se guarda igual sin reserva y el visitante lo ve. Si el ERP no responde en 3,5 s, el calendario usa los horarios y
 feriados fijos de `agenda.js` (solo preferencia, como antes). En modo prueba la reserva es real: borrarla en QA.
 
@@ -117,8 +118,12 @@ Production), el build quita el `noindex` y genera `robots.txt` y `sitemap.xml`. 
 
 Pasos, en orden:
 1. Política de datos completa (#1: razón social, RUC y domicilio legal).
-2. En erp: cuenta de correo de salida (ENV-02) para las confirmaciones; agenda (Appointment Booking Settings) si se
-   quiere reservar desde el calendario (si no, el calendario usa los horarios fijos de `agenda.js`).
+2. En erp: cuenta de correo de salida (ENV-02) para las confirmaciones; agenda de la plataforma (citas en «Cita de
+   Agenda», no en `Appointment` de ERPNext) si se quiere reservar desde el calendario (si no, el calendario usa los
+   horarios fijos de `agenda.js`). La reserva completa se probó en QA el 2026-12-24 (lead, cita, horario y correos).
+   **Por revisar en erp, sin confirmar todavía:** que la agenda esté activa para el canal del sitio (servicio de demo,
+   agente, horarios y feriados) y que el correo de confirmación salga a nombre de Univia Tech; en QA sale con el nombre
+   de la empresa de pruebas y el pie «Sent via ERPNext».
 3. Opcional: IDs de analítica en `seguimiento.js`.
 4. Cloudflare Pages: `LANZAMIENTO=1` y volver a desplegar (Deployments → Retry deployment).
 5. Cloudflare Zero Trust: quitar la aplicación de Access "Landing univiatech (privada)" (univiatech.com y www).
